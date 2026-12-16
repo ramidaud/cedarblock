@@ -845,6 +845,11 @@ for(let k of [-1,1]){
 {
 const c=TX.cupboard,white='#f6f5ed',trim='#ebece5',bench='#5c5853',hall=(x,y,z,w,h,d,m)=>B(x,L+y,z,w,h,d,m)
 hall(1.847,.819,2.993,1.734,1.637,.065,'#252929')
+// Return the entry wall to the lower stair stringer, below the open upper flight.
+hall(.835,1.467,6.137,.338,2.948,.132,white)
+hall(.835,.066,6.217,.338,.132,.032,trim)
+hall(1.021,1.466,6.147,.045,2.95,.149,TX.walnut)
+block(.845,6.137,.398,.132,L)
 hall(1.849,.009,4.56,1.6,.039,3.19,TX.walnut)
 for(let j=0;j<9;j++){
  let y=1.62-(j+1)*.18,z=3+(j+.5)*.35

@@ -5,20 +5,21 @@
 <link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
-<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css"><script defer src="../three.js"></script><script defer src="model.js"></script><script defer src="map/leaflet.js"></script><script defer src="places.js"></script><script defer src="stay.js"></script></head>
+<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=rooms"><script defer src="../three.js"></script><script defer src="model.js?v=rooms"></script><script defer src="map/leaflet.js"></script><script defer src="places.js"></script><script defer src="stay.js"></script></head>
 <body id="home">
 <header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
 <nav id="menu"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
 <a class="solid" href="https://www.airbnb.com/rooms/674459827459814387">Dates on Airbnb ↗</a>
 <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button></header>
 <main>
-<section id="stage" aria-label="Interactive house model">
-<div id="space"><img src="assembly.jpg" alt="CedarBlock with the roof lifted and the split levels separated" id="poster"><div id="pins"></div></div>
+<div id="journey"><section id="stage" aria-label="Interactive house model">
+<div id="space"><img src="assembly.jpg" alt="CedarBlock with the roof lifted and the split levels separated" id="poster"><div id="pins"></div><div id="prints"></div></div>
 <div id="lead"><span>West Akron, Ohio</span><h1>Life on <br>the hillside.</h1><p>A mid-century retreat for six in the woods of West Akron.</p>
 <a class="solid enter" href="../studio/#drive">Enter the house <span>↗</span></a><a class="scroll" href="#house">Browse photos ↓</a></div>
 <div id="tools" hidden><button id="spin" aria-label="Rotate house left">↶</button><button id="spinR" aria-label="Rotate house right">↷</button><button id="reset" aria-label="Reset view">⌂</button></div>
-<div id="dock" hidden><div><button id="closeHouse">Assembled</button><input id="layers" type="range" min="0" max="100" value="100" aria-label="Separate floors"><button id="openHouse">Exploded</button></div><small>Drag to rotate &nbsp; / &nbsp; Select a floor to explore</small></div>
-</section>
+<div id="dock" hidden><div><button id="closeHouse">Assembled</button><input id="layers" type="range" min="0" max="100" value="100" aria-label="Separate floors"><button id="openHouse">Exploded</button></div><small>Drag to rotate &nbsp; · &nbsp; Scroll to visit the rooms ↓</small></div>
+<div id="story" hidden><div id="introCopy"><span id="step"></span><h2 id="name"></h2><p id="note"></p><a class="solid" id="go">Explore in 3D ↗</a></div><div id="chapters" aria-label="Room shortcuts"></div><a href="#house" id="skipStory">Skip to gallery ↓</a></div>
+</section></div>
 <div class="facts"><span>6 guests</span><span>3 bedrooms</span><span>4 beds</span><span>2 baths</span><a href="#reviews">★ 4.97 &nbsp; · &nbsp; Guest favorite</a></div>
 <section id="house" class="pair space">
 <div class="copy"><h2>A split level on a wooded hill.</h2><p>Step up to the kitchen for coffee or settle into the built-in sofa by the stone fireplace. At breakfast, watch the hillside through the dining room windows. You might catch a deer passing by.</p><p>Upstairs, two rooms have queen beds. The Mountain Room has two singles and a desk with room for two.</p><a class="under" href="#stay">See amenities and arrival details</a></div>

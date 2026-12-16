@@ -61,3 +61,40 @@ figure{position:relative;margin:0}figure img{height:clamp(210px,17vw,360px)}figc
  @keyframes intoHouse{to{transform:scale(1.24);opacity:.04}}
 }
 @media(max-width:350px){#lead .enter{right:49%;font-size:13px}#lead .enter span{margin-left:10px}}
+
+#journey.active{height:calc(100svh - 76px + 440svh)}
+.active #stage{position:sticky;top:76px;height:calc(100svh - 76px)}
+#prints{position:absolute;inset:4% 6% 1% 2%;pointer-events:none;overflow:hidden;border-radius:4px}
+#prints img{position:absolute;width:100%;height:100%;inset:0;opacity:0;object-fit:cover}
+#prints.visible{background:#e8e8dc}
+#stage.travel :is(#lead,#tools,#pins,#dock){visibility:hidden;pointer-events:none}
+.travel canvas{pointer-events:none}
+#introCopy{position:absolute;left:var(--s);top:43%;width:28%;transform:translateY(-50%)}
+#introCopy h2{font-size:clamp(48px,5vw,100px);margin:18px 0}
+#introCopy p{margin:20px 0 32px;font-size:clamp(16px,1.25vw,22px)}
+#step{font:italic 21px Georgia;color:var(--accent)}
+#chapters,#skipStory{position:absolute;bottom:28px;left:var(--s);font-size:14px}
+#skipStory{left:auto;right:var(--s);bottom:40px}
+#chapters button{width:48px;height:46px;border-bottom:2px solid var(--rule)}
+#chapters [aria-current=true]{color:var(--accent);border-color:currentColor}
+@media(max-width:850px){
+.active #stage{top:69px;height:calc(100svh - 69px);min-height:0}
+#introCopy{width:100%;top:20px;left:0;text-align:center;transform:none}
+#introCopy h2{font-size:clamp(32px,8vw,52px);margin:4px 0}
+#introCopy p{display:none}
+#introCopy .solid{position:absolute;left:50%;transform:translateX(-50%);top:calc(100svh - 220px)}
+#step{font-size:17px}
+#prints{inset:7% 4% 0}#chapters{bottom:9px;left:4%}#chapters button{width:39px}
+#skipStory{bottom:19px;right:5%}
+#stage:not(.travel) #lead .enter,#stage:not(.travel) #lead .scroll{top:calc(100svh - 159px)}
+}
+@media(max-height:550px){#journey.active #stage{min-height:0}#introCopy p{display:none}#space{inset:0 0 30px 42%}#lead h1,#introCopy h2{font-size:34px}#introCopy,#lead{top:12%;width:40%;transform:none}#introCopy .solid,#lead .enter{position:static!important;transform:none}#tools,#dock,#lead .scroll{display:none}#skipStory{bottom:10px}#chapters{bottom:5px}}
+header .compact svg{display:none}
+header .logo canvas{width:44px;height:44px;margin:-6px -5px}
+@media(max-width:500px){header .logo canvas{width:31px;height:31px}}
+@media(max-width:370px){header .compact{font-size:19px}}
+#stage.travel #space{overflow:hidden}
+#stage.travel #prints{inset:0 5% 0 0}
+#introCopy{width:26%}
+@media(max-width:850px){#introCopy{width:100%}#stage.travel #prints{inset:0 4%}#stage.travel #space{bottom:148px}}
+@media(max-height:550px){#introCopy{width:40%}#stage.travel #space{bottom:45px}}

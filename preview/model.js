@@ -1,7 +1,7 @@
 (async()=>{
 const T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch('house.bin')
+const file=await fetch('house.bin?v=rooms')
 const data=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).json()
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
 const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
@@ -26,6 +26,84 @@ const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['
 })
 let w,h,angle=-1.22,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=1
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Reference image, studio route, model layer, eye and viewing direction in studio coordinates.
+const shots=[
+ [209,'living',2,[-.018,1.33,1.909],[-2.42,-1.45,-.035],'Living room','A built-in sofa faces the stone fireplace. The dining table sits just beyond the beams.'],
+ [200,'kitchen',2,[1.044,1.54,1.671],[4.868,-.43,-.068],'Kitchen','A few steps above the sofa, four stools line the breakfast bar.'],
+ [245,'main',3,[.564,3.035,9.153],[2.718,11.46,-.247],'Main bedroom','Upstairs, a queen bed and a writing desk share the corner of the house.'],
+ [296,'mountain',3,[-4.573,2.578,11.243],[-2.743,7.552,.021],'Mountain Room','Two single beds sit beneath the mountain mural. There’s a place to work together by the window.']
+]
+const story=el('story'),journey=el('journey'),stage=el('stage')
+const brand=document.querySelector('header .logo')
+const miniature=document.createElement('canvas')
+miniature.width=144;miniature.height=144;miniature.hidden=true
+brand.prepend(miniature)
+let progress=0,current=-1,unit=1
+const smooth=n=>{n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
+const images=shots.map(([id,,,,,name],i)=>{
+ const img=new Image();img.alt=name+' at CedarBlock';img.decoding='async';el('prints').append(img)
+ const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name)
+ button.onclick=()=>scrollTo({top:scrollY+journey.getBoundingClientRect().top-document.querySelector('header').offsetHeight+unit*(i+.71),behavior:'smooth'})
+ el('chapters').append(button);return img
+})
+function sync(){
+ const top=journey.getBoundingClientRect().top
+ unit=(journey.offsetHeight-stage.offsetHeight)/shots.length
+ const q=Math.max(0,Math.min(shots.length,(document.querySelector('header').offsetHeight-top)/unit))
+ const compact=q>=shots.length&&top+journey.offsetHeight<innerHeight*.6
+ if(compact===miniature.hidden){
+  miniature.hidden=!compact;brand.classList.toggle('compact',compact)
+  if(compact)queue()
+ }
+ if(progress===q)return
+ progress=q
+ const on=q>.035&&q<3.992
+ if(on){stop();if(drag)drag=null}
+ stage.classList.toggle('travel',on);story.hidden=!on
+ queue()
+}
+function fly(){
+ const i=Math.min(3,Math.floor(progress)),t=progress-i
+ const [id,route,layer,eye,look,name,note]=shots[i]
+ if(i!==current){
+  if(current>=0)images[current].style.opacity=0
+  current=i
+  for(const n of [i,i+1])if(images[n]&&!images[n].src)images[n].src='../assets/'+shots[n][0]+'.jpg'
+  el('name').textContent=name;el('step').textContent='0'+(i+1)+' / 04';el('note').textContent=note
+  el('go').href='../studio/#'+route
+  ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
+ }
+ const approach=smooth((t-.035)/.49)*(1-smooth((t-.79)/.21))
+ const dissolve=smooth((t-.455)/.14)*(1-smooth((t-.765)/.11))
+ const image=images[i]
+ image.style.opacity=dissolve
+ canvas.style.opacity=1-smooth((dissolve-.4)/.58)
+ const clear=smooth(approach*2.5)
+ parts[4].position.y+=clear*38;parts[5].position.y+=clear*38
+ if(layer===2)parts[3].position.y+=clear*38
+ image.style.transform='scale('+(1+.042*(1-dissolve))+')'
+ el('prints').classList.toggle('visible',dissolve>.97)
+ cam.near=.5;cam.fov=32
+ if(approach>0){
+  const end=new T.Vector3(...eye).add(parts[layer].position)
+  const dir=new T.Vector3(look[0]-eye[0],0,look[1]-eye[2]).normalize()
+  dir.y=Math.tan(look[2]);dir.normalize()
+  const aim=end.clone().addScaledVector(dir,3.25)
+  const center=new T.Vector3(-.36,1.6+6.55*k,4)
+  const dist=cam.position.distanceTo(center)
+  const xz=Math.atan2(-dir.x,-dir.z)
+  const delta=Math.atan2(Math.sin(xz-angle),Math.cos(xz-angle))
+  const rot=smooth(approach)
+  const pitch=elev+(.99-elev)*Math.sin(Math.PI*approach)-approach*(elev+look[2])
+  const r=3.25*Math.pow(dist/3.25,1-approach)
+  center.lerp(aim,smooth(approach*1.32))
+  cam.position.setFromSphericalCoords(r,Math.PI/2-pitch,angle+rot*delta).add(center)
+  cam.lookAt(center);cam.fov=32+smooth(approach)*27
+  cam.near=Math.max(.06,r-(dist+1)*(1-smooth(approach*1.5))-3.6)
+ }
+ cam.updateProjectionMatrix()
+}
+
 let last=0
 function draw(){
  raf=0
@@ -40,7 +118,14 @@ function draw(){
  const center=new T.Vector3(-.36,1.6+6.55*k,4)
  const radius=Math.max(31+11*k,36/cam.aspect)*1.78/zoom
  cam.position.setFromSphericalCoords(radius,Math.PI/2-elev,angle).add(center)
- cam.lookAt(center);renderer.render(scene,cam)
+ cam.lookAt(center)
+ fly()
+ renderer.render(scene,cam)
+ if(!miniature.hidden){
+  const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
+  ctx.clearRect(0,0,144,144)
+  ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)
+ }
  pins.forEach(({a,x,y,z,j})=>{
  const v=new T.Vector3(x,y,z).add(parts[j].position).project(cam)
  a.style.left=(v.x+1)*w/2+'px';a.style.top=(1-v.y)*h/2+'px'
@@ -73,5 +158,11 @@ canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.cl
 canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt=Math.max(.13,Math.min(1.29,drag[3]+(e.clientY-drag[1])*.006));queue()}
 canvas.onlostpointercapture=()=>{drag=null;queue()}
 new ResizeObserver(resize).observe(box)
+if(!reduced){
+ document.getElementById('journey').classList.add('active')
+ window.addEventListener('scroll',sync,{passive:true})
+ window.addEventListener('resize',sync)
+ sync()
+}
 }catch(e){console.warn('House preview',e)}
 })()
