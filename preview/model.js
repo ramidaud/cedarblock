@@ -1,7 +1,7 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms4',root))
+const file=await fetch(new URL('house.bin?v=rooms5',root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -38,7 +38,7 @@ for(const [j,g,m,matrix,instances,colors] of data.objects){
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
 sun.position.set(-5,10,4);fill.position.set(4,4,-6)
 scene.add(...parts,sun,fill,new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89))
-const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['Entrance',1,1.9,-.6,12,'entry']].map(([title,j,x,y,z,route])=>{
+const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['Entrance',1,1.9,-.6,12,'entry']].map(([title,j,x,y,z,route])=>{
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
 let w,h,angle=-1.22,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=1
@@ -80,7 +80,7 @@ function sync(){
 // Camera stops use studio metres, yaw, pitch, vertical field of view and source aspect.
 const lenses=[
  [.657,1.356,2.353,-30.31,1.49,61,1.501],
- [1.574,1.394,1.968,40.27,1.38,56,1.501],
+ [1.502,1.42,2.202,41.825,.154,59.38,1.501],
  [.45,3.124,8.94,137.6,-14.78,57,1.501],
  [-4.52,2.661,11.514,19.42,.86,48,2.061]
 ]
@@ -181,7 +181,7 @@ function draw(){
   parts.forEach(g=>g.position.multiplyScalar(separation))
   fly()
  }
- if(!miniature.hidden||canvas.style.opacity!=="0")renderer.render(scene,cam)
+ fans(now);if(!miniature.hidden||canvas.style.opacity!=="0")renderer.render(scene,cam)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
   ctx.clearRect(0,0,144,144)
@@ -203,6 +203,7 @@ box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 box.classList.add('ready');el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 let timer
+setInterval(()=>{if(!document.hidden&&!reduced&&progress<.035&&box.getBoundingClientRect().top<innerHeight&&box.getBoundingClientRect().bottom>0)queue()},55)
 function stop(){clearTimeout(timer)}
 function play(){
  target=0;az=-.23
