@@ -1,7 +1,7 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms3',root))
+const file=await fetch(new URL('house.bin?v=rooms4',root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -80,9 +80,9 @@ function sync(){
 // Camera stops use studio metres, yaw, pitch, vertical field of view and source aspect.
 const lenses=[
  [.657,1.356,2.353,-30.31,1.49,61,1.501],
- [1.37,1.42,2.38,39,0,60,1.501],
+ [1.574,1.394,1.968,40.27,1.38,56,1.501],
  [.45,3.124,8.94,137.6,-14.78,57,1.501],
- [-4.712,2.638,10.359,21.38,1.26,49,2.061]
+ [-4.52,2.661,11.514,19.42,.86,48,2.061]
 ]
 // Keep the camera between the rails, through the hall and inside the door jambs.
 const paths=[
@@ -92,9 +92,9 @@ const paths=[
  [.12,3.04,7.52,174,-5,64,1.5],lenses[2]],
  [lenses[2],[.13,3.08,7.96,169,-9,63,1.5],[.12,3.05,7.42,201,-6,69,1.5],
  [-.12,3.05,6.78,245,-4,72,1.5],[-1.49,3.04,6.76,263,-3,72,1.5],
- [-2.48,3.03,6.88,211,-4,71,1.5],[-2.56,2.98,7.57,179,-5,70,1.5],
- [-2.59,2.94,9.08,215,-9,69,1.6],[-2.81,2.9,10.34,275,-9,66,1.8],
- [-3.87,2.74,10.47,335,-6,60,1.98],[...lenses[3].slice(0,3),381.38,...lenses[3].slice(4)]]
+ [-2.31,3.03,6.88,211,-4,71,1.5],[-2.31,2.98,7.88,179,-5,70,1.5],
+ [-2.47,2.94,8.98,215,-9,69,1.6],[-2.61,2.9,10.76,275,-9,66,1.8],
+ [-3.87,2.74,11.26,335,-6,60,1.98],[...lenses[3].slice(0,3),379.42,...lenses[3].slice(4)]]
 ]
 function track(keys,u){
  const n=keys.length-1,x=u*n,j=Math.min(n-1,Math.floor(x)),t=x-j
