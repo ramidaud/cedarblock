@@ -20,22 +20,40 @@
 <p>Choose a room to explore. In photo view, drag to look around and scroll to move closer. Choose Walk to move freely through the illustrated house with the arrows or W A S D.</p>
 <button id=planView class=light onclick="document.querySelector('#planDialog').showModal()">Upstairs floor plan ↗</button><div id=grid></div>
 <h2>Before you arrive</h2><p>There are stairs from the entrance to the living area and again to the bedrooms and bathrooms. Each bedroom has its own cooling unit. The house has no central air.</p><p>Coming in a tall vehicle? Keep left on the driveway to clear the Japanese maple. A train occasionally passes nearby. Earplugs are available for light sleepers.</p>
-<small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. Steps, clearances and slopes are illustrative. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
+<small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
 <script src="../three.js"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
-const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Four stools line the breakfast bar, just above the living room.", [200, 203, 171, 343, 332], 2.87, 1.48, 5.6, 0.16], ["Patio", "Follow the steps along the windows to the string lights by the hillside.", [388, 153, 147], -7.45, 2.02, -6.61, -4.2], ["Entry", "Leave your shoes by the bench and head up the stairs.", [221, 218], 1.8, 10.9, 1.8, 5], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "The ground rises into the trees behind the house.", [393, 144, 134], -0.22, -12.84, 0.36, -5.4], ["Front drive", "Look for the green front door beneath the maple canopy.", [15, 387], -0.7, 20.7, 1, 11], ["Work nook", "A window-side desk just beyond the breakfast bar.", [320, 326, 329], 1.21, -2.59, 3.47, -4.6], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
+const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
-function info(i){$("#match").hidden=![0,1,5,6,7,8,9].includes(i);if(window.angleUpdate)angleUpdate(i);if(current===i)return;current=i;let [name,desc]=stops[i];$('h1').textContent=name;$('#room p').textContent=desc;$('#fire').style.display=i===0&&web?'block':'none'}
+function info(i){$("#match").hidden=i===13;if(window.angleUpdate)angleUpdate(i);if(current===i)return;current=i;let [name,desc]=stops[i];$('h1').textContent=name;$('#room p').textContent=desc;$('#fire').style.display=i===0&&web?'block':'none'}
 function grade(X,Z){
-let L=-1.62;let base=Z>=12?L:Z>0?L*Z/12:Z>-3?-Z*.1:.3
-if(X<=-6&&X>=-9&&Z<=2.9&&Z>=-5.3)base=Z>-.58?0:Z>-1?.15:.3
-let uphill=Math.max(0,-Z-7.6),side=Math.max(0,Math.abs(X)-9.2)
-return base+Math.min(6,uphill*(.235+.05*Math.sin(X*.42))+side*.34)+Math.min(1,uphill*.15+side*.17)*(.24*Math.sin(.54*X+Z*.3)+.14*Math.cos(.64*Z))
+ const clamp01=t=>Math.min(1,Math.max(0,t)),blend=t=>clamp01(t)**2*(3-2*clamp01(t))
+ if(Z>=12)return -1.62
+ if(Z>=3){
+ let ramp=blend((12-Z)/9),bank=blend((X-4.6)/2.53)*blend((11.87-Z)/3.82)
+ return -1.62+1.62*ramp+bank*(1.32+.21*Math.cos(.81*Z))+Math.max(0,Math.abs(X)-8.32)*.24
+ }
+ if(Z>=-5.37&&X<=-6&&X>=-9.2)return Z>-.57?0:Z>-.962?.15:.30
+ let depth=Math.max(0,-Z-5.48),side=Math.max(0,Math.abs(X)-8.73)
+ let terrace=blend((-Z-5.345)/.981)*blend((-X-5.52)/.912)
+ let rise=.3*blend((.48-Z)/3.6)+.455*terrace
+ let rolling=blend((depth-.33)/3.3)*(.176*Math.sin(X*.817+Z*.528)+.131*Math.cos(X*.332-Z*.84))
+ return rise+Math.min(7.4,.115*depth+.122*Math.max(0,depth-1.8)+.198*Math.max(0,depth-9)+side*.318)+rolling
+}
+function insideHeight(X,Z){
+ const t=v=>Math.max(0,Math.min(1,v))
+ const step=v=>.15*(t(v/.16)+t((v-.327)/.16))
+ return Math.max(step(X-2.259),step(-Z-1.037))
 }
 
-function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=Z;level=(i>=6&&i<=9)||i===13?1.62:i===5?(Z-3)*1.62/3.15:i===4||i===11?-1.62:i===3||i===10?grade(x,z):i===1||i===2||i===12?.3:0;yaw=Math.atan2(A-x,z-B);pitch=i===11?.12:i===4?.065:i===5?.16:-.135;info(i);menu.close();if(focusMode)showFocus(i);if(web)help.hidden=true;if(!web)$('#fallback').src=pics[stops[i][2][0]]}
+
+
+
+
+
+function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=Z;level=(i>=6&&i<=9)||i===13?1.62:i===5?(Z-3)*1.62/3.15:i===4||i===11?-1.62:i===3||i===10?grade(x,z):insideHeight(x,z);yaw=Math.atan2(A-x,z-B);pitch=i===11?.045:i===4?-.053:i===10?-.186:i===5?.16:-.135;info(i);menu.close();if(focusMode)showFocus(i);if(web)help.hidden=true;if(!web)$('#fallback').src=pics[stops[i][2][0]]}
 function photo(d=0){let [n,,ids]=stops[current];slide=(slide+d+ids.length)%ids.length;$('#big').src=pics[ids[slide]];$('#big').alt=n;$('#gallery h2').textContent=n;$('#num').textContent=(slide+1)+' / '+ids.length;$('#back').style.visibility=$('#fwd').style.visibility=ids.length>1?'visible':'hidden';if(!gal.open)gal.showModal()}
 $('#photo').onclick=()=>{slide=0;photo()};$('#back').onclick=()=>photo(-1);$('#fwd').onclick=()=>photo(1);$('#rooms').onclick=()=>{menu.showModal();menu.scrollTop=0}
 stops.forEach(([n,,ids],i)=>{let el=document.createElement('button');el.innerHTML='<img alt="" loading="lazy" src="'+pics[ids[0]].replace(".jpg","-thumb.jpg")+'"><span>'+n+'</span>';el.onclick=()=>jump(i);$('#grid').append(el)})
@@ -67,18 +85,19 @@ function legs(x,z,w,d,h,y=0){for(let a of [-1,1])for(let b of [-1,1])B(x+a*w*.43
 function frame(x,y,z,w,h,id,rot=0){let m=new T.TextureLoader().load(pics[id]);m.colorSpace=T.SRGBColorSpace;B(x,y,z,w+.08,h+.08,.045,coal,rot);B(x+Math.sin(rot)*.03,y,z+Math.cos(rot)*.03,w,h,.01,new T.MeshLambertMaterial({map:m}),rot)}
 
 
-for(let i=-6;i<=6;i+=1.5)B(i,1.36,-5,.09,2.72,.12,coal)
-for(let z=-5;z<=3;z+=1.32)B(-6,1.4,z,.09,2.8,.09,coal)
+for(let i of [-6,-4.51,-3.01,-1.56,1.72,2.44,3.72,5.01,6])B(i,1.37,-5,.067,2.74,.117,coal)
+for(let z of [-5,-3.48,-1.5,-1.128,.39,1.934,2.97])B(-6,1.412,z,.097,2.824,.083,coal)
 B(0,2.62,-5,12,.66,.15,coal);B(0,.065,-5,12,.13,.12,coal);B(-6,2.64,-1,.12,.5,8,coal)
-block(-2.36,-5,7.27,.14);block(4.21,-5,3.55,.14);block(-6,2.1,.1,1.8);block(-6,-2.57,.1,4.85)
+block(-2.18,-5,7.66,.14);block(4.25,-5,3.56,.14);block(-6,-1.515,.1,6.97);block(-6,2.997,.1,.112)
 wall(6,-1,.14,8);wall(-3.4,3,5.2,.12);wall(4.35,3,3.3,.12)
 block(-.8,4.6,.11,3.2,0);wall(2.7,4.6,.11,3.2,L,cream,3.2)
-for(let i=0;i<9;i++){let f=(i+.5)/9;for(let side of [-1,1]){let y=side*(i+1)*.18;B(side===1?.1:1.85,y-(side===1?.0445:.085),3+f*3.15,1.68,side===1?.089:.17,.36,timber)}}
+for(let i=0;i<9;i++){let f=(i+.5)/9;for(let side of [-1,1]){let y=side*(i+1)*.18;B(side===1?.1:1.85,y-(.044),3+f*3.15,1.68,.088,.36,timber)}}
 
 const TX={};function tex(id,u=1,v=1,em=false){
 let map=new T.TextureLoader().load(patterns[id]);map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=8;map.colorSpace=T.SRGBColorSpace;return TX[id]=em?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
 Object.assign(patterns,{"pillow": "../assets/pillow.jpg", "grout": "grout.jpg", "carpet": "../assets/carpet.jpg", "tv": "tv.jpg", "rock2": "rock2.jpg", "forest": "../assets/forest.jpg", "welt": "welt.jpg", "rock": "rock.jpg", "persian": "persian.jpg", "weave": "weave.jpg", "hallart": "../assets/hallart.jpg", "bake": "bake.jpg", "stone": "../assets/stone.jpg", "rear": "rear.jpg", "cobalt": "cobalt.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "wool": "wool.jpg", "globe": "globe.jpg", "oriental": "oriental.jpg", "walnut": "walnut.jpg", "siding": "siding.jpg", "grain": "../assets/grain.jpg", "canopy": "canopy.jpg", "floor": "floor.jpg", "grey": "grey.jpg", "spines": "spines.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "leaf": "leaf.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "trees": "trees.jpg", "table": "table.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"})
 Object.assign(patterns,{"waffle": "waffle.jpg", "upperlight": "upperlight.jpg", "birch": "birch.jpg", "rust": "rust.jpg", "boards": "boards.jpg", "peaks": "peaks.jpg", "floral": "floral.jpg", "portraitB": "portraitB.jpg", "portraitA": "portraitA.jpg", "maple": "maple.jpg", "quilt": "quilt.jpg", "stripe": "stripe.jpg", "bedview": "bedview.jpg", "rugbed": "rugbed.jpg"})
+Object.assign(patterns,{"greycedar": "greycedar.jpg", "tote": "tote.jpg", "skywood": "skywood.jpg", "veneer": "veneer.jpg", "cupboard": "cupboard.jpg", "paving": "paving.jpg", "mat": "mat.jpg", "ivy": "ivy.jpg", "print": "print.jpg", "bake": "bake.jpg", "micro": "micro.jpg", "looking": "looking.jpg", "autumn": "autumn.jpg", "shrubs": "shrubs.jpg", "redmaple": "redmaple.jpg", "moss": "moss.jpg", "oven": "oven.jpg", "trunk": "trunk.jpg"})
 for(let id in patterns)tex(id)
 let stone=tex('stone',7,4),board=tex('siding',5,6),aura=tex('forest',8,1),grainwall=tex('cedar',4,7);tile=tex('floor',14,10);tile.color.set('#978d80');aura.emissiveMap=aura.map;aura.emissive.set('#979f97')
 B(0,-.12,-1,12.2,.24,8.1,tile);B(0,3.13,-1,12.4,.16,8.42,board)
@@ -86,7 +105,7 @@ for(let X=-5.98;X<6.1;X+=1.5)B(X,2.94,-1,.16,.27,8.32,dark)
 B(0,2.81,-1.26,12.1,.27,.19,wood)
 for(let x of [-1.47,2.16])B(x,1.5,-1.26,.077,3,.077,cream)
 B(0,.15,-3.24,12,.3,3.58,tex('floor',14,4));TX.floor.color.set('#998f80');B(0,.083,-1.29,12,.166,.32,timber)
-B(4.33,.15,.78,3.34,.3,4.46,timber);B(2.5,.079,.78,.32,.158,4.46,oak)
+
 B(-.746,1.09,4.45,.076,2.18,3.1,stone)
 const V=(...a)=>new T.Vector3(...a),walnut=tex('walnut',2,1),weave=tex('weave',5,2),steel='#888680',iron='#342920'
 const cylinder=new T.CylinderGeometry(.5,.5,1,18)
@@ -140,8 +159,8 @@ function chair(X,Z,A,throwOn){
  if(throwOn)fabric(X,.723,Z,.396,.443,.15,'#cc9c31',A,-.32)
  shadow(X,Z,1.7,1.68,.035);block(X,Z,.805,.746)
 }
-chair(-1.19,-.29,-.864,false);chair(-5.505,1.474,2.13,true)
-for(let [X,Z] of [[-1.655,.43],[-5.52,.478]]){
+chair(-1.19,-.29,-.864,false);chair(-5.062,1.267,2.13,true)
+for(let [X,Z] of [[-1.655,.43],[-4.951,.433]]){
  R(X,.415,Z,.623,.139,.465,TX.grey,.06,-.39);shadow(X,Z,1.01,.935,.031);block(X,Z,.55,.45)
  for(let k of [-1,1])for(let j of [-1,1])rod(V(X+j*.25,.032,Z+.179*k),V(X+.17*j,.37,Z+.132*k),.014,steel)}
 for(let [X,Z] of [[-5.782,.83],[-5.553,-.44]]){disc(X,.042,Z,.311,.046,brass);rod(V(X,.054,Z),V(X,1.625,Z),.019,brass);rod(V(X,1.621,Z),V(X+.318,1.872,Z),.022,brass);rod(V(X+.318,1.87,Z),V(X+.318,1.71,Z),.015,brass);E(X+.318,1.651,Z,.135,.151,.135,glow)}
@@ -186,20 +205,92 @@ B(.08,1.53,-4.93,3.51,2.7,.2,cream);B(.08,1.96,-4.8,1.39,1.033,.04,TX.art)
 B(.08,.87,-4.54,1.96,.55,.5,wood);legs(.08,-4.54,1.88,.45,.31,.3);block(.08,-4.54,2.62,.72,.3)
 for(let i of [-1,1]){B(.08+.46*i,.88,-4.273,.88,.453,.035,'#aa977a');B(.08+i*1.24,1.13,-4.51,.042,1.64,.042,wood);B(.08+i*1.24,1.915,-4.51,.28,.57,.283,glow);light(.08+i*1.24,1.8,-4.22,.91,2.6)}
 E(-.65,1.29,-4.47,.2,.32,.2,'#70251b');plant(.7,1.137,-4.51,.34)
-B(5.44,.79,.51,1.012,.98,4.35,wood);B(5.44,1.299,.51,1.1,.077,4.35,cream);B(4.92,.805,.51,.03,.948,4.31,TX.units);block(5.44,.51,1.12,4.38,.3)
-B(5.9,1.879,.38,.06,.92,3.46,TX.glass)
-B(4.09,.79,-1.41,3.49,.98,.83,wood);B(4.09,1.34,-1.41,3.57,.1,.94,cream);B(4.09,.832,-1.842,3.45,.9,.046,TX.bar);block(4.09,-1.41,3.45,.99,.3)
-for(let j=0;j<4;j++){let X=2.89+j*.64;B(X,1.015,-2.14,.43,.052,.39,'#494a38');for(let i of [-1,1])for(let k of [-1,1])B(X+i*.18,.67,-2.14+.15*k,.031,.71,.031,coal);block(X,-2.14,.44,.42,.3)}
-B(4.31,1.52,2.49,1.47,2.43,.74,'#a6a3a0');B(4.31,1.59,2.11,1.47,.04,.06,coal);block(4.31,2.49,1.46,.74,.3)
-B(3.55,1.034,-4.51,1.87,.079,.75,oak);legs(3.55,-4.51,1.86,.75,.72,.3);lamp(3.1,1.09,-4.49);block(3.55,-4.51,1.85,.76,.3)
-for(let j=0;j<5;j++){B(3.85,2.79,-1.11+j*.78,.15,.18,.15,cream);E(3.85,2.69,-1.11+j*.78,.12,.043,.12,glow)}
-light(4.17,2.35,.21,3,5);light(2.68,2.33,-3.58,1.87,4)
+;
+{
+const face=TX.veneer,handle='#c2c4c3',slab='#756e64',porcelain='#edeae4',darkmetal='#333538'
+const windowLight=new T.MeshBasicMaterial({map:TX.skywood.map,color:0xdfedff})
+B(4.329,.15,.785,3.342,.3,4.45,tex('boards',4,5))
+B(2.49,.075,.785,.338,.15,4.45,TX.maple)
+for(let [X,H] of [[2.338,.151],[2.667,.301]])B(X,H,.775,.038,.009,4.425,TX.maple)
+B(4.202,.755,-1.416,3.386,.909,.772,face);block(4.202,-1.416,3.386,.79,.3)
+B(4.202,1.224,-1.416,3.45,.058,.84,slab)
+B(4.17,1.364,-1.848,3.526,.096,.371,milk);B(4.18,1.115,-1.798,3.453,.48,.072,cream)
+B(2.386,.848,-1.841,.095,1.096,.307,milk)
+B(2.479,.83,-1.35,.034,.94,.634,dark)
+for(let i=0;i<4;i++)B(2.386,.377+.244*i,-1.35,.22,.026,.624,porcelain)
+B(3.976,.371,-.99,2.692,.134,.026,'#37251e')
+for(let j=0;j<4;j++){let X=2.966+j*.669
+ for(let k=0;k<3;k++){
+ let y=[.603,.895,1.108][k],ht=[.333,.234,.17][k]
+ B(X,y,-1.009,.661,ht,.055,face);B(X,y+.017,-.95,.294,.017,.021,handle)
+ for(let a of [-1,1])B(X+.126*a,y+.017,-.973,.014,.015,.045,handle)}
+}
+for(let i=0;i<10;i++)B(4.157,.824+.051*i,-1.825,3.326,.048,.025,'#c7b89f')
+for(let j=0;j<4;j++){
+ let X=2.966+j*.695,Z=-2.158,c='#393d2f'
+ R(X,1.045,Z,.386,.059,.384,c,.026);B(X,1.076,Z,.097,.006,.024,inkColor())
+ for(let i of [-1,1])for(let k of [-1,1]){
+ rod(V(X+i*.213,.308,Z+.207*k),V(X+i*.145,1.033,Z+.145*k),.033,c)
+ rod(V(X+i*.19,.548,Z+.19*k),V(X-i*.19,.548,Z+.19*k),.018,c)
+ rod(V(X+i*.19,.561,Z+.19*k),V(X+i*.19,.561,Z-.19*k),.018,c)}
+ shadow(X,Z,.79,.82,.3);block(X,Z,.434,.433,.3)}
+function inkColor(){return '#181d18'}
+B(5.642,.74,.541,.618,.887,4.166,dark);block(5.642,.541,.683,4.166,.3)
+for(let j=0;j<5;j++){let z=-.614+j*.702
+ B(5.302,.812,z,.054,.778,.694,j===0?TX.oven:face)
+ if(j===0){B(5.239,1.019,z,.044,.037,.611,handle);B(5.622,1.25,z,.589,.023,.725,darkmetal)}
+ else if(j===1){B(5.25,1.063,z,.021,.019,.421,handle)}
+ else {B(5.247,.874,z+.245*(j===2?1:-1),.021,.194,.02,handle);B(5.267,1.092,z,.033,.211,.692,face)}
+}
+B(4.89,.315,.96,.622,.021,1.79,TX.grey)
+for(let j=0;j<3;j++){disc(5.745,1.337,1.558+j*.122,.083,.177,[green,cream,steel][j]);disc(5.745,1.457,1.558+j*.122,.028,.077,steel)}
+disc(5.78,1.563,.775,.161,.263,cream)
+for(let j=0;j<14;j++){let t=j*2.4;E(5.733+.084*Math.cos(t),1.738+random()*.088,.765+.076*Math.sin(t),.069,.217,.043,green,t,.614)}
+B(5.622,1.213,-.32,.788,.062,2.336,slab);B(5.622,1.213,2.116,.788,.062,1.254,slab)
+for(let X of [5.319,5.908])B(X,1.213,1.165,.182,.062,.706,slab)
+B(5.646,1.188,1.165,.468,.03,.703,handle);B(5.646,1.205,1.165,.473,.064,.025,handle)
+for(let z of [.993,1.335]){B(5.646,1.206,z,.393,.02,.292,'#595c58');disc(5.64,1.219,z,.055,.008,steel)}
+disc(5.869,1.408,1.158,.044,.36,handle);rod(V(5.87,1.583,1.158),V(5.615,1.583,1.158),.04,handle);disc(5.619,1.561,1.158,.047,.065,handle)
+for(let j=0;j<4;j++){let z=-.33+j*.69
+ B(5.897,1.872,z,.09,.89,.694,porcelain);B(5.837,1.872,z,.039,.764,.621,windowLight)}
+B(5.829,1.405,.703,.212,.041,2.847,porcelain)
+B(5.86,2.493,-.716,.13,.244,.254,milk)
+for(let i=0;i<7;i++)B(5.788,2.409+.026*i,-.716,.014,.014,.18,steel)
+B(4.458,1.457,-1.357,.61,.409,.438,handle);B(4.459,1.457,-1.123,.58,.381,.027,TX.micro)
+for(let j=0;j<2;j++){let z=-1.276-j*.955;B(5.589,2.064,z,.716,.514,.941,milk);B(5.214,2.064,z,.038,.43,.858,'#afb9b6')}
+for(let j=0;j<3;j++){let y=1.656+.309*j;B(5.412,y,2.747,1.054,.052,.398,milk);B(5.412,y-.03,2.569,1,.011,.014,glow)
+ for(let k=0;k<6;k++){let X=4.994+.162*k;disc(X,y+.125,2.71,.125,.19,[cream,wood,oak,metallic(),milk,dark][k]);disc(X,y+.231,2.71,.124,.022,brass)}}
+function metallic(){return '#938364'}
+B(4.113,1.386,2.526,1.235,2.155,.811,'#a8a7a2');block(4.113,2.526,1.235,.811,.3)
+for(let j=0;j<2;j++){B(3.807+j*.615,1.714,2.103,.604,1.454,.062,'#c4c4bc');B(4.044+j*.146,1.53,2.046,.034,.657,.034,handle)}
+B(4.1,2.684,-1.266,3.6,.044,.045,cream)
+for(let j=0;j<5;j++){disc(2.71+j*.66,2.59,-1.266,.106,.178,cream);disc(2.71+j*.66,2.491,-1.266,.09,.028,glow)}
+for(let j=0;j<4;j++){disc(4.532,2.749,-.764+j*.857,.114,.157,milk);disc(4.532,2.663,-.764+j*.857,.108,.025,glow)}
+light(4.383,2.31,.27,3.876,4.68);light(3.47,2.312,-3.671,2.09,4.57)
+B(3.865,.312,-3.857,2.58,.021,1.929,tex('rugbed',4,3))
+B(3.413,1.09,-4.53,1.62,.074,.721,TX.maple);legs(3.413,-4.53,1.606,.721,.751,.325);block(3.413,-4.53,1.606,.721,.3)
+disc(3.299,1.144,-4.615,.21,.034,darkmetal);rod(V(3.299,1.147,-4.615),V(3.401,1.714,-4.594),.02,brass);disc(3.401,1.692,-4.594,.291,.154,darkmetal)
+B(3.005,1.14,-4.38,.277,.031,.183,cream)
+R(3.55,.797,-3.882,.47,.088,.51,face);R(3.55,1.038,-3.653,.475,.456,.084,face);disc(3.55,.556,-3.882,.056,.419,coal);disc(3.55,.351,-3.882,.459,.04,coal);block(3.55,-3.895,.48,.53,.3)
+R(5.331,.684,-4.235,.943,.377,.922,TX.grey,.134);R(5.681,1.012,-4.235,.211,.746,.92,TX.grey,.103)
+for(let k of [-1,1])R(5.331,.923,-4.235+.39*k,.906,.351,.17,TX.grey,.082)
+block(5.331,-4.235,.939,.91,.3);B(5.89,1.911,-4.129,.055,.837,.605,TX.print)
+B(2.04,.316,-4.675,.802,.021,.548,TX.mat)
+}
+
+
+
+
+
+
+
+
 for(let X of [-5.4,-3.5,-1.6,.3,2.2,4.1]){shadow(X,-4.896,2.91,.48,.304)}
-B(-10,2.31,-2,.12,5.12,17,aura);B(0,2.31,-17,30,6,.12,aura);light(-4.61,2.23,.854,2.65,5.48);light(-.88,2.5,.486,2.48,5.5)
-B(-4.25,.78,2.53,1.85,1.39,.23,'#c9b79c');B(-4.25,.77,2.38,1.53,1.08,.12,'#201b18');B(-4.25,.14,2.28,2.72,.27,.78,'#ded3c0');block(-4.25,2.4,2.74,.89)
+light(-4.61,2.23,.854,2.65,5.48);light(-.88,2.5,.486,2.48,5.5)
+B(-4.25,.78,2.53,1.85,1.39,.23,'#c9b79c');B(-4.25,.77,2.38,1.53,1.08,.12,'#201b18');B(-4.25,.14,2.28,2.72,.27,.78,'#ded3c0');block(-4.25,2.4,2.646,.89)
 for(let i=0;i<3;i++)B(-4.25,.37+i*.075,2.23,1.06,.15,.13,wood,i*.35-.3)
 for(let i=0;i<14;i++){let f=new T.Mesh(ballGeo,new T.MeshBasicMaterial({color:i%2?0xffab29:0xff5712}));f.position.set(-4.76+random()*1.03,.63,2.21+random()*.11);f.scale.set(.18,.4,.15);fire.add(f)}S.add(fire);fire.visible=false;let ember=light(-4.2,.88,1.89,0,4)
-$('#fire').onclick=()=>{lit=!lit;if(lit){x=-2.52;z=.67;yaw=Math.atan2(-1.73,-1.67);pitch=-.27}fire.visible=lit;$('#fire').textContent=lit?'Put out fire':'Light fire'}
+$('#fire').onclick=()=>{lit=!lit;if(lit){level=0;x=-2.52;z=.67;yaw=Math.atan2(-1.73,-1.67);pitch=-.27}fire.visible=lit;$('#fire').textContent=lit?'Put out fire':'Light fire'}
 ;
 rod(V(.84,.85,3),V(.84,2.47,6.15),.059,cream)
 for(let i=0;i<10;i++){let f=i/9;rod(V(.84,.02+1.62*f,3+f*3.15),V(.84,.85+1.62*f,3+f*3.15),.029,cream)}
@@ -369,42 +460,190 @@ b(-2.48,1.033,6.167,.904,2.066,.056,white);stop(-2.48,6.167,.904,.056)
 b(-2.764,.99,6.226,.163,.043,.06,metal);b(-2.48,1.501,6.206,.181,.179,.018,'#506459')
 }
 
-B(.672,L+1.39,8.95,.06,1.52,3.22,cream);B(1.9,L+.015,9.15,1.48,.023,5,TX.runner)
-B(2.898,L+1.36,8.97,.04,2.54,5.46,TX.forest)
-for(let j=0;j<5;j++)B(2.86,L+1.36,6.31+j*1.32,.079,2.55,.072,milk)
+
+
+
 
 for(let i=0;i<24;i++)B(1.01,1.78,3+i*.135,.049,3.7,.069,walnut)
 block(1,4.6,.14,3.26,0)
 
-B(0,L-.12,9.07,12,.24,6.1,tile);wall(3,9,.12,6,L,cream);wall(.61,9,.12,6,L,wood);wall(4.5,6.13,3,.14,L);wall(6,9,.14,6,L);wall(4.5,12,3,.14,L,grainwall);wall(-2.68,12,6.62,.14,L,grainwall);wall(-.74,12.1,10.52,.19,U,grainwall,2.65)
-B(-2.45,L+1.19,12.15,5.26,2.38,.2,coal)
-for(let i=0;i<4;i++)B(-4.5+1.3*i,L+2.73,12.2,.15,.29,.14,glow)
+;
+const greenDoor=new T.Group(),doorPanel=new T.Mesh(new T.BoxGeometry(1.033,2.369,.072),mat('#385942'))
+doorPanel.position.set(.514,1.185,0);greenDoor.add(doorPanel)
+for(let k of [-1,1]){let knob=new T.Mesh(new T.SphereGeometry(.056,14,9),mat(steel));knob.position.set(.948,1.009,k*.079);greenDoor.add(knob)}
+greenDoor.position.set(1.368,L,12.074);S.add(greenDoor)
+{
+const c=TX.cupboard,white='#f6f5ed',trim='#ebece5',bench='#5c5853',hall=(x,y,z,w,h,d,m)=>B(x,L+y,z,w,h,d,m)
+hall(1.847,.819,2.993,1.734,1.637,.065,'#252929')
+hall(-.737,-.108,9.092,10.52,.216,5.887,tex('floor',11,7))
+wall(.61,9.055,.12,5.887,L,cream,3.192);wall(3.611,6.13,1.794,.128,L,white,3.192)
+wall(3.739,12,1.6,.143,L,grainwall,3.22);wall(-2.68,12,6.62,.14,L,grainwall,3.22)
+wall(-.74,12.1,10.52,.19,U,grainwall,2.65)
+hall(2.53,3.025,9.061,4.04,.145,5.807,white)
+hall(-2.485,1.19,12.15,5.26,2.38,.2,'#3b3939')
+for(let j=0;j<13;j++)hall(-2.485,.098+j*.181,12.261,5.198,.168,.042,'#464546')
+for(let i=0;i<4;i++)hall(-4.51+i*1.3,2.703,12.237,.15,.286,.122,glow)
+for(let X of [.651,1.323,2.445,2.977])hall(X,1.206,12.067,.078,2.45,.159,white)
+for(let X of [.985,2.699]){hall(X,.411,12.062,.626,.817,.081,'#9ba9a7');block(X,12.062,.63,.105,L)}
+hall(1.827,2.824,12.023,2.504,.787,.175,grainwall);hall(1.846,2.489,12.548,2.797,.137,1.622,white)
+for(let X of [.676,3.03])hall(X,1.213,13.309,.099,2.437,.102,white)
+hall(1.849,2.404,12.109,2.315,.089,.24,white)
+for(let j=0;j<5;j++)hall(4.429,1.486,6.217+j*1.413,.141,2.962,.088,white)
+for(let y of [.111,2.819])hall(4.429,y,9.09,.175,.211,5.83,white)
+hall(2.479,.018,9.144,2.664,.022,4.866,TX.runner)
+hall(.781,1.26,11.072,.598,2.513,1.42,c);block(.781,11.072,.62,1.431,L)
+hall(.954,.251,8.987,.641,.459,2.788,c);R(1.009,L+.511,8.987,.663,.094,2.807,bench,.037);block(.978,8.987,.691,2.79,L)
+for(let j=0;j<4;j++){hall(1.281,.252,7.945+j*.695,.031,.349,.685,c);hall(.815,2.267,7.945+j*.695,.541,.451,.683,c)}
+hall(.927,2.016,8.994,.641,.082,2.81,c)
+for(let j=0;j<6;j++){let Z=7.841+j*.439;rod(V(.683,L+1.588,Z),V(.779,L+1.634,Z),.024,steel)
+ if(j>0&&j<5){let clr=[cream,'#f38143','#749a67','#dca132',TX.tote][j]
+ for(let k of [-1,1])rod(V(.779,L+1.634,Z),V(.821,L+1.354,Z+.119*k),.012,bench)
+ R(.835,L+1.21,Z,.105,.313,j===3?.18:.366,clr,.033)}}
+hall(3.401,.81,6.515,1.312,.147,.429,walnut);block(3.423,6.536,1.299,.48,L)
+for(let i of [-1,1])for(let j of [-1,1])rod(V(3.401+i*.612,L+.012,6.515+j*.187),V(3.401+i*.507,L+.789,6.515+j*.131),.045,c)
+hall(3.401,.338,6.515,1.201,.028,.341,walnut)
+obj(cylinder,3.403,L+1.719,6.226,.773,.06,.773,iron,0,0,Math.PI/2)
+let mirror=new T.Mesh(new T.CircleGeometry(.36,48),new T.MeshBasicMaterial({map:TX.looking.map}));mirror.position.set(3.403,L+1.719,6.264);S.add(mirror)
+disc(3.006,L+.988,6.493,.096,.211,green);hall(3.82,1.019,6.49,.202,.302,.07,walnut);hall(3.82,1.019,6.531,.168,.271,.01,cream)
+for(let j=0;j<4;j++)for(let X of [1.678,3.476])disc(X,L+2.941,6.81+j*1.445,.144,.045,glow)
+light(2.183,L+2.293,8.366,3.607,5.209);light(2.229,L+2.298,10.929,1.24,3.653)
+shadow(2.487,9.152,3.641,5.601,L-.004)
+}
+;
+{
+const terrain=new T.PlaneGeometry(48,48,288,288);terrain.rotateX(-Math.PI/2)
+const pos=terrain.attributes.position,colors=[],bark=tex('trunk',3,2),stonecap='#8a8273',ced=tex('greycedar',8,1)
+const trees=[[-3.53,-10.82,.792,10.39],[3.89,-9.736,.51,9.91],[4.81,-10.14,.31,8.339],[-9.18,-2.44,.238,4.875],[-7.544,17.216,.846,9.345],[6.96,8.16,.26,7.28],[7.08,-6.533,.24,7.52]]
+for(let i=0;i<64;i++){let X=random()*39-19,Z=random()*42-21;if(Math.abs(X)<9.79&&Z>-16.21)continue;trees.push([X,Z,.17+random()*.36,5.4+random()*6.391])}
+let turf=tex('ivy',31,32);turf.vertexColors=true
+for(let i=0;i<pos.count;i++){
+ let X=pos.getX(i),Z=pos.getZ(i),y=grade(X,Z)
+ let under=Z>=-4.93&&Z<11.995&&X> -5.99&&X<(Z<3?5.99:4.414)
+ let underPatio=X<=-5.94&&X>=-9.19&&Z>=-5.326&&Z<2.952
+ if(X>=4.41&&X<5.47&&Z>6.15&&Z<12)y=L+(y-L)*Math.min(1,(X-4.405)/1.074)
+ pos.setY(i,under?-2.017:underPatio?-.114:y-.028)
+ let v=1.04+.08*Math.cos(Z*3.23+X*.4)+.121*random()
+ for(let [a,b,w] of trees){let dx=X-a,dz=Z-b;v*=1-.48*Math.exp(-(dx*dx+dz*dz)/(.64+w*1.59))}
+ v*=1-.37*Math.exp(-Math.abs(Z+5)*1.89)
+ colors.push(v,v,v)}
+terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();S.add(new T.Mesh(terrain,turf))
+B(-1,L-.056,18,8.32,.113,12,tex('paving',6,8))
+for(let z of [14.31,17.29,20.33])B(-1,L+.004,z,8.33,.009,.021,'#665c51')
+for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]])B(-7.57,y-.166,z,3.162,.332,d,tex('paving',3,3))
+for(let z of [1.72,.52,-2.172,-3.35,-4.558])B(-7.523,grade(-7.523,z)+.002,z,3.057,.008,.012,'#796d61')
+for(let i=0;i<13;i++){let X=-8.99+i*.227;if(Math.abs(X+7.192)<.51)continue
+ for(let j=0;j<3;j++)B(X,.379+j*.157,-5.438,.23+random()*.027,.152,.37,TX.rock2,random()*.17)}
+for(let i=0;i<5;i++){let z=-5.447-i*.238;B(-7.19,.234+i*.123,z,.947,.307,.287,TX.rock2)}
+for(let i=0;i<21;i++){
+ let q=i/20,X=1.975+2.391*Math.sin(q*2.71),Z=-5.448-10.632*q
+ B(X,grade(X,Z)+.001,Z,.664+random()*.194,.109,.482,TX.rock,Math.sin(q*5)*.33,0,.163)}
+for(let i=0;i<12;i++){let X=-7.2+i*.489,Z=-6.659-i*.382
+ B(X,grade(X,Z)+.011,Z,.72,.113,.397,TX.rock,.61,0,.132)}
+for(let X of [-9.312,8.159])for(let j=0;j<28;j++){
+ let z=2.86-j*.479,y=grade(X,z)
+ for(let k=0;k<8;k++)B(X,y+.184+.176*k,z,.063,.132,.488,walnut)
+ if(j%4===0)B(X,y+.677,z,.139,1.713,.111,walnut)}
+for(let j=0;j<19;j++)B(-9.037,grade(-8.985,2.548-j*.423)+.158,2.548-j*.423,.49,.47,.423,TX.rock2)
+for(let j=0;j<13;j++){B(-6.196-j*.249,.28,2.991,.254,.684,.337,TX.rock2);B(-6.196-j*.249,.68,2.991,.254,.114,.4,stonecap)}
+for(let i=0;i<2;i++){let p;for(let j=0;j<=32;j++){
+ let f=j/32,a=V(-6.07-3.13*f,2.987-.652*Math.sin(f*Math.PI),-4.57+i*5.948+f*1.37)
+ if(p)rod(p,a,.013,iron);p=a
+ if(j%4===1){disc(a.x,a.y-.046,a.z,.039,.099,iron);E(a.x,a.y-.122,a.z,.079,.113,.079,glow)}}}
+light(-7.687,1.933,-3.508,1.546,4.311)
+const greenMat=tex('shrubs',1,1),moss=TX.moss
+const leafGeo=new T.IcosahedronGeometry(.5,1),twig=new T.IcosahedronGeometry(.5,0)
+function bush(X,Z,w,h,m=moss){
+ let y=grade(X,Z)
+ for(let j=0;j<7;j++){let a=j*2.399,r=(j?.279:0)*w
+ obj(leafGeo,X+Math.cos(a)*r,y+h*(j?.31:.549),Z+Math.sin(a)*r,w*.659,h*(j?.793:.925),w*.603,m,a,.311)}
+ for(let j=0;j<23;j++){let a=j*2.4,r=w*(.195+random()*.366)
+ obj(twig,X+Math.cos(a)*r,y+h*(.92-.914*r/w+.11*random()),Z+Math.sin(a)*r,w*.219,h*.31,w*.241,m,a,a)}}
+for(let j=0;j<10;j++){bush(-8.548,-4.343+j*.615,1.294,.539+j%3*.141);bush(5.426,6.5+j*.532,1.216,.656,greenMat)}
+for(let j=0;j<9;j++)bush(-5.761+j*.536,-5.492,.861,.51+j%3*.128)
+for(let j=0;j<76;j++){let X=random()*26-13,Z=random()*29-16
+ if(Math.abs(X)<9.56&&Z> -12)continue
+ bush(X,Z,.7+random()*1.55,.53+random()*1.12,j%2?greenMat:moss)}
+for(let [x,z,w,h] of trees){
+ let y=grade(x,z)
+ obj(cylinder,x,y+h*.469,z,w,h,w,bark)
+ for(let j=0;j<7;j++){let a=j*2.4+x,t=V(x,y+h*(.35+.034*j),z),q=V(x+Math.cos(a)*h*.22,y+h*(.62+.051*j),z+Math.sin(a)*h*.219)
+ rod(t,q,w*.442,bark);obj(leafGeo,q.x,q.y,q.z,h*.292,h*.22,h*.269,x===-7.544?TX.redmaple:TX.autumn,a,.19)
+ for(let k=0;k<11;k++){let b=k*2.4+j*1.2,t=.119*h
+ obj(twig,q.x+Math.sin(b)*t,q.y+(.5-random())*.218*h,q.z+Math.cos(b)*t,h*.165,h*.163,h*.178,k%3?TX.autumn:greenMat,b,a)}
+ }
+ if(z<0&&z> -14){for(let j=0;j<9;j++){let a=j*2.36
+ rod(V(x,y+.48,z),V(x+Math.cos(a)*w*1.494,y+.019,z+Math.sin(a)*w*1.521),w*.244,bark)}}
+}
+for(let i=0;i<1750;i++){let X=random()*25-12.5,Z=random()*24-14.751;if(Math.abs(X)<6.15&&Z> -5.25||X< -6&&Z> -5.31)continue
+ obj(twig,X,grade(X,Z)+.008,Z,.104,.014,.157,['#a75c28','#9b8926','#af722a','#805c29'][i%4],i,0,.17)}
+for(let X of [-.347,1.163]){
+ let c='#acc593',Y=.3;legs(X,-6.17,.657,.662,.38,Y);block(X,-6.17,.82,.78,Y)
+ for(let k=-3;k<=3;k++){B(X+.096*k,.7,-6.17,.086,.045,.687,c);B(X+.096*k,1.054,-5.762,.086,.821-.018*k*k,.057,c,0,0,.23)}
+ for(let k of [-1,1]){B(X+.372*k,.901,-6.17,.119,.069,.814,c);B(X+.372*k,.592,-6.448,.071,.678,.063,c)}}
+for(let j=0;j<3;j++){R(-8.354,.521,-4.267+j*.686,.764,.411,.676,TX.grey,.064);R(-8.638,.867,-4.267+j*.686,.241,.466,.669,TX.grey,.062)}
+B(-8.327,.481,-2.201,.797,.343,.554,walnut)
+B(-6.061,2.743,-1,.159,.743,8.233,ced);B(-6.064,.144,-1.48,.144,.288,6.96,ced)
+B(-6.082,1.431,-1.336,.163,2.393,.507,ced)
+for(let j=0;j<49;j++)B(-6.161,2.766,-4.991+j*.166,.037,.731,.039,coal)
+B(0,2.782,-5.082,12.198,.682,.124,ced);B(0,3.169,-5.112,12.359,.087,.3,milk)
+B(-6.149,3.169,-.999,.207,.087,8.356,milk)
+B(.078,1.48,-5.104,3.377,2.959,.083,ced)
+for(let j=0;j<18;j++)B(-1.576+j*.183,1.489,-5.166,.026,2.947,.033,coal)
+light(.067,1.734,-5.938,1.794,3.849)
+for(let x of [-.988,1.27])E(x,2.057,-5.202,.195,.19,.193,glow)
+for(let z of [-1.34,1.923])E(-6.202,2.131,z,.18,.18,.18,glow)
+B(4.239,.735,-5.106,3.614,1.47,.138,ced);B(4.239,.848,-4.923,3.601,1.339,.138,cream)
+B(5.52,1.56,-5.074,.918,3.12,.171,ced)
+B(2.047,2.615,-5.088,.905,.978,.139,ced)
+for(let k=0;k<7;k++){let z=-4.512+k*.946
+ B(-6.103,.306,z,.113,.122,.939,stonecap)}
+for(let j=0;j<24;j++){
+ let x=-5.761+j*.478
+ B(x,2.936,-5.179,.028,.405,.023,coal)}
+B(-6.115,2.402,2.451,.198,.733,.986,ced)
+B(-.628,3.709,3.047,10.812,1.139,.117,grainwall)
+for(let x of [-4.64,-2.487,-1.121,1.648,3.254]){B(x,3.771,2.971,1.197,.61,.065,coal);B(x,3.771,2.913,1.112,.528,.044,TX.skywood)}
+const glazing=new T.MeshBasicMaterial({map:TX.shrubs.map,opacity:.21,transparent:true,depthWrite:false,color:0x92a3af})
+B(4.47,-.154,9.053,.027,2.57,5.516,glazing)
+B(-6.029,1.381,-1.51,.026,2.14,6.915,glazing)
+B(-3.746,1.41,-5.027,4.364,2.104,.021,glazing)
+B(3.834,1.865,-5.027,2.688,.946,.021,glazing)
+for(let j=0;j<8;j++)bush(6.31+random(),5.996+j*.76,1.367,1.193,greenMat)
+for(let j=0;j<19;j++)bush(-8.766+j*.953,-16.766-random()*2,2.373,1.12+random()*1.935,greenMat)
+for(let j=0;j<34;j++){let a=j*.185,xx=23.65*Math.sin(a),zz=23.65*Math.cos(a)
+ if(zz>12)continue;B(xx,grade(xx,zz)+2.4,zz,4.711,7.753,.046,TX.autumn,a)}
+for(let x of [-6.017,-1.543])B(x,1.343,-5.129,.086,2.42,.097,coal)
+for(let z of [-3.49,-1.5,-1.089,.389,1.942])B(-6.103,1.452,z,.104,2.31,.073,coal)
+}
 
-B(1,L+1.22,12.13,.7,2.45,.14,green);block(1,12.13,.7,.14,L);B(2.76,L+1.27,12.13,.52,2.55,.12,cream);block(2.76,12.13,.52,.12,L)
-B(1.83,L+2.69,12.6,2.83,.2,1.85,cream);for(let x of [.66,2.93])B(x,L+1.3,13.31,.09,2.67,.09,cream)
-B(1,L+.26,9,.67,.52,3.41,oak);R(1,L+.54,9,.67,.11,3.42,coal);block(1,9,.65,3.4,L);
-light(1.8,L+2.41,8.25,4,6)
-const terrain=new T.PlaneGeometry(64,60,256,240);terrain.rotateX(-Math.PI/2)
-let pos=terrain.attributes.position,colors=[]
-for(let i=0;i<pos.count;i++){let X=pos.getX(i),Z=pos.getZ(i);pos.setY(i,Math.abs(X)<6&&Z> -5&&Z<12?-2:grade(X,Z)-.048);let c=new T.Color('#69743c').multiplyScalar(.72+.36*random()+.17*Math.sin(X*2.3+Z*.34));colors.push(c.r,c.g,c.b)}
-terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();S.add(new T.Mesh(terrain,new T.MeshLambertMaterial({vertexColors:true})))
-B(-1,L-.055,18,8,.12,12,'#918d84')
-for(let [Z,Y,D] of [[1.15,0,3.46],[-.79,.15,.42],[-3.16,.3,4.32]])B(-7.48,Y-.135,Z,3.02,.26,D,'#938f84')
-for(let j=0;j<16;j++){let X=-6.1-j*.19;B(X,.48,-5.34,.21,.42,.43,'#837d67');B(X,.68,-5.34,.206,.06,.48,'#b9ac93')}
-for(let j=0;j<13;j++){let Z=-5.56-j*.63,X=-5.49+.16*j;B(X,grade(X,Z),Z,.81,.067,.47,'#948879',.19)}
-for(let j=0;j<19;j++){let Z=-4.85+j*.4;B(-9.06,grade(-9.15,Z)+.15,Z,.49,.48,.41,'#877d68')}
-for(let j=0;j<33;j++){let f=j/32;E(-6-2.9*f,2.54-.52*Math.sin(Math.PI*f),-3.91,.05,.049,.049,coal);if(j%4===0)E(-6-2.9*f,2.46-.52*Math.sin(Math.PI*f),-3.91,.094,.143,.094,glow)}
-light(-7.63,2,-3.92,1.8,4)
-for(let i=0;i<105;i++){let X=random()*42-21,Z=random()*46-24;if(Math.abs(X)<10&&Z>-13)continue;if(Math.abs(X)<6&&Z>-16)continue;let y=grade(X,Z),h=3.5+random()*6;B(X,y+h/2-.19,Z,.36,h+.55,.36,dark);for(let k=0;k<6;k++)E(X+random()*4-2,h+y+random()*3-2,Z+random()*4-2,3.51,3.17,3.16,['#874527','#896524','#586327','#b7561e','#80963c'][i%5])}
-for(let i=0;i<680;i++){let X=random()*32-16,Z=random()*29-20;if(Math.abs(X)<9.25&&Z>-14)continue;E(X,grade(X,Z)+.14,Z,1,.28+random()*.95,.96,['#495624','#516533','#878837','#2e4622'][i%4])}
-for(let i=0;i<3200;i++){let X=random()*25-12.5,Z=random()*29-15;if(Math.abs(X)<6.2&&Z>-5.2&&Z<12)continue;B(X,grade(X,Z)+.004,Z,.081,.014,.139,['#a55829','#a18633','#cc8628','#785023'][i%4],i)}
-for(let X of [2.91,4.21]){
-let c='#a4ba83';legs(X,-6.12,.62,.62,.38,.3);block(X,-6.12,.82,.78,.3)
-for(let k=-3;k<=3;k++){B(X+.095*k,.7,-6.12,.084,.065,.68,c);B(X+.095*k,1.05,-5.74,.084,.82-.018*k*k,.056,c,0,0,.23)}
-for(let k of [-1,1])B(X+.374*k,.895,-6.12,.115,.07,.78,c)}
-B(4.23,1.6,-5,3.56,3.12,.15,'#323537');B(.28,1.6,-5,1.88,3.12,.15,cream)
-for(let i of [1.22,3.72])E(i,2.07,-5.19,.165,.14,.15,glow)
-B(4.13,1.7,-5,2.01,1.51,.23,TX.forest)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 B(-3.7,1.52,3.19,1.25,3.12,.63,stone)
 B(-3.7,3.79,3.19,1.25,1.46,.63,stone)
 B(-3.7,4.52,3.19,1.35,.1,.72,coal)
@@ -415,24 +654,24 @@ B(-1.03,1.4,2.81,.36,2.75,.08,stone)
 
 
 for(let X of [-5.1,-3.51,-1.95])shadow(X,-.64,2.74,1.95,.05)
-for(let Z of [-.63,.61,1.77])shadow(4.91,Z,1.54,2.42,.305)
-for(let i=0;i<6;i++){B(4.98,1.41,1.3+i*.147,.149,.2,.123,i%2?cream:dark)}
-B(4.1,2.65,-1.29,3.6,.044,.045,coal)
-for(let j=0;j<5;j++){B(2.71+j*.66,2.56,-1.29,.084,.172,.084,cream);E(2.71+j*.66,2.47,-1.29,.085,.037,.085,glow)}
-for(let i=0;i<7;i++)B(.7,L+1.69,7.6+i*.45,.26,.055,.068,brass)
-B(.8,L+2.13,9,.41,.1,3.36,timber)
+
+
+
+
+
+
 
 B(.97,-.81,4.55,.16,1.62,3.16,wood)
 
 B(1.88,2.65,3.01,1.79,.64,.17,cream)
 
 
-B(1.87,1.21,12.04,2.22,.52,.27,cedar)
-for(let i=0;i<4;i++)B(-4.36+i*1.33,L+2.53,12.13,1.24,.11,.13,cedar)
+
+
 B(-.74,U+2.74,12.12,10.89,.17,.52,cream)
 B(1.8,L+2.83,6.37,2.16,.24,.18,cream)
 let sky=new T.HemisphereLight(0xfff4e2,0xc8ac91,1.68),sun=new T.DirectionalLight(0xffedcc,1.67);sun.position.set(-7,10,-7);S.add(sky,sun)
-function lighting(){S.background=new T.Color(night?0x394867:0xc6d6d5);S.fog=new T.FogExp2(S.background,night?.042:.02);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?.99:1.68;sun.intensity=night?.18:1.67;$('#time').textContent=night?'☀ Day':'☾ Dusk'}
+function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new T.FogExp2(S.background,night?.042:.02);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?1.24:1.68;sun.intensity=night?.38:1.67;$('#time').textContent=night?'☀ Day':'☾ Dusk'}
 $('#time').onclick=()=>{night=!night;daylight.value=night?0:1;lighting()};lighting();flush()
 const atlas=TX.bake.map,daylight={value:1}
 atlas.flipY=false;atlas.colorSpace=T.NoColorSpace;atlas.minFilter=T.LinearFilter;atlas.anisotropy=1;atlas.generateMipmaps=false;atlas.needsUpdate=true
@@ -476,7 +715,7 @@ S.traverse(o=>{
 })
 
 function locate(){
-if(z<3){if(x< -6)return 3;if(z< -5)return 10;if(z< -1.3)return x<1?1:12;return x>2.5?2:0}
+if(z<3){if(z< -5)return x< -6&&z> -5.48?3:10;if(x< -6)return 3;if(z< -1.35)return x<1?1:12;return x>.87&&z<2.241?2:0}
 if(level<0)return z>12?11:4
 if(level<1.5)return 5
 if(z>=7.47)return x< -1.09?7:6
@@ -485,12 +724,16 @@ if(x>1.04)return 9
 if(x< -1.9&&z<6.59)return 13
 return 5}
 function move(X,Z){let l=level
-if(Z<3){if(X< -8.71||X>5.77||Z< -14.8)return
-if(X< -6||Z< -5){if(X< -6&&Z< -5.15&&Z> -5.61)return;l=grade(X,Z)}
-else l=Math.max(Math.min(1,Math.max(0,(-Z-1.11)/.35)),Math.min(1,Math.max(0,(X-2.34)/.33)))*.3}
+if(Z<3){if(X< -8.788||X>5.769||Z< -18.93)return
+if(X< -6||Z< -5){
+ if(X< -6&&Z< -5.19&&Z> -5.71&&Math.abs(X+7.19)>.346)return
+ if(X< -7.71&&Z< -1.65&&Z> -4.91)return
+ if(Z< -5&&[[ -3.53,-10.82,.61],[3.89,-9.736,.444],[4.81,-10.14,.319]].some(([a,b,r])=>Math.hypot(X-a,Z-b)<r))return
+ l=grade(X,Z)}
+else l=insideHeight(X,Z)}
 else if(Z<6.15){if((X<-.8||X>1.04&&Z>4.85)&&level>1.58)l=U;else if(X>-.6&&X<.78&&level>-.1)l=(Z-3)*U/3.15;else if(X>1.22&&X<2.5&&level<.1)l=(Z-3)*L/3.15;else return}
 else if(level>1.5){l=U;if(Z>11.78||X< -5.77||X>4.29)return}
-else if(level< -1.5){l=L;if(Z<12&&(X<.84||X>2.76)||Z>21||Math.abs(X)>5.7)return}
+else if(level< -1.5){l=L;if(Z<12&&(X<.84||X>4.215)||Z>21||Math.abs(X)>5.7||Math.abs(Z-12.07)<.225&&(X<1.505||X>2.257))return}
 else return
 if(Math.abs(l-level)>.181)return
 for(let [a,b,c,d,h] of solids)if(Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)return
@@ -550,19 +793,19 @@ render.render(scenes,lens)
 }
 function mode(v){focusMode=v;document.body.classList.toggle('focus',v);$('#mode').textContent=v?'Walk in 3D':'Photo tour';clear();cv.style.opacity=1;help.hidden=false;help.textContent=v?'Drag to look around · Double-tap to move closer':'Drag to look around · Hold the arrows to walk';if(v)showFocus(current);else{serial++;jump(current);help.hidden=false}setTimeout(hide,5100)}
 $('#advance').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);$('#mode').onclick=()=>mode(!focusMode)
-const poses=[[209,-.018,1.909,-2.42,-1.45,-.035,1.33],[157,-3.08,1.457,-3.08,-1.5,0,1.281],[156,-2.56,1.256,-4.34,-.97,-.02,.93],[348,1.633,.76,-5.95,.76,-.036,1.41],[194,-.569,-1.22,-4.337,2.35,-.092,1.477],[176,.27,-3.35,-6,-3.35,0,1.35],[218, 0.07, 3.167, 1.031, 7.75, 0.173, 1.017], [248, 3.477, 8.847, 1.478, 11.496, -0.1, 1.37], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 0.82, 9.193, 0.952, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.885, 7.159, 3.93, 5.572, -0.141, 1.37], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.572, 4.686, -5.063, 6.664, -0.042, 0.965], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432]]
+const poses=[[209, -0.018, 1.909, -2.42, -1.45, -0.035, 1.33], [157, -3.08, 1.457, -3.08, -1.5, 0, 1.281], [156, -2.56, 1.256, -4.34, -0.97, -0.02, 0.93], [348, 1.633, 0.76, -5.95, 0.76, -0.036, 1.41], [194, -0.569, -1.22, -4.337, 2.35, -0.092, 1.477], [176, 0.27, -3.35, -6, -3.35, 0, 1.35], [218, 0.07, 3.167, 1.031, 7.75, 0.173, 1.017], [248, 3.477, 8.847, 1.478, 11.496, -0.1, 1.37], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 0.82, 9.193, 0.952, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.885, 7.159, 3.93, 5.572, -0.141, 1.37], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.572, 4.686, -5.063, 6.664, -0.042, 0.965], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432], [200, 1.044, 1.671, 4.868, -0.43, -0.068, 1.237], [203, 3.08, 0.101, 5.96, 0.343, -0.074, 1.278], [343, 4.735, -0.519, 5.617, 1.639, -0.12, 1.391], [171, 1.878, -3.89, 4.191, -1.336, -0.137, 1.286], [320, 1.57, -3.051, 5.427, -3.475, 0.014, 1.26], [15, -1.686, 20.798, 0.115, 12.163, 0.043, 1.517], [221, 2.541, 11.335, 2.26, 6.153, -0.053, 1.293], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 3.392, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.59, -13.974, -0.147, -5.16, -0.161, 1.43], [393, -0.09, -15.48, 0.218, -4.836, -0.186, 1.467]]
 let ix=0,eye=1.44
 let aligning=false
 window.angleUpdate=i=>{
  if(aligning||current===i)return
- let n=({0:0,1:5,5:6,6:7,7:13,8:15,9:11})[i]
+ let n=({0:0,1:5,5:6,6:7,7:13,8:15,9:11,2:17,3:24,4:23,10:28,11:22,12:21})[i]
  if(n!==undefined){ix=n;$('#original').src=pics[poses[ix][0]];$('#hold').textContent=(ix+1)+' / '+poses.length+'  ·  Hold for photo'}
 }
 window.resetEye=i=>{eye=1.44;if(web)angleUpdate(i)}
 window.preset=i=>{
  ix=(i+poses.length)%poses.length;let [id,X,Z,a,b,P,H]=poses[ix]
- clear();x=X;z=Z;level=ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(locate());aligning=false
- night=id===348;lighting();daylight.value=night?0:1
+ clear();x=X;z=Z;level=ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix===17?2:ix===20?2:locate());aligning=false
+ night=[348,388,393].includes(id);lighting();daylight.value=night?0:1
  $('#original').src=pics[id];$('#hold').textContent=(ix+1)+' / '+poses.length+'  ·  Hold for photo'
 }
 $('#earlier').onclick=()=>preset(ix-1);$('#later').onclick=()=>preset(ix+1)
@@ -570,7 +813,7 @@ let hold=$('#hold')
 hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);preset(ix);$('#original').hidden=false}
 hold.onlostpointercapture=hold.onpointercancel=hold.onpointerup=()=>$('#original').hidden=true
 $('#mode').textContent='Photo tour'
-preset(location.hash==="#upstairs"?6:location.hash==="#living"?0:7);help.hidden=false;let then=performance.now()
+const openAngle=()=>preset(({kitchen:17,bar:20,nook:21,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,living:0})[location.hash.slice(1)]??17);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
 const reflection=new T.WebGLRenderTarget(512,352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
 const vanityGlass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:reflection.texture,color:0xe4e6e4}))
@@ -594,7 +837,7 @@ function tick(t){if(!web)return;clearTimeout(watch);let dt=Math.min(.05,(t-then)
 if(focusMode){updateFocus(dt);requestAnimationFrame(tick);return}yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||0)-(keys.a||0),v=dt*2.22/Math.max(1,Math.hypot(f,s))
 if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}
-cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
+greenDoor.rotation.y+=((level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
 if(lit){ember.intensity=4+Math.sin(t*.017)*.66;fire.children.forEach((o,i)=>o.scale.y=.49+.23*Math.sin(t*.009+i*5))}
 updateGlass();render.render(S,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
