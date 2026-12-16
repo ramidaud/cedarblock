@@ -252,9 +252,9 @@ function frame(x,y,z,w,h,id,rot=0){let m=materialsLoader.load(pics[id]);m.colorS
 
 
 for(let i of [-6,-4.51,-3.01,-1.56,1.72,2.44,3.72,5.01,6])B(i,1.37,-5,.067,2.74,.117,coal)
-for(let z of [-5,-3.48,-1.5,-1.128,.39,1.934,2.97])B(-6,1.412,z,.097,2.824,.083,coal)
+for(let z of [-5,-3.48,-1.5,-1.128,.066,1.235,2.14,2.97])B(-6,1.412,z,.097,2.824,.083,coal)
 B(0,2.62,-5,12,.66,.15,coal);B(0,.065,-5,12,.13,.12,coal);B(-6,2.64,-1,.12,.5,8,coal)
-block(-2.18,-5,7.66,.14);block(4.25,-5,3.56,.14);block(-6,-1.515,.1,6.97);block(-6,2.997,.1,.112)
+block(-2.18,-5,7.66,.14);block(4.25,-5,3.56,.14);block(-6,-1.875,.1,6.25);block(-6,2.57,.1,.86)
 wall(6,-1,.14,8);wall(-3.4,3,5.2,.12);wall(4.35,3,3.3,.12)
 ;deck=0
 block(-.8,4.6,.11,3.2,0);wall(2.7,4.6,.11,3.2,L,cream,3.2)
@@ -317,13 +317,13 @@ function fabric(x,y,z,w,h,d,c,ry,rx){
  p.setXYZ(i,u*(1-.09*j),v*(1-.073*k),b*(1+.82*j*k)+.005*Math.sin(u*57+v*16))}
  g.computeVertexNormals();obj(g,x,y,z,1,1,1,c,ry,.048,rx)
 }
-B(-3.63,.184,-.66,3.87,.174,1.02,cream);B(-3.63,.061,-.66,3.57,.12,.81,dark)
-block(-3.63,-.75,3.84,1.44);shadow(-3.61,-.5,4.7,2.2)
+B(-3.315,.184,-.66,3.26,.174,1.02,cream);B(-3.315,.061,-.66,2.99,.12,.81,dark)
+block(-3.315,-.66,3.26,1.02);shadow(-3.315,-.5,3.95,2.2)
 for(let i=-1;i<=1;i++){
- let X=-3.67+i*1.13
- R(X,.387,-.609,1.121,.202,.858,weave,.054)
- obj(new RoundedBoxGeometry(1.118,.63,.203,5,.065),X,.752,-.995,1,1,1,weave,0,0,-.109)
- for(let j of [-1,1])B(X,.388+j*.071,-.184,1.036,.007,.008,'#6a3a2a')
+ let X=-3.414+i*.998
+ R(X,.387,-.609,.993,.202,.858,weave,.054)
+ obj(new RoundedBoxGeometry(.992,.63,.203,5,.065),X,.752,-.995,1,1,1,weave,0,0,-.109)
+ for(let j of [-1,1])B(X,.388+j*.071,-.184,.931,.007,.008,'#6a3a2a')
  fabric(X+i*.091,.712,-.75,.486,.49,.158,i===0?TX.cobalt:TX.wool,i*-.105,-.19)
 }
 B(-3.83,.802,-1.187,4.216,.738,.048,cream)
@@ -342,27 +342,68 @@ E(-2.017,2.01,-1.251,.33,.33,.33,TX.globe)
 for(let k of [-1,1])rod(V(-2.017+.105*k,1.869,-1.24),V(-2.017+.12*k,2.063,-1.24),.011,brass)
 B(-1.923,.46,-.66,.416,.042,1.02,walnut);B(-1.733,.36,-.659,.04,.209,1.02,cream)
 B(-3.63,.016,1.008,3.49,.021,2.007,TX.persian)
+// Living room patio opening and sidelight, seen in frame 348.
+for(const z of [-1.128,.066,1.235,2.14,2.94])B(-5.918,1.1,z,.092,2.2,.084,cream)
+B(-5.914,2.156,.913,.104,.088,4.15,cream)
+B(-5.92,2.287,.913,.096,.181,4.15,cream)
+B(-5.928,.176,.047,.104,.352,2.38,cream)
+B(-5.902,.358,.047,.158,.038,2.38,milk)
+B(-6.01,1.06,2.544,.022,2.102,.7,new T.MeshBasicMaterial({map:TX.windowFoliage.map,transparent:true,opacity:.19,depthWrite:false}))
+B(-6,.011,1.686,.22,.022,.88,steel)
+B(-5.615,.009,1.68,.516,.017,.83,TX.runner)
+for(const z of [-.53,.65])B(-5.91,1.984,z,.061,.174,1.081,'#d3cbbd')
+const upholstery=TX.grey.clone(),chrome=new T.MeshPhongMaterial({color:0xa59e94,specular:0xfdf8ea,shininess:60})
+upholstery.side=T.DoubleSide
 function chair(X,Z,A,throwOn){
  const loc=(x,y,z)=>V(X+Math.cos(A)*x+Math.sin(A)*z,y,Z-Math.sin(A)*x+Math.cos(A)*z)
- let geom=new T.PlaneGeometry(1,1,42,24),p=geom.attributes.position
- for(let i=0;i<p.count;i++){
- let u=2*p.getX(i),t=.5+p.getY(i),w=.352+.076*t+.042*Math.cos(t*3.14)
- p.setXYZ(i,u*w,.395+t*.701-.21*u*u*t+.025*Math.cos(u*3),-.192-.286*t+(.19+.113*t)*u*u)}
- geom.computeVertexNormals();let shell=TX.grey;shell.side=T.DoubleSide;obj(geom,X,0,Z,1,1,1,shell,A)
- let curve=[];for(let i=0;i<=42;i++)curve.push(V().fromBufferAttribute(p,i))
- obj(new T.TubeGeometry(new T.CatmullRomCurve3(curve),45,.016,6),X,0,Z,1,1,1,shell,A)
- R(X,.428,Z,.788,.147,.757,TX.grey,.073,A);E(X,.49,Z,.746,.122,.728,TX.grey,A)
- for(let j of [-1,1]){
- let a=loc(.32*j,.039,.358),b=loc(.307*j,.38,.247),d=loc(.32*j,.039,-.394)
- rod(a,b,.017,steel);rod(d,loc(.32*j,.48,-.152),.019,steel);rod(b,loc(.32*j,.48,-.152),.017,steel);rod(a,d,.02,steel)}
- if(throwOn)fabric(X,.723,Z,.396,.443,.15,'#cc9c31',A,-.32)
- shadow(X,Z,1.7,1.68,.035);block(X,Z,.805,.746)
+ function patch(fn,m){
+  const g=new T.PlaneGeometry(1,1,48,28),p=g.attributes.position
+  for(let i=0;i<p.count;i++)p.setXYZ(i,...fn(p.getX(i)*2,.5+p.getY(i)))
+  g.computeVertexNormals();obj(g,X,0,Z,1,1,1,m,A)
+ }
+ function pipe(fn,r,m){
+  const path=Array.from({length:49},(_,i)=>V(...fn(i/24-1)))
+  obj(new T.TubeGeometry(new T.CatmullRomCurve3(path),52,r,8),X,0,Z,1,1,1,m,A)
+ }
+ // Molded bucket with low flared arms, a rolled lip and an upholstered outer skin.
+ function shell(u,t,offset=0){
+  const a=u*1.89,s=Math.sin(a),c=Math.cos(a),b=Math.max(0,c)
+  return [s*(.326+.125*t+offset),.352+t*(.235+.482*b**.83)+.068*u*u,.09-(.34+.235*t+offset)*c]
+ }
+ patch((u,t)=>shell(u,t),upholstery);patch((u,t)=>shell(u,t,.052),upholstery)
+ pipe(u=>shell(u,1,.026),.028,upholstery)
+ for(const j of [-1,1]){
+  pipe(u=>shell(j,(u+1)/2,.026),.027,upholstery)
+  const a=loc(j*.352,.012,.353),b=loc(j*.354,.548,.202),c=loc(j*.346,.544,-.196),d=loc(j*.355,.012,-.415)
+  for(const [f,g] of [[a,b],[b,c],[c,d]])rod(f,g,.018,chrome)
+  for(const f of [a,d])E(f.x,.012,f.z,.029,.024,.029,iron)
+ }
+ R(X,.39,Z,.7,.155,.65,upholstery,.076,A)
+ E(X,.46,Z,.691,.125,.674,upholstery,A)
+ const F=TX.grey.clone();F.side=T.DoubleSide;F.color.set(throwOn?'#ffdb6a':'#c4b296')
+ patch((u,t)=>{
+  const v=Math.min(1,t*1.28)
+  return [u*.193+.014*Math.sin(7*t),.5+.601*v-.155*Math.max(0,t-.78)*4.4+.012*Math.cos(11*u),-.009-.48*Math.sqrt(v)-.12*Math.max(0,t-.78)*4+.013*Math.cos(12*u+3*t)]
+ },F)
+ if(!throwOn)fabric(X,.615,Z,.38,.314,.132,TX.wool,A,-.29)
+ shadow(X,Z,1.32,1.32,.029);block(X,Z,.846,.797)
 }
-chair(-1.19,-.29,-.864,false);chair(-5.062,1.267,2.13,true)
-for(let [X,Z] of [[-1.655,.43],[-4.951,.433]]){
- R(X,.415,Z,.623,.139,.465,TX.grey,.06,-.39);shadow(X,Z,1.01,.935,.031);block(X,Z,.55,.45)
- for(let k of [-1,1])for(let j of [-1,1])rod(V(X+j*.25,.032,Z+.179*k),V(X+.17*j,.37,Z+.132*k),.014,steel)}
-for(let [X,Z] of [[-5.782,.83],[-5.553,-.44]]){disc(X,.042,Z,.311,.046,brass);rod(V(X,.054,Z),V(X,1.625,Z),.019,brass);rod(V(X,1.621,Z),V(X+.318,1.872,Z),.022,brass);rod(V(X+.318,1.87,Z),V(X+.318,1.71,Z),.015,brass);E(X+.318,1.651,Z,.135,.151,.135,glow)}
+function ottoman(X,Z,A){
+ R(X,.375,Z,.587,.128,.436,upholstery,.063,A)
+ R(X,.443,Z,.584,.089,.43,upholstery,.044,A)
+ shadow(X,Z,1,.9,.029);block(X,Z,.576,.43)
+ for(let k of [-1,1])for(let j of [-1,1]){
+  const p=(x,y,z)=>V(X+x*j*Math.cos(A)+z*k*Math.sin(A),y,Z+z*k*Math.cos(A)-x*j*Math.sin(A))
+  rod(p(.247,.007,.211),p(.199,.35,.146),.015,chrome)
+ }
+}
+chair(-1.05,-.474,-.248,false);ottoman(-1.272,.386,-.248)
+chair(-5.304,.604,1.565,true);ottoman(-5.305,-.182,1.565)
+disc(-5.65,.034,-.603,.274,.04,brass)
+rod(V(-5.65,.05,-.603),V(-5.65,1.51,-.603),.02,brass)
+rod(V(-5.65,1.51,-.603),V(-5.489,1.67,-.274),.019,brass)
+rod(V(-5.489,1.67,-.274),V(-5.38,1.456,-.116),.019,brass)
+E(-5.38,1.416,-.116,.153,.164,.153,glow)
 light(-5.283,1.609,.2,.895,3.54)
 B(-1.956,.408,2.397,1.603,.446,.507,walnut)
 for(let j of [-1,1])for(let i of [-1,1])B(-1.956+.742*j,.094,2.394+.21*i,.03,.19,.03,iron)
@@ -932,15 +973,65 @@ for(let z of [1.72,.52,-2.172,-3.35,-4.558])B(-7.523,grade(-7.523,z)+.002,z,3.05
 for(let i=0;i<13;i++){let X=-8.99+i*.227;if(Math.abs(X+7.192)<.51)continue
  for(let j=0;j<3;j++)B(X,.379+j*.157,-5.438,.23+random()*.027,.152,.37,TX.stoneWall,random()*.17)}
 for(let i=0;i<5;i++){let z=-5.447-i*.238;B(-7.19,.251+i*.123,z,.947,.34,.287,TX.flagstone)}
-for(let i=0;i<21;i++){
- let q=i/20,X=1.975+2.391*Math.sin(q*2.71),Z=-5.448-10.632*q
- B(X,grade(X,Z)+.001,Z,.664+random()*.194,.109,.482,TX.flagstone,Math.sin(q*5)*.33,0,.163)}
-for(let i=0;i<12;i++){let X=-7.2+i*.489,Z=-6.659-i*.382
- B(X,grade(X,Z)+.011,Z,.72,.113,.397,TX.flagstone,.61,0,.132)}
-for(let X of [-9.312,8.159])for(let j=0;j<28;j++){
- let z=2.86-j*.479,y=grade(X,z)
- for(let k=0;k<8;k++)B(X,y+.184+.176*k,z,.063,.132,.488,TX.fenceOak)
- if(j%4===0)B(X,y+.677,z,.139,1.713,.111,TX.fenceOak)}
+// Keep a single continuous ground mesh, with seasonal heights at the same vertices.
+// Cut a bed under the cross-slope path to keep the uphill edge of each stone clear.
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),z=pos.getZ(i)
+ if(z>=-6.44||z< -11.43||x< -7.9||x> -1.18)continue
+ const t=Math.max(0,Math.min(1,((x+7.19)*5.37-(z+6.52)*4.34)/(5.37**2+4.34**2)))
+ const a=-7.19+5.37*t,b=-6.52-4.34*t
+ const f=Math.max(0,Math.min(1,(.87-Math.hypot(x-a,z-b))/.33))
+ pos.setY(i,pos.getY(i)*(1-f)+(grade(a,b)-.063)*f)
+}
+const dryGround=pos.array.slice(),snowGround=pos.array.slice()
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),z=pos.getZ(i)
+ if(z>=-5.4||Math.abs(x)>19)continue
+ let depth=.045+.013*Math.sin(3*x+z)*Math.cos(2*z-x)+.008*Math.cos(4*z+3*x)
+ for(const [a,b,r] of trees){
+  if(Math.abs(x-a)>2||Math.abs(z-b)>2)continue
+  const d=Math.max(0,Math.hypot(x-a,z-b)-r)
+  depth+=.138*Math.exp(-d*d*3.6)
+ }
+ const u=Math.max(0,Math.min(1,(-z-5.448)/10.632))
+ const path=Math.abs(x-1.975-2.391*Math.sin(u*2.71))
+ const v=Math.max(0,Math.min(1,((x+7.19)*5.37-(z+6.52)*4.34)/(5.37**2+4.34**2)))
+ const trail=Math.hypot(x+7.19-v*5.37,z+6.52+v*4.34)
+ const d=Math.min(z< -16.12?10:path,trail)
+ snowGround[i*3+1]+=depth*Math.min(1,(-z-5.4)*2,Math.max(0,(d-.36)*3))+.048*Math.exp(-((d-.65)**2)*17)
+}
+turf.userData.snowLevel=on=>{
+ pos.array.set(on?snowGround:dryGround);pos.needsUpdate=true;terrain.computeVertexNormals()
+}
+// Embed level stone treads into the bank along the original two routes.
+function trailSteps(count,route,width){
+ for(let j=0;j<count;j++){
+  const [a,b]=route(j/count),[c,d]=route((j+1)/count)
+  const X=(a+c)/2,Z=(b+d)/2,A=Math.atan2(a-c,b-d)
+  const h=Math.max(grade(a,b),grade(c,d),grade(X,Z))+.042
+  const depth=Math.hypot(c-a,d-b)
+  B(X,h-.26,Z,width,.52,depth+.006,TX.flagstone,A)
+  B(X,h+.009,Z,width+.004,.019,depth+.006,snowTread,A)
+ }
+}
+const snowTread=mat('#e2eaf4').clone()
+snowTread.userData.only=3
+trailSteps(27,q=>[1.975+2.391*Math.sin(q*2.71),-5.448-10.632*q],.81)
+trailSteps(17,q=>[-7.19+5.37*q,-6.52-4.34*q],.79)
+for(let i=0;i<21;i++)random()
+// Run each cedar rail between two sunk posts, following the grade.
+for(const X of [-9.312,8.159]){
+ let last
+ for(let j=0;j<=7;j++){
+  const z=3.04-j*1.916,y=grade(X,z)
+  B(X,y+.56,z,.146,2.019,.136,TX.fenceOak)
+  if(last){
+   const dz=last.z-z,dy=last.y-y
+   for(let k=0;k<8;k++)B(X,(last.y+y)/2+.182+.176*k,(last.z+z)/2,.066,.131,Math.hypot(dz,dy)-.08,TX.fenceOak,0,0,-Math.atan2(dy,dz))
+  }
+  last={y,z}
+ }
+}
 for(let j=0;j<19;j++)B(-9.037,grade(-8.985,2.548-j*.423)+.158,2.548-j*.423,.49,.47,.423,TX.stoneWall)
 for(let j=0;j<13;j++){B(-6.196-j*.249,.28,2.991,.254,.684,.337,TX.stoneWall);B(-6.196-j*.249,.68,2.991,.254,.114,.4,stonecap)}
 for(let i=0;i<2;i++){let p;for(let j=0;j<=32;j++){
@@ -1096,7 +1187,7 @@ for(let X of [-.347,1.163]){
 for(let j=0;j<3;j++){R(-8.354,.521,-4.267+j*.686,.764,.411,.676,TX.grey,.064);R(-8.638,.867,-4.267+j*.686,.241,.466,.669,TX.grey,.062)}
 B(-8.327,.481,-2.201,.797,.343,.554,walnut)
 ;deck=1
-B(-6.061,2.743,-1,.159,.743,8.233,ced);B(-6.064,.144,-1.48,.144,.288,6.96,ced)
+B(-6.061,2.743,-1,.159,.743,8.233,ced);B(-6.064,.144,-1.88,.144,.288,6.22,ced)
 B(-6.082,1.431,-1.336,.163,2.393,.507,ced)
 for(let j=0;j<49;j++)B(-6.161,2.766,-4.991+j*.166,.037,.731,.039,coal)
 B(0,2.782,-5.082,12.198,.682,.124,ced);B(0,3.169,-5.112,12.359,.087,.3,milk)
@@ -1105,16 +1196,16 @@ B(.078,1.48,-5.104,3.377,2.959,.083,ced)
 for(let j=0;j<18;j++)B(-1.576+j*.183,1.489,-5.166,.026,2.947,.033,coal)
 light(.067,1.734,-5.938,1.794,3.849)
 for(let x of [-.988,1.27])E(x,2.057,-5.202,.195,.19,.193,glow)
-for(let z of [-1.34,1.923])E(-6.202,2.131,z,.18,.18,.18,glow)
+for(let z of [-1.34,2.264])E(-6.202,2.131,z,.18,.18,.18,glow)
 B(4.239,.735,-5.106,3.614,1.47,.138,ced);B(4.239,.848,-4.923,3.601,1.339,.138,cream)
 B(5.52,1.56,-5.074,.918,3.12,.171,ced)
 B(2.047,2.615,-5.088,.905,.978,.139,ced)
-for(let k=0;k<7;k++){let z=-4.512+k*.946
- B(-6.103,.306,z,.113,.122,.939,stonecap)}
+for(let k=0;k<7;k++){let z=-4.54+k*.886
+ B(-6.103,.306,z,.113,.122,.882,stonecap)}
 for(let j=0;j<24;j++){
  let x=-5.761+j*.478
  B(x,2.936,-5.179,.028,.405,.023,coal)}
-B(-6.115,2.402,2.451,.198,.733,.986,ced)
+B(-6.115,2.402,2.11,.198,.533,1.78,ced)
 ;deck=2
 B(-.628,3.709,3.047,10.812,1.139,.117,grainwall)
 for(let x of [-4.64,-2.487,-1.121,1.648,3.254]){B(x,3.771,2.971,1.197,.61,.065,coal);B(x,3.771,2.913,1.112,.528,.044,TX.skywood)}
@@ -1122,7 +1213,7 @@ const glazing=new T.MeshBasicMaterial({map:TX.windowFoliage.map,opacity:.21,tran
 ;deck=0
 B(4.47,-.154,9.053,.027,2.57,5.516,glazing)
 ;deck=1
-B(-6.029,1.381,-1.51,.026,2.14,6.915,glazing)
+B(-6.029,1.381,-1.88,.026,2.14,6.22,glazing)
 B(-3.746,1.41,-5.027,4.364,2.104,.021,glazing)
 B(3.834,1.865,-5.027,2.688,.946,.021,glazing)
 ;deck=-1;
@@ -1144,7 +1235,7 @@ for(let j=0;j<5;j++)bush(3.889+j*.568,12.664,1.145,.784+random()*.81,j%2?garnet:
 for(let j=0;j<55;j++){
  let x=-5.739+random()*11.67,z=-11.52-random()*6.162
  if(Math.abs(x)<2.33)continue
- B(x,grade(x,z)+.033,z,.211+random()*.451,.172+random()*.142,.138+random()*.373,TX.flagstone,random()*4,.19)}
+ obj(leafGeo,x,grade(x,z)-.064,z,.31+random()*.52,.283+random()*.26,.224+random()*.48,TX.rock2,random()*4,.19)}
 for(let i=0;i<74;i++){
  let t=i*2.399,dist=15.41+random()*6.18,X=Math.sin(t)*dist,Z=Math.cos(t)*dist
  if(Z>13&&Math.abs(X)<8||Z< -12&&Math.abs(X)<6)continue
@@ -1217,7 +1308,7 @@ for(let j=0;j<27;j++){
   obj(leafGeo,xx,y,zz,.077,.061,.074,[pink,creamFlower,rose][(i+j)%3],a)
   if(i%3===0)obj(leafGeo,xx,y+.044,zz,.105,.082,.103,blueFlower,a)
  }
- obj(leafGeo,X,Y+.586,Z,.96,.315,.82,snow,j)
+
 }
 for(let [x,z,s] of [[-4.87,-8.4,1],[5.41,-10.64,1.12],[-8.76,.83,.8],[4.19,14.1,1.3]]){
  let y=grade(x,z)
@@ -1232,11 +1323,8 @@ for(let [x,z,s] of [[-4.87,-8.4,1],[5.41,-10.64,1.12],[-8.76,.83,.8],[4.19,14.1,
   }
  }
 }
-for(let i=0;i<195;i++){
- let X=random()*14-7,Z=-6.6-random()*10
- if(Math.abs(X-3.53)<.53)continue
- obj(leafGeo,X,grade(X,Z)-.109,Z,1.32,.295,1.05,snow,i)
-}
+// Preserve the seeded layout of later plantings.
+for(let i=0;i<390;i++)random()
 B(0,3.25,-1,12.34,.102,8.4,snow)
 B(-.75,4.39,7.54,10.81,.11,9.35,snow)
 
@@ -1252,12 +1340,7 @@ for(let j=0;j<22;j++){
  woodLimb(V(X,y,Z),V(X,y+H,Z),.26)
 }
 
-for(const [x,z,w] of survey.trees){
- for(let j=0;j<17;j++){
-  let a=2.4*j,X=x+.63*Math.sin(a),Z=z+.63*Math.cos(a)
-  obj(leafGeo,X,grade(X,Z)-.084,Z,.79,.37+.088*Math.sin(a*3),.76,snow,a)
- }
-}
+
 for(let [x,z] of [[-1.36,-11.26],[1.61,-12.29],[-2.27,-14.16],[1.93,-13.86],[.75,-7.43],[-7.96,-1.38]]){
  for(let j=0;j<47;j++){
   let a=j*2.4,r=.42*Math.sqrt(j/47),X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r
@@ -1273,14 +1356,14 @@ for(let [x,z] of [[-1.36,-11.26],[1.61,-12.29],[-2.27,-14.16],[1.93,-13.86],[.75
 
 ;deck=1
 for(let x of [-6.017,-1.543])B(x,1.343,-5.129,.086,2.42,.097,coal)
-for(let z of [-3.49,-1.5,-1.089,.389,1.942])B(-6.103,1.452,z,.104,2.31,.073,coal)
+for(let z of [-3.49,-1.5,-1.089,.066,1.235,2.14])B(-6.103,1.452,z,.104,2.31,.073,coal)
 ;deck=1
 const reflectionMat=new T.MeshBasicMaterial({map:TX.windowFoliage.map,transparent:true,depthWrite:false,opacity:.234,color:0xbdd6e6})
 B(-3.789,1.428,-5.068,4.222,2.122,.012,reflectionMat)
-B(-6.071,1.322,-1.517,.014,2.078,6.897,reflectionMat)
+B(-6.071,1.322,-1.88,.014,2.078,6.22,reflectionMat)
 B(3.86,1.897,-5.058,2.764,1.034,.02,reflectionMat)
-for(let z of [-4.287,-2.374,-.319,1.155]){
- let len=z< -1.4?1.756:1.239
+for(let z of [-4.287,-2.374,-.51,.65]){
+ let len=z< -1.4?1.756:1.157
  B(-6.115,.382,z,.166,.039,len,coal);B(-6.115,2.338,z,.163,.056,len,coal)}
 for(let x of [-5.226,-3.748,-2.302]){
  B(x,.308,-5.097,1.477,.044,.122,coal);B(x,2.401,-5.097,1.477,.059,.125,coal)}
@@ -1449,8 +1532,22 @@ const bloom=new T.SpriteMaterial({map:new T.CanvasTexture(bloomCanvas),blending:
 function halo(x,y,z,s){let g=new T.Sprite(bloom);g.position.set(x,y,z);g.scale.set(s,s,1);S.add(g)}
 for(let i=0;i<2;i++)for(let j=1;j<32;j+=4){let f=j/32;halo(-6.07-3.13*f,2.865-.652*Math.sin(f*Math.PI),-4.57+i*5.948+f*1.37,.59)}
 for(let x of [-.988,1.27])halo(x,2.057,-5.311,1.367)
-for(let z of [-1.34,1.923])halo(-6.309,2.131,z,1.109)
+for(let z of [-1.34,2.264])halo(-6.309,2.131,z,1.109)
 for(let i=0;i<4;i++)halo(-4.51+i*1.3,1.083,12.324,.832)
+const patioDoor=new T.Group()
+patioDoor.position.set(-6.035,.016,2.095)
+S.add(patioDoor)
+function patioPart(geo,m,x,y,z){
+ const o=new T.Mesh(geo,mat(m));o.position.set(x,y,z);o.receiveShadow=true;patioDoor.add(o)
+}
+patioPart(new T.BoxGeometry(.052,2.088,.817),'#eae4d9',0,1.044,-.4085)
+for(const sign of [-1,1]){
+ for(const h of [.926,1.069]){
+  patioPart(new T.SphereGeometry(.034,16,10),steel,sign*.033,h,-.746)
+  patioPart(new T.SphereGeometry(.024,14,10),iron,sign*.061,h,-.746)
+ }
+ patioPart(new T.BoxGeometry(.028,.025,.126),steel,.081*sign,.926,-.698)
+}
 const backDoor=new T.Group()
 // Stagger the slab, panel and rails on both faces to prevent depth fighting.
 function doorTrim(y,w,h,depth,m){let mesh=new T.Mesh(new T.BoxGeometry(w,h,depth),m);mesh.position.y=y;backDoor.add(mesh)}
@@ -1462,7 +1559,7 @@ backDoor.position.set(2.098,.316,-5.117);S.add(backDoor)
 const warmWindows=new T.MeshBasicMaterial({color:0xffb460,opacity:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
 function lightPane(x,y,z,w,h,rot){let plane=new T.Mesh(new T.PlaneGeometry(w,h),warmWindows);plane.position.set(x,y,z);plane.rotation.y=rot;S.add(plane)}
 for(let x of [-5.245,-3.762,-2.268])lightPane(x,1.359,-5.114,1.361,2.032,Math.PI)
-for(let z of [-4.237,-2.562,-.392,1.166])lightPane(-6.117,1.35,z,1.355,1.899,-Math.PI/2)
+for(let z of [-4.237,-2.562,-.51,.65])lightPane(-6.117,1.35,z,z> -1?1.08:1.355,1.899,-Math.PI/2)
 for(let x of [-4.667,-2.517,-1.143,1.642,3.242])lightPane(x,3.762,2.87,1.079,.506,Math.PI)
 for(let x of [-5.23,-4.11,-2.99,1.3,2.435,3.57])lightPane(x,3.836,12.294,1.039,.472,0)
 
@@ -1511,11 +1608,12 @@ function seasonLight(){
 }
 function chooseSeason(i,update=true){
  season.value=i
+ TX.ivyFloor.userData.snowLevel(i===3)
  S.traverse(o=>{
   const m=o.material,data=m?.userData
   if(m?.map===TX.windowFoliage.map&&m.transparent){data.baseTone??=m.color.getHex();m.color.set(i===2?0xffac66:data.baseTone)}
   if(!data)return
-  if(m===TX.ivyLow)m.color.set(i===3?0xe2efff:0xffffff);if(data.only!==undefined)o.visible=data.only===i
+  if(m===TX.ivyLow)o.visible=i!==3;if(data.only!==undefined)o.visible=data.only===i
   if(data.plant)o.visible=i!==3||m.map===TX.juniper.map
   if(data.plant)m.emissiveIntensity=i===2?1:.28
  })
@@ -1867,7 +1965,7 @@ render.render(scenes,lens)
 }
 function mode(v){freeMouse();look.hidden=v;focusMode=v;document.body.classList.toggle('focus',v);$('#mode').textContent=v?'Walk in 3D':'Photo tour';clear();cv.style.opacity=1;help.hidden=false;help.textContent=v?'Drag to look around · Double-tap to move closer':'Drag to look around · Hold the arrows to walk';if(v)showFocus(current);else{tips();serial++;jump(current);help.hidden=false}setTimeout(hide,5100)}
 $('#advance').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);$('#mode').onclick=()=>mode(!focusMode)
-const poses=[[209, -0.018, 1.909, -2.42, -1.45, -0.035, 1.33], [157, -3.08, 1.457, -3.08, -1.5, 0, 1.281], [156, -2.56, 1.256, -4.34, -0.97, -0.02, 0.93], [348, 1.633, 0.76, -5.95, 0.76, -0.036, 1.41], [194, -0.569, -1.22, -4.337, 2.35, -0.092, 1.477], [176, 0.27, -3.35, -6, -3.35, 0, 1.35], [218, 0.415, 3.185, 1.498, 7.75, 0.419, 1.31], [248, 3.912, 8.294, 1.356, 11.496, -0.076, 1.365], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 1.306, 9.699, 1.351, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.907, 7.116, 4.29, 5.53, -0.111, 1.414], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.608, 4.379, -5.008, 6.685, -0.148, 1.153], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432], [200, 1.044, 1.671, 4.868, -0.43, -0.068, 1.237], [203, 3.08, 0.101, 5.96, 0.343, -0.074, 1.278], [343, 4.735, -0.519, 5.617, 1.639, -0.12, 1.391], [171, 1.878, -3.89, 4.191, -1.336, -0.137, 1.286], [320, 1.57, -3.051, 5.427, -3.475, 0.014, 1.26], [15, -0.87, 19.51, -0.41, 12.163, 0.142, 1.517], [221, 2.21, 10.79, 3.0, 6.153, -0.074, 1.49], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 1.89, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.34, -17.63, 0.03, -5.16, -0.193, 1.43], [393, 0.06, -17.34, 0.32, -4.836, -0.194, 1.467], [15, -0.66, 24.85, -0.54, 12.15, 0.076, 1.33]]
+const poses=[[209, -0.018, 1.909, -2.42, -1.45, -0.035, 1.33], [157, -3.08, 1.457, -3.08, -1.5, 0, 1.281], [156, -2.56, 1.256, -4.34, -0.97, -0.02, 0.93], [348, 1.29, 0.84, -5.95, 0.64, -0.052, 1.28], [194, -0.569, -1.22, -4.337, 2.35, -0.092, 1.477], [176, 0.27, -3.35, -6, -3.35, 0, 1.35], [218, 0.415, 3.185, 1.498, 7.75, 0.419, 1.31], [248, 3.912, 8.294, 1.356, 11.496, -0.076, 1.365], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 1.306, 9.699, 1.351, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.907, 7.116, 4.29, 5.53, -0.111, 1.414], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.608, 4.379, -5.008, 6.685, -0.148, 1.153], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432], [200, 1.044, 1.671, 4.868, -0.43, -0.068, 1.237], [203, 3.08, 0.101, 5.96, 0.343, -0.074, 1.278], [343, 4.735, -0.519, 5.617, 1.639, -0.12, 1.391], [171, 1.878, -3.89, 4.191, -1.336, -0.137, 1.286], [320, 1.57, -3.051, 5.427, -3.475, 0.014, 1.26], [15, -0.87, 19.51, -0.41, 12.163, 0.142, 1.517], [221, 2.21, 10.79, 3.0, 6.153, -0.074, 1.49], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 1.89, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.34, -17.63, 0.03, -5.16, -0.193, 1.43], [393, 0.06, -17.34, 0.32, -4.836, -0.194, 1.467], [15, -0.66, 24.85, -0.54, 12.15, 0.076, 1.33]]
 let ix=0,eye=1.44
 let aligning=false
 window.angleUpdate=i=>{
@@ -1895,7 +1993,10 @@ function wildlifeView(){
  preset(24);x=-7.67;z=-4.54;level=grade(x,z);eye=.82;yaw=-.286;pitch=-.225
 }
 $('#critter').onclick=()=>{menu.close();wildlifeView()}
-const openAngle=()=>location.hash==='#wildlife'?wildlifeView():preset(({kitchen:17,bar:20,nook:21,maple:30,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,main:7,desk:9,ensuite:11,hall:12,mountain:13,daybed:15,living:0})[location.hash.slice(1)]??22);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
+function uphillView(){
+ preset(26);x=1.77;z=-8.16;level=grade(x,z);eye=1.36;yaw=-1.12;pitch=-.194
+}
+const openAngle=()=>location.hash==='#uphill'?uphillView():location.hash==='#wildlife'?wildlifeView():preset(({kitchen:17,bar:20,nook:21,maple:30,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,main:7,desk:9,ensuite:11,hall:12,mountain:13,daybed:15,hearth:3,living:0})[location.hash.slice(1)]??22);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
 chooseSeason(season.value,false)
 const reflection=new T.WebGLRenderTarget(512,352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
@@ -2008,7 +2109,7 @@ function assemble(){
  levels[j].add(part)
  })
  }
- levels[0].add(greenDoor.clone());levels[1].add(backDoor.clone());levels[0].children.at(-1).rotation.y=0
+ levels[0].add(greenDoor.clone());levels[1].add(backDoor.clone(),patioDoor.clone());levels[0].children.at(-1).rotation.y=0
  const edge=(j,x,y,z,w,h,d,col)=>{let o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:col}));o.position.set(x,y,z);levels[j].add(o)}
  for(let [j,x,y,z,w,d] of [[3,0,3.22,-1,12.54,8.56],[4,-.74,4.492,7.51,10.94,9.45]]){
  edge(j,x,y,z,w,.119,d,'#494844')
@@ -2513,7 +2614,6 @@ function woodland(){
   const base=grade(x,z),y=base+.63-r*1.03+.09*rand()
   for(let s of [0,1,2,3]){
    if(s===3){
-    if(j%4===0)dot(3,x,base+.08,z,.21,.12,.19,0xf7fbff)
     continue
    }
    dot(s,x,(base+y)*.5,z,.004,.52*(y-base),.004,s===2?0x805528:0x517637)
@@ -2628,6 +2728,7 @@ function tick(t){if(!web)return;clearTimeout(watch);let dt=Math.min(.075,(t-then
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
 if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}
+patioDoor.rotation.y+=((Math.abs(x+6)<1.32&&Math.abs(z-1.69)<.62?1.56:0)-patioDoor.rotation.y)*(1-Math.exp(-dt*10))
 backDoor.position.x+=((Math.abs(x-2.06)<.91&&Math.abs(z+5.08)<2.32?1.204:2.098)-backDoor.position.x)*(1-Math.exp(-dt*9));greenDoor.rotation.y+=((walkIn||level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
 if(lit){ember.intensity=4+Math.sin(t*.017)*.66;fire.children.forEach((o,i)=>o.scale.y=.49+.23*Math.sin(t*.009+i*5))}
 life(t);flurry(t);marker();updateGlass();render.render(S,cam);requestAnimationFrame(tick)}
