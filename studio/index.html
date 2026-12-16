@@ -105,19 +105,63 @@ body:not(.focus) #help{top:calc(173px + env(safe-area-inset-top));font-size:12px
 #look{bottom:25px}
 }
 </style>
+<style>
+#explore,#tray{display:none}
+.preparing #track{overflow:hidden}
+.preparing #meter{width:25%;animation:preflight 1.15s ease-in-out infinite alternate}
+@keyframes preflight{to{transform:translateX(300%)}}
+@media(pointer:coarse),(max-width:760px){
+ .compact button{-webkit-tap-highlight-color:transparent}
+ .compact:not(.arriving):not(.entering):not(.quiet) :is(header,footer,#entry,.veil){animation:arriveHud .32s ease-out}
+ @keyframes arriveHud{from{opacity:0}to{opacity:1}}
+ .compact #explore{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;background:#12251dd6;color:#fffaf0;font:500 14px system-ui}
+ .compact #explore:before{content:'';width:14px;height:5px;border-block:1.5px solid}
+ .compact header{left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:5}
+ .compact .name{font:normal 23px Georgia;letter-spacing:-1px}
+ .compact #tray:not([hidden]){position:fixed;display:grid;gap:10px;right:max(5vw,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 52px);background:#10281ff0;color:#fff9ed;backdrop-filter:blur(18px);width:min(356px,90vw);border-radius:22px;padding:13px;z-index:7;box-shadow:0 8px 35px #061c1633;max-height:calc(100dvh - 92px - env(safe-area-inset-top));overflow:auto}
+ #tray nav,#tray #match,#tray #seasons{position:static;transform:none;width:100%;box-shadow:none;background:transparent;padding:0;display:flex;gap:4px;align-items:center;justify-content:center;backdrop-filter:none}
+ #tray #match[hidden],.focus #tray :is(#match,#seasons,#photo,#fire,#time),.compact #help,.compact.panel #entry,.compact.panel #pad,.compact.panel .veil{display:none!important}
+ #tray button,#tray #match button,#tray #seasons button{font:500 13px system-ui;white-space:nowrap;flex:1;padding:0 6px;min-height:44px;background:#ffffff16;border-radius:14px}
+ #tray #seasons button[aria-pressed=true],#tray .light{background:#fff9ed;color:#193027}
+ #tray #match #hold{flex:4}
+ #tray #match :is(#earlier,#later){font-size:21px}
+ #tray #actions:empty{display:none}
+ body.compact:has(#original:not([hidden])) #tray{background:none;backdrop-filter:none;box-shadow:none}
+ body.compact:has(#original:not([hidden])) #tray>*:not(#match){visibility:hidden}
+ body.compact:has(#original:not([hidden])) #tray #match button{background:#14251ee6}
+ .compact:not(.focus) #room h1{font-size:25px;text-shadow:0 1px 6px #111}
+ .compact:not(.focus) #room nav{display:none}
+ .compact:not(.focus) .veil{background:linear-gradient(#0b181652,transparent 16%,transparent 79%,#0b181664)}
+ .compact #pad{width:98px;height:98px;bottom:max(26px,env(safe-area-inset-bottom));background:#10201b55;border-color:#fff9}
+ .compact #pad:after{display:none}
+ .compact #thumb{width:39px;height:39px}
+ .compact :is(header,footer,#entry,.veil,#overture nav,#track){transition:opacity .18s ease}
+ .compact.quiet :is(header,footer,#entry,.veil,#overture nav,#track){opacity:0;transition-duration:.52s}
+ .compact.quiet :is(header,footer,#entry,#overture nav),.compact.quiet :is(header,footer,#overture nav) *{pointer-events:none!important}
+ .compact #entry{font-size:14px;min-height:44px}
+ .compact #overture nav button{min-height:44px}
+ .compact #overture nav{bottom:max(26px,env(safe-area-inset-bottom))}
+ .compact #pad:active{background:#10201b99}
+}
+@media(prefers-reduced-motion:reduce){
+ .compact :is(header,footer,#entry,.veil,#overture nav,#track){transition:none!important;animation:none!important}
+ .preparing #meter{animation:none}
+}
+</style>
+<div id="tray" hidden><nav id="actions" aria-label="Room actions"></nav></div>
 <button id=entry hidden><kbd>E</kbd>Enter house ↗</button>
 <button id=look hidden>Mouse look</button><div id=sight></div>
 <div id=overture hidden><div id=introTitle><small>West Akron, Ohio</small><h2>CedarBlock</h2></div><nav><button id=pauseIntro>Pause</button><button id=skipIntro>Skip to front door</button></nav><div id=track><div id=meter></div></div></div><div id=wash></div>
 
 <img hidden id=original alt="Original photograph"><div id=match><button id=earlier aria-label="Previous angle">‹</button><button id=hold></button><button id=later aria-label="Next angle">›</button></div>
 <div id=view><img id=poster src="../assets/209.jpg" alt="CedarBlock living room" style="width:100%;height:100%;object-fit:cover"></div><div class=veil></div>
-<header><div class=name>CedarBlock</div><nav><button id=mode class=light>Walk</button><button id=time>☾ Dusk</button><button class=light id=rooms>Rooms ☰</button></nav></header>
+<header><div class=name>CedarBlock</div><nav><button id=mode class=light>Walk</button><button id=time>☾ Dusk</button><button class=light id=rooms>Rooms ☰</button></nav><button id="explore" aria-controls="tray" aria-expanded="false">Explore</button></header>
 <div id=help>Drag to look around · Walk with W A S D or the arrows</div>
 <footer><section id=room><h1></h1><p></p><nav><button id=prev aria-label="Previous view">←</button><button id=advance>Next view →</button><button id=photo class=light>View photos</button><button id=fire>Light fire</button></nav></section>
 <div id=pad aria-label="Move with the joystick"><span id=thumb></span></div></footer>
 <dialog id=menu><div class=row><h2>Explore CedarBlock</h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><div class=body>
 <strong>West Akron, Ohio · 6 guests · 3 bedrooms · 4 beds · 2 baths</strong>
-<p>Use the left stick to walk and swipe to look around. On desktop, move with W A S D, hold Shift to run and drag to look. Press M for mouse look and Esc to release. At the front door, tap Enter house or press E.</p>
+<p>Tap the scene to show the controls. Open Explore for photos, rooms and seasons. Use the left stick to walk and swipe to look around. On desktop, move with W A S D, hold Shift to run and drag to look. Press M for mouse look and Esc to release. At the front door, tap Enter house or press E.</p>
 <button id=replay>Replay house assembly ↗</button>
 <button id=planView class=light onclick="document.querySelector('#planDialog').showModal()">Upstairs floor plan ↗</button><div id=grid></div>
 <h2>Before you arrive</h2><p>There are stairs from the entrance to the living area and again to the bedrooms and bathrooms. Each bedroom has its own cooling unit. The house has no central air.</p><p>Coming in a tall vehicle? Keep left on the driveway to clear the Japanese maple. A train occasionally passes nearby. Earplugs are available for light sleepers.</p>
@@ -172,15 +216,18 @@ function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=
 function photo(d=0){let [n,,ids]=stops[current];slide=(slide+d+ids.length)%ids.length;$('#big').src=pics[ids[slide]];$('#big').alt=n;$('#gallery h2').textContent=n;$('#num').textContent=(slide+1)+' / '+ids.length;$('#back').style.visibility=$('#fwd').style.visibility=ids.length>1?'visible':'hidden';if(!gal.open)gal.showModal()}
 $('#photo').onclick=()=>{slide=0;photo()};$('#back').onclick=()=>photo(-1);$('#fwd').onclick=()=>photo(1);$('#rooms').onclick=()=>{menu.showModal();menu.scrollTop=0}
 stops.forEach(([n,,ids],i)=>{let el=document.createElement('button');el.innerHTML='<img alt="" loading="lazy" src="'+pics[ids[0]].replace(".jpg","-thumb.jpg")+'"><span>'+n+'</span>';el.onclick=()=>jump(i);$('#grid').append(el)})
-function fallback(e){$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
+function fallback(e){window.restoreLayout?.();$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
 let watch=setTimeout(()=>fallback("Timed out"),15000);try{start()}catch(e){fallback(e)}
 function start(){
 const seasonLabels=['spring','summer','autumn','winter']
 const season={value:Math.max(0,seasonLabels.indexOf(new URLSearchParams(location.search).get('season')||'autumn'))}
 const seasonal=[]
+let assetsLoaded=false
+const sceneAssets=new T.LoadingManager(()=>{assetsLoaded=true})
+const materialsLoader=new T.TextureLoader(sceneAssets)
 const render=new T.WebGLRenderer({antialias:innerWidth>750}),cv=render.domElement,S=new T.Scene(),cam=new T.PerspectiveCamera(72,1,.035,80)
 $('#view').append(cv);web=true;cv.addEventListener("webglcontextlost",()=>fallback("3D unavailable"))
-function resize(){render.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.55:1.8));render.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?83:69;cam.updateProjectionMatrix()}onresize=resize;resize()
+function resize(){render.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.38:1.8));render.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?83:69;cam.updateProjectionMatrix()}onresize=resize;resize()
 let seed=220,random=()=>((seed=seed*16807%2147483647)/2147483647)
 let deck=1
 const solids=[],batches=new Map(),boxGeo=new T.BoxGeometry(),ballGeo=new T.SphereGeometry(.5,12,9),mats={},lamps=[],fire=new T.Group()
@@ -201,7 +248,7 @@ function light(x,y,z,p,range){let o=new T.PointLight(0xffca83,p,range,1.6);o.pos
 function lamp(x,y,z){B(x,y+.24,z,.035,.48,.035,brass);B(x,y+.015,z,.23,.03,.19,coal);E(x,y+.48,z,.32,.33,.32,glow)}
 function plant(x,y,z,h=1){E(x,y+.22*h,z,.46*h,.52*h,.46*h,'#bb7248');for(let i=0;i<13;i++){let a=i*2.4;E(x+Math.cos(a)*.2*h,y+(.58+random()*.41)*h,z+Math.sin(a)*.2*h,.17*h,.85*h,.09*h,[green,'#58843a','#385634'][i%3],-a,.75)}}
 function legs(x,z,w,d,h,y=0){for(let a of [-1,1])for(let b of [-1,1])B(x+a*w*.43,y+h/2,z+b*d*.42,.055,h,.055,dark)}
-function frame(x,y,z,w,h,id,rot=0){let m=new T.TextureLoader().load(pics[id]);m.colorSpace=T.SRGBColorSpace;B(x,y,z,w+.08,h+.08,.045,coal,rot);B(x+Math.sin(rot)*.03,y,z+Math.cos(rot)*.03,w,h,.01,new T.MeshLambertMaterial({map:m}),rot)}
+function frame(x,y,z,w,h,id,rot=0){let m=materialsLoader.load(pics[id]);m.colorSpace=T.SRGBColorSpace;B(x,y,z,w+.08,h+.08,.045,coal,rot);B(x+Math.sin(rot)*.03,y,z+Math.cos(rot)*.03,w,h,.01,new T.MeshLambertMaterial({map:m}),rot)}
 
 
 for(let i of [-6,-4.51,-3.01,-1.56,1.72,2.44,3.72,5.01,6])B(i,1.37,-5,.067,2.74,.117,coal)
@@ -215,7 +262,7 @@ for(let i=0;i<9;i++){let f=(i+.5)/9;for(let side of [-1,1]){deck=side===1?2:0;le
 
 ;deck=1
 const TX={};function tex(id,u=1,v=1,em=false){
-let map=new T.TextureLoader().load(patterns[id]);map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=8;map.colorSpace=T.SRGBColorSpace;return TX[id]=em?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
+let map=materialsLoader.load(patterns[id]);map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=8;map.colorSpace=T.SRGBColorSpace;return TX[id]=em?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
 Object.assign(patterns,{"pillow": "../assets/pillow.jpg", "grout": "grout.jpg", "carpet": "../assets/carpet.jpg", "tv": "tv.jpg", "rock2": "rock2.jpg", "forest": "../assets/forest.jpg", "welt": "welt.jpg", "rock": "rock.jpg", "persian": "persian.jpg", "weave": "weave.jpg", "hallart": "../assets/hallart.jpg", "bake": "bake.jpg", "stone": "../assets/stone.jpg", "rear": "rear.jpg", "cobalt": "cobalt.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "wool": "wool.jpg", "globe": "globe.jpg", "oriental": "oriental.jpg", "walnut": "walnut.jpg", "siding": "siding.jpg", "grain": "../assets/grain.jpg", "canopy": "canopy.jpg", "floor": "floor.jpg", "grey": "grey.jpg", "spines": "spines.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "leaf": "leaf.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "trees": "trees.jpg", "table": "table.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"})
 Object.assign(patterns,{"waffle": "waffle.jpg", "upperlight": "upperlight.jpg", "birch": "birch.jpg", "rust": "rust.jpg", "boards": "boards.jpg", "peaks": "peaks.jpg", "floral": "floral.jpg", "portraitB": "portraitB.jpg", "portraitA": "portraitA.jpg", "maple": "maple.jpg", "quilt": "quilt.jpg", "stripe": "stripe.jpg", "bedview": "bedview.jpg", "rugbed": "rugbed.jpg"})
 Object.assign(patterns,{"greycedar": "greycedar.jpg", "tote": "tote.jpg", "skywood": "skywood.jpg", "veneer": "veneer.jpg", "cupboard": "cupboard.jpg", "paving": "paving.jpg", "mat": "mat.jpg", "ivy": "ivy.jpg", "print": "print.jpg", "bake": "bake.jpg", "micro": "micro.jpg", "looking": "looking.jpg", "autumn": "autumn.jpg", "shrubs": "shrubs.jpg", "redmaple": "redmaple.jpg", "moss": "moss.jpg", "oven": "oven.jpg", "trunk": "trunk.jpg"})
@@ -710,7 +757,7 @@ light(-7.687,1.933,-3.508,1.546,4.311)
 const leafGeo=new T.IcosahedronGeometry(.5,1),twig=new T.IcosahedronGeometry(.5,0)
 
 // Bow the photographed sprays slightly to catch changing light as the viewer turns.
-const leafSheet=new T.PlaneGeometry(1,1,3,3)
+const leafSheet=new T.PlaneGeometry(1,1,2,2)
 {
  const a=leafSheet.attributes.position
  for(let i=0;i<a.count;i++)a.setZ(i,.09-.24*(a.getX(i)**2+a.getY(i)**2))
@@ -750,7 +797,7 @@ const trunkGeo=new T.CylinderGeometry(.384,.565,1,20,9)
 
 
 
-const branchGeo=new T.CylinderGeometry(.31,.57,1,8)
+const branchGeo=new T.CylinderGeometry(.31,.57,1,5,1,true)
 function woodLimb(a,b,r,m=bark){
  let v=b.clone().sub(a),t=new T.Object3D();t.position.lerpVectors(a,b,.5);t.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());t.scale.set(r,v.length()+.02,r);t.updateMatrix();obj(r>.32?trunkGeo:branchGeo,0,0,0,1,1,1,m).matrix.copy(t.matrix)
 }
@@ -1180,7 +1227,7 @@ function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new 
 render.shadowMap.enabled=true;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
 render.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
-sun.shadow.mapSize.setScalar(innerWidth<740?1536:2048)
+sun.shadow.mapSize.setScalar(innerWidth<740?1280:2048)
 Object.assign(sun.shadow.camera,{left:-16,right:16,bottom:-17,top:17,near:.2,far:72})
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00039;sun.shadow.normalBias=.028;sun.shadow.radius=2
 sun.position.set(-16,23,-17)
@@ -1492,7 +1539,7 @@ function enterHouse(){
  document.body.classList.add('entering')
 }
 entry.onclick=enterHouse
-function stopEntry(){walkIn=null;document.body.classList.remove('entering')}
+function stopEntry(){walkIn=null;document.body.classList.remove('entering');reveal()}
 function approach(dt){
  let a=walkIn
  a.time+=dt
@@ -1740,20 +1787,60 @@ portal.add(new T.Mesh(new T.PlaneGeometry(2,2),blendMat))
 function releaseTarget(){
  if(target){target.dispose();target=null;blendMat.map=null}
 }
+// Draw the actual handoff passes before the timeline starts. A small scissor
+// primes the GPU programs, geometry and shadow pass without shading the screen.
+function prepareTour(){
+ if(!intro||!preparing)return
+ const size=render.getSize(new T.Vector2())
+ lensModel.position.set(-.87,L+1.52,19.51)
+ lensModel.rotation.set(pitch,-yaw,0,'YXZ')
+ lensModel.aspect=cam.aspect;lensModel.fov=cam.fov;lensModel.clearViewOffset()
+ ensureTarget()
+ try{
+  render.setScissorTest(true)
+  render.setScissor(0,0,2,2)
+  render.shadowMap.needsUpdate=true
+  render.render(S,lensModel)
+  target.scissorTest=true;target.scissor.set(0,0,2,2)
+  render.setRenderTarget(target)
+  render.render(model,lensModel)
+  render.setRenderTarget(null)
+  render.render(portal,flatCam)
+ }finally{
+  render.setRenderTarget(null)
+  target.scissorTest=false;target.scissor.set(0,0,target.width,target.height)
+  render.setScissorTest(false);render.setScissor(0,0,size.x,size.y)
+  prepared=true;preparing=false;started=false
+  document.body.classList.remove('preparing')
+ }
+}
+function ensureTarget(){
+ if(target)return
+ target=new T.WebGLRenderTarget(cv.width,cv.height,{depthBuffer:true})
+ target.texture.colorSpace=T.SRGBColorSpace
+ blendMat.map=target.texture;blendMat.needsUpdate=true
+}
+let preparing=false,prepared=false,readyAt=0
 function endIntro(land=true){
  intro=false;document.body.classList.remove('arriving');introEl.hidden=true;clear();releaseTarget()
+ preparing=false;document.body.classList.remove('preparing');reveal()
  if(land){preset(22);tips();help.hidden=false;setTimeout(hide,5200)}
- render.shadowMap.enabled=true;render.shadowMap.needsUpdate=true
+ if(!prepared)render.shadowMap.needsUpdate=true
 }
 function beginIntro(){
  freeMouse();stopEntry();assemble();clear();menu.close();gal.close();if(focusMode)mode(false)
  preset(22);greenDoor.rotation.y=0
  intro=true;started=false;paused=false;playTime=0;lastTime=0;introEl.hidden=false;document.body.classList.add('arriving');pauseButton.textContent='Pause'
  $('#meter').style.transform='scaleX(0)'
+ preparing=!prepared;readyAt=performance.now()+4200
+ document.body.classList.toggle('preparing',preparing)
+ closeTray();reveal()
+
 }
 function introFrame(t){
+ if(preparing&&started&&(assetsLoaded||performance.now()>=readyAt))prepareTour()
  if(!started){started=true;lastTime=t}
- if(!paused&&!document.hidden)playTime+=Math.min(.21,Math.max(0,(t-lastTime)/1000))
+ if(!preparing&&!paused&&!document.hidden)playTime+=Math.min(.066,Math.max(0,(t-lastTime)/1000))
  lastTime=t
  let s=playTime,turn=curve(s/5.9),ground=curve((s-.67)/2.22),loft=curve((s-1.69)/2.28),roof=curve((s-2.93)/1.95),zoom=curve((s-4.03)/4.09)
  if(s>=8.12){endIntro();return false}
@@ -1785,10 +1872,10 @@ function introFrame(t){
  if(blend<.001)render.render(model,lensModel)
  else{
   if(blend<.999){
-   if(!target){
-    target=new T.WebGLRenderTarget(cv.width,cv.height,{depthBuffer:true})
-    target.texture.colorSpace=T.SRGBColorSpace;blendMat.map=target.texture;blendMat.needsUpdate=true
-   }
+   ensureTarget()
+
+
+
    render.setRenderTarget(target);render.render(model,lensModel);render.setRenderTarget(null)
   }
   flurry(t);render.render(S,lensModel)
@@ -1845,10 +1932,68 @@ $('#skipIntro').onclick=()=>endIntro()
 
 
 
-pauseButton.onclick=()=>{paused=!paused;pauseButton.textContent=paused?'Play':'Pause'}
+pauseButton.onclick=()=>{paused=!paused;pauseButton.textContent=paused?'Play':'Pause';reveal()}
 $('#replay').onclick=()=>{ $('#wash').style.transition='none';$('#wash').style.opacity=0;beginIntro()}
 addEventListener('keydown',e=>{if(!intro)return;if(e.key==='Escape')$('#skipIntro').click();if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();pauseButton.click()}})
 window.addEventListener('hashchange',()=>{stopEntry();if(intro)endIntro(false)})
+const compactView=matchMedia('(pointer: coarse), (max-width:760px)')
+const tray=$('#tray'),explore=$('#explore'),controls=$('header nav'),actions=$('#actions')
+const movable=[controls,$('#seasons'),$('#match'),$('#photo'),$('#fire')]
+const slots=movable.map(el=>el.parentNode.insertBefore(document.createComment('control'),el))
+let idleTimer
+const fingers=new Set()
+function closeTray(){
+ tray.hidden=true;document.body.classList.remove('panel')
+ explore.setAttribute('aria-expanded','false');explore.textContent='Explore'
+}
+function reveal(){
+ clearTimeout(idleTimer)
+ document.body.classList.remove('quiet')
+ if(!compactView.matches||!web||fingers.size||!tray.hidden||walkIn||intro&&paused||document.querySelector('dialog[open]'))return
+ idleTimer=setTimeout(()=>{
+  if(!fingers.size&&tray.hidden&&!walkIn&&!document.querySelector('dialog[open],button:focus-visible'))
+   document.body.classList.add('quiet')
+ },intro?2800:3400)
+}
+function arrange(){
+ closeTray();document.body.classList.toggle('compact',compactView.matches)
+ if(compactView.matches){
+  tray.prepend(...movable.slice(0,3));actions.append(...movable.slice(3))
+ }else movable.forEach((el,i)=>slots[i].after(el))
+ reveal()
+}
+function restoreLayout(){
+ document.body.classList.remove('compact','quiet','panel')
+ movable.forEach((el,i)=>slots[i].after(el));closeTray()
+}
+window.restoreLayout=restoreLayout
+explore.onclick=()=>{
+ if(tray.hidden){
+  tray.hidden=false;document.body.classList.add('panel')
+  explore.textContent='Close';explore.setAttribute('aria-expanded','true')
+ }else closeTray()
+ reveal()
+}
+tray.addEventListener('click',e=>{
+ if(e.target.closest('#mode,#photo,#rooms,#fire')){closeTray();reveal()}
+})
+document.addEventListener('pointerdown',e=>{
+ if(!compactView.matches)return
+ if(!tray.hidden&&!tray.contains(e.target)&&!explore.contains(e.target))closeTray()
+ fingers.add(e.pointerId);reveal()
+},true)
+for(let name of ['pointerup','pointercancel'])document.addEventListener(name,e=>{
+ fingers.delete(e.pointerId);reveal()
+},true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!tray.hidden){closeTray();explore.focus()}
+ reveal()
+},true)
+document.addEventListener('focusin',reveal)
+document.addEventListener('close',reveal,true)
+window.addEventListener('blur',()=>{fingers.clear();reveal()})
+compactView.addEventListener('change',arrange)
+arrange()
 if((!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)||location.hash==='#intro')beginIntro()
 
 function tick(t){if(!web)return;clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
