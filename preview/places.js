@@ -1,4 +1,5 @@
 (()=>{
+const mapRoot=new URL("map/",document.currentScript.src).href
 const places=[
 ['Stan Hywet Hall & Gardens','Culture',41.11883,-81.55122,'8–12','714 N Portage Path, Akron','Tour the manor, then leave time for the gardens. Check the seasonal calendar before heading out.','stanhywet.org/visit','Hall','Stan Hywet Hall'],
 ['Angel Falls Coffee Company','Coffee',41.09613,-81.54287,'6–10','792 W Market St, Akron','Start the morning in Highland Square with a coffee or tea before you head to Stan Hywet.','linktr.ee/angelfallscoffee','Coffee','Latte art · illustrative photo'],
@@ -14,7 +15,7 @@ const node=id=>document.getElementById(id)
 let map,markers=[],active=0,view=[]
 function choose(i,focus=true){
  active=i;const [name,type,lat,lng,time,address,desc,site,img,caption]=places[i]
- node('spot').innerHTML='<figure><img src="map/'+img+'.webp" alt="'+caption+'"><figcaption>'+caption+'</figcaption></figure><div><small>'+type+' &nbsp; / &nbsp; '+time+' min drive</small><h3>'+name+'</h3><small>'+address+'</small><p>'+desc+'</p><div class="actions"><a class="solid" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(address+', OH')+'">Directions ↗</a><a class="under" target="_blank" rel="noopener" href="https://'+site+'">'+(type==='Dining'?'Menu':'Visit site')+' ↗</a></div></div>'
+ node('spot').innerHTML='<figure><img src="'+mapRoot+img+'.webp" alt="'+caption+'"><figcaption>'+caption+'</figcaption></figure><div><small>'+type+' &nbsp; / &nbsp; '+time+' min drive</small><h3>'+name+'</h3><small>'+address+'</small><p>'+desc+'</p><div class="actions"><a class="solid" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(address+', OH')+'">Directions ↗</a><a class="under" target="_blank" rel="noopener" href="https://'+site+'">'+(type==='Dining'?'Menu':'Visit site')+' ↗</a></div></div>'
  node('places').querySelectorAll('button').forEach(a=>a.setAttribute('aria-pressed',Number(a.dataset.id)===i))
  markers.forEach(([id,m])=>{m.getElement()?.classList.toggle('here',id===i);m.setZIndexOffset(id===i?900:0)})
  if(map&&focus)map.setView([lat,lng],16,{animate:false});if(map)groupPins()

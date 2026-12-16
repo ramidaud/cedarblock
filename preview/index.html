@@ -5,7 +5,7 @@
 <link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
-<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=rooms"><script defer src="../three.js"></script><script defer src="model.js?v=rooms"></script><script defer src="map/leaflet.js"></script><script defer src="places.js"></script><script defer src="stay.js"></script></head>
+<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=glide"><script defer src="../three.js"></script><script defer src="model.js?v=glide"></script><script defer src="map/leaflet.js"></script><script defer src="places.js?v=glide"></script><script defer src="stay.js?v=glide"></script></head>
 <body id="home">
 <header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
 <nav id="menu"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
@@ -25,9 +25,18 @@
 <div class="copy"><h2>A split level on a wooded hill.</h2><p>Step up to the kitchen for coffee or settle into the built-in sofa by the stone fireplace. At breakfast, watch the hillside through the dining room windows. You might catch a deer passing by.</p><p>Upstairs, two rooms have queen beds. The Mountain Room has two singles and a desk with room for two.</p><a class="under" href="#stay">See amenities and arrival details</a></div>
 <div class="gallery"><img id="room" src="../assets/209.jpg" alt="Living room with a stone fireplace"><div class="caption"><span aria-live="polite" id="label">1 / 8 &nbsp; Living room</span><button class="arrow prev" aria-label="Previous photo">←</button><button class="arrow next" aria-label="Next photo">→</button></div></div>
 </section>
-<section id="tour" class="pair"><img src="../assets/218.jpg" alt="The interior stairs at CedarBlock" loading="lazy">
-<div class="copy"><h2>Come inside.</h2><p>Start at the front door or jump straight to a room. Follow the stairs, look out toward the garden and try the house in all four seasons.</p><a class="solid" href="../studio/#drive">Start the 3D tour →</a>
-<div class="jumps"><a href="#home">3D model</a><a href="../studio/#kitchen">Kitchen</a><a href="../studio/#upstairs">Upstairs</a><a href="../studio/#patio">Patio</a></div><small>The walkthrough is an approximate 3D model based on the house photographs.</small></div></section>
+<section id="tour" class="pair">
+<div id="outlook">
+<img id="gardenPhoto" src="../assets/garden-autumn.webp" alt="Autumn rendering of the hillside at CedarBlock" loading="lazy">
+<div id="views"><button aria-pressed="true">Hillside</button><button aria-pressed="false">Wildlife</button></div>
+</div>
+<div class="copy"><h2>Four seasons on the hill.</h2>
+<div id="weather" aria-label="Choose a season"><button>Spring</button><button>Summer</button><button aria-pressed="true">Autumn</button><button>Winter</button></div>
+<p id="weatherNote" aria-live="polite">Look through the copper leaves toward the house. Watch for a chipmunk on the rocks.</p>
+<a id="outdoors" class="solid" href="../studio/?season=autumn#garden">Explore the hillside in 3D ↗</a>
+<div class="jumps"><a href="../studio/#drive">Front door</a><a href="../studio/#kitchen">Kitchen</a><a href="../studio/#upstairs">Upstairs</a><a href="../studio/#patio">Patio</a></div>
+<small>These are 3D illustrations based on October photographs. Wildlife and seasonal details are artistic interpretations.</small>
+</div></section>
 <section id="guide" class="space"><h2>Beyond the house</h2>
 <p>Things to do, from a first cup in Highland Square to a night on the lawn at Blossom.</p>
 <div id="filters"></div><div id="planner"><div id="map" aria-label="Map of places near CedarBlock"></div><div id="spot" aria-live="polite"></div></div>

@@ -98,3 +98,21 @@ header .logo canvas{width:44px;height:44px;margin:-6px -5px}
 #introCopy{width:26%}
 @media(max-width:850px){#introCopy{width:100%}#stage.travel #prints{inset:0 4%}#stage.travel #space{bottom:148px}}
 @media(max-height:550px){#introCopy{width:40%}#stage.travel #space{bottom:45px}}
+
+#stage.travel #prints{inset:0}
+#stage.travel #space{mask-image:linear-gradient(to right,transparent,black 3%,black 97%,transparent)}
+#stage.travel canvas{pointer-events:none}
+@media(min-width:851px){#stage.travel #space{right:3%}}
+@media(max-width:850px){#stage.travel #space{left:3%;right:3%}}
+#journey.active{height:calc(100svh - 76px + 580svh)}
+#outlook{position:relative;height:100%;min-height:360px;overflow:hidden}
+#tour #gardenPhoto{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
+#views,#weather{display:flex;align-items:center;gap:4px;font-size:14px;flex-wrap:wrap}
+#views{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:4px;border-radius:40px;background:#102a22de;flex-wrap:nowrap}
+#weather{margin-top:28px}
+#views button,#weather button{padding:11px 15px;border-radius:36px}
+#tour button[aria-pressed=true]{color:var(--g);background:var(--p)}
+#weatherNote{min-height:4.65em}
+#tour .copy{padding:clamp(30px,4vw,84px)}
+@media(max-width:1050px){#weather button{padding:10px;font-size:13px}}
+@media(max-width:760px){#outlook{height:auto;aspect-ratio:4/3;min-height:0}#tour .copy{padding:32px 20px}#views{bottom:10px}#views button{padding:8px 12px}#weather button{padding:10px 8px}#weather{gap:1px}#weatherNote{min-height:0}}
