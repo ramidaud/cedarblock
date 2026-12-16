@@ -1,27 +1,4 @@
 const $=s=>document.querySelector(s)
-const film=$('#film'),video=$('video'),pause=$('#pause')
-let wait,closing=false
-function finish(){
- if(closing||!film.open)return
- closing=true;clearTimeout(wait);video.pause();film.classList.add('done')
- setTimeout(()=>{film.close();closing=false},480)
-}
-function start(){
- film.classList.remove('done');film.showModal()
- if(!video.src)video.src='assembly.mp4'
- video.currentTime=0;video.muted=true
- wait=setTimeout(finish,5000)
- video.play().catch(()=>{pause.textContent='Play';clearTimeout(wait);wait=setTimeout(finish,4500)})
-}
-video.onplaying=()=>{clearTimeout(wait);pause.textContent='Pause'}
-video.onwaiting=()=>{clearTimeout(wait);wait=setTimeout(finish,5000)}
-video.onpause=()=>pause.textContent='Play'
-video.onended=video.onerror=$('#skip').onclick=finish
-video.ontimeupdate=()=>$('#progress').style.transform='scaleX('+(video.currentTime/video.duration||0)+')'
-film.oncancel=e=>{e.preventDefault();finish()}
-pause.onclick=()=>{clearTimeout(wait);if(video.paused)video.play().catch(finish);else video.pause()}
-$('#replay').onclick=start
-if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')start()
 const menu=$('#menu'),toggle=$('#toggle')
 function setMenu(open){menu.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu')}
 toggle.onclick=()=>setMenu(!menu.classList.contains('open'))
@@ -40,14 +17,24 @@ function cycle(parent,data,draw){
 }
 cycle($('.gallery'),rooms,([n,name],i)=>{$('#room').src='../assets/'+n+'.jpg';$('#room').alt=name;$('#label').textContent=(i+1)+' / '+rooms.length+'　'+name})
 cycle($('#reviews'),reviews,([q,name,m,note],i)=>{$('#words').innerHTML='<blockquote>“'+q+'”</blockquote><p>'+note+'</p><small style="margin:auto">'+name+' · '+m+' 2026 · Airbnb</small>';$('#count').textContent=(i+1)+' / '+reviews.length})
-const coffee=['Angel Falls Coffee Company','Start with coffee in Highland Square.','https://linktr.ee/angelfallscoffee']
-const plans=[
- [coffee,['Cuyahoga Valley National Park','Walk or ride the Towpath Trail. Check trail conditions before setting out.','https://www.nps.gov/cuva/planyourvisit/conditions.htm'],['Blossom Music Center','Find a summer concert and spend the evening on the lawn.','https://www.blossommusic.com/']],
- [['Stan Hywet Hall & Gardens','Tour the historic house and leave time to wander the grounds.','https://stanhywet.org/visit'],['Akron Art Museum','See what’s on downtown, especially on a rainy afternoon.','https://akronartmuseum.org/'],['Dinner on the patio','Bring dinner back and linger under the lights. Preview the patio in 3D.','../studio/#patio']],
- [['Rock & Roll Hall of Fame','Start your day on the Cleveland waterfront. Check exhibits and admission.','https://rockhall.com/'],['Lake Erie','Take a waterfront stroll before heading back to Akron. Find the lakefront in Maps.','https://www.google.com/maps/search/?api=1&query=Voinovich+Park+Cleveland+Ohio'],['Back by the fireplace','Take a look around the living room in 3D.','../studio/#living']]]
-const tabs=[...document.querySelectorAll('#plans button')]
-tabs.forEach((b,i)=>b.onclick=()=>{
- tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===b)))
- $('#list').innerHTML=plans[i].map(([name,copy,url])=>'<a class="outing" href="'+url+'"><b>'+name+'</b>'+copy+' ↗</a>').join('')
-})
-tabs[0].click()
+
+if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.remove('entering');reveal.unobserve(e.target)}
+ }),{rootMargin:'0px 0px 5% 0px'})
+ document.querySelectorAll('#house,#tour,#guide,#stay').forEach(section=>{
+  if(section.getBoundingClientRect().top>innerHeight){section.classList.add('entering');reveal.observe(section)}
+ })
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="../studio/"]')
+  if(!a||e.defaultPrevented||e.button||e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return
+  e.preventDefault()
+  const r=a.getBoundingClientRect()
+  document.documentElement.style.setProperty('--focus',(r.left+r.width/2)+'px '+(r.top+r.height/2+scrollY)+'px')
+  document.body.classList.add('entering-tour')
+  setTimeout(()=>location.assign(a.href),370)
+ })
+ window.addEventListener('pageshow',()=>document.body.classList.remove('entering-tour'))
+}

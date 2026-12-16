@@ -2,37 +2,36 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#16392d">
-<title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
+<link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
-<link rel="stylesheet" href="stay.css"><script defer src="stay.js"></script></head>
+<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css"><script defer src="../three.js"></script><script defer src="model.js"></script><script defer src="map/leaflet.js"></script><script defer src="places.js"></script><script defer src="stay.js"></script></head>
 <body id="home">
-<dialog id="film" aria-label="CedarBlock opening animation">
-<video muted playsinline poster="assembly.jpg" preload="none" aria-label="The hillside and floors assemble into CedarBlock, then the camera approaches the front door"></video>
-<div class="title">West Akron, Ohio<strong>CedarBlock</strong></div>
-<div class="actions"><button id="pause">Pause</button><button class="solid" id="skip">Skip intro →</button></div><div id="progress"></div>
-</dialog>
-<header><a class="logo" href="#home">CedarBlock</a>
+<header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
 <nav id="menu"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
 <a class="solid" href="https://www.airbnb.com/rooms/674459827459814387">Dates on Airbnb ↗</a>
 <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button></header>
 <main>
-<section class="hero"><img src="../assets/388.jpg" alt="The lit patio and hillside beside CedarBlock at dusk" fetchpriority="high">
-<div><p>West Akron, Ohio</p><h1>At home<br>among the trees.</h1>
-<div class="actions"><a class="solid" href="../studio/#drive">Walk through in 3D →</a><a href="#house">See the photos ↓</a></div></div>
-<button id="replay">↻ &nbsp; Replay opening</button></section>
+<section id="stage" aria-label="Interactive house model">
+<div id="space"><img src="assembly.jpg" alt="CedarBlock with the roof lifted and the split levels separated" id="poster"><div id="pins"></div></div>
+<div id="lead"><span>West Akron, Ohio</span><h1>Life on <br>the hillside.</h1><p>A mid-century retreat for six in the woods of West Akron.</p>
+<a class="solid enter" href="../studio/#drive">Enter the house <span>↗</span></a><a class="scroll" href="#house">Browse photos ↓</a></div>
+<div id="tools" hidden><button id="spin" aria-label="Rotate house left">↶</button><button id="spinR" aria-label="Rotate house right">↷</button><button id="reset" aria-label="Reset view">⌂</button></div>
+<div id="dock" hidden><div><button id="closeHouse">Assembled</button><input id="layers" type="range" min="0" max="100" value="100" aria-label="Separate floors"><button id="openHouse">Exploded</button></div><small>Drag to rotate &nbsp; / &nbsp; Select a floor to explore</small></div>
+</section>
 <div class="facts"><span>6 guests</span><span>3 bedrooms</span><span>4 beds</span><span>2 baths</span><a href="#reviews">★ 4.97 &nbsp; · &nbsp; Guest favorite</a></div>
 <section id="house" class="pair space">
 <div class="copy"><h2>A split level on a wooded hill.</h2><p>Step up to the kitchen for coffee or settle into the built-in sofa by the stone fireplace. At breakfast, watch the hillside through the dining room windows. You might catch a deer passing by.</p><p>Upstairs, two rooms have queen beds. The Mountain Room has two singles and a desk with room for two.</p><a class="under" href="#stay">See amenities and arrival details</a></div>
 <div class="gallery"><img id="room" src="../assets/209.jpg" alt="Living room with a stone fireplace"><div class="caption"><span aria-live="polite" id="label">1 / 8 &nbsp; Living room</span><button class="arrow prev" aria-label="Previous photo">←</button><button class="arrow next" aria-label="Next photo">→</button></div></div>
 </section>
-<section id="tour" class="pair"><img src="assembly.jpg" alt="The floors of the 3D house separated above the wooded slope" loading="lazy">
+<section id="tour" class="pair"><img src="../assets/218.jpg" alt="The interior stairs at CedarBlock" loading="lazy">
 <div class="copy"><h2>Come inside.</h2><p>Start at the front door or jump straight to a room. Follow the stairs, look out toward the garden and try the house in all four seasons.</p><a class="solid" href="../studio/#drive">Start the 3D tour →</a>
-<div class="jumps"><a href="../studio/#kitchen">Kitchen</a><a href="../studio/#upstairs">Upstairs</a><a href="../studio/#patio">Patio</a></div><small>The walkthrough is an approximate 3D model based on the house photographs.</small></div></section>
-<section id="guide" class="space"><h2>Things to do</h2><p>Start close to home or make a day of it in Cleveland.</p>
-<div class="pair"><div class="scene"><img src="../assets/393.jpg" alt="Looking back at CedarBlock through the trees" loading="lazy"><div>Back at CedarBlock</div></div>
-<div><div id="plans" class="actions"><button aria-pressed="true">A Saturday</button><button aria-pressed="false">Arts & gardens</button><button aria-pressed="false">Day trip</button></div>
-<div id="list" aria-live="polite"></div><small>Check the links for current hours, trail closures and seasonal events.</small></div></div></section>
+<div class="jumps"><a href="#home">3D model</a><a href="../studio/#kitchen">Kitchen</a><a href="../studio/#upstairs">Upstairs</a><a href="../studio/#patio">Patio</a></div><small>The walkthrough is an approximate 3D model based on the house photographs.</small></div></section>
+<section id="guide" class="space"><h2>Beyond the house</h2>
+<p>Things to do, from a first cup in Highland Square to a night on the lawn at Blossom.</p>
+<div id="filters"></div><div id="planner"><div id="map" aria-label="Map of places near CedarBlock"></div><div id="spot" aria-live="polite"></div></div>
+<div id="places"></div><small>Estimated drives from the CedarBlock neighborhood, without traffic or parking. Open Directions for a route from your current location. Check seasonal hours before leaving.</small>
+<details id="credits"><summary>Photos and map credits</summary>Wikimedia Commons images resized for the web and cropped to fit. Adaptations retain the linked licenses.<p><a href="https://commons.wikimedia.org/wiki/File:AkronArtMuseum2009.jpg">AkronArtMuseum2009</a> · Sleepydre · PD</p><p><a href="https://commons.wikimedia.org/wiki/File:Akron_Skyline_from_Green_Street_Stadium.jpg">Akron Skyline from Green Street Stadium</a> · Dillguy9 · CC0</p><p><a href="https://commons.wikimedia.org/wiki/File:Rock_and_Roll_Hall_of_Fame_-_Joy_of_Museums_1.jpg">Rock and Roll Hall of Fame - Joy of Museums 1</a> · GordonMakryllos · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stan_Hywet_Hall_2.jpg">Stan Hywet Hall 2</a> · Brandon Bisel · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Ohio_and_Erie_Canal_Towpath_Trail_Section.jpg">Ohio and Erie Canal Towpath Trail Section</a> · Kevin Payravi · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Blossom_Music_Center.jpg">Blossom Music Center</a> · Slh1078 · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Latte_with_winged_tulip_art.jpg">Latte with winged tulip art</a> · Maxstein5 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p>Approximate drive times based on OSRM routes with © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> data. Destination coordinates via Esri.</p></details></section>
 <section id="reviews"><a href="https://www.airbnb.com/rooms/674459827459814387">★ 4.97 from 150 Airbnb reviews ↗</a>
 <h2>From the guestbook</h2><div id="words" aria-live="polite"></div>
 <div class="actions"><button class="arrow prev" aria-label="Previous guest review">←</button><span id="count"></span><button class="arrow next" aria-label="Next guest review">→</button></div></section>
@@ -44,5 +43,5 @@
 <details><summary>What you might hear</summary><p>A train occasionally passes nearby at night or early in the morning. Earplugs are provided. You may also hear yard work in spring and fall.</p></details>
 </div></section>
 <section class="end"><img src="../assets/156.jpg" alt="Built-in sofa beside the corner windows" loading="lazy"><div><h2>Stay at CedarBlock.</h2><a class="solid" href="https://www.airbnb.com/rooms/674459827459814387">Check dates and pricing on Airbnb ↗</a></div></section>
-</main><footer><a class="logo" href="#home">CedarBlock</a>West Akron, Ohio<a href="#home">Back to top ↑</a></footer>
+</main><footer><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>West Akron, Ohio<a href="#home">Back to top ↑</a></footer>
 </body></html>
