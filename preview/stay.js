@@ -5,18 +5,81 @@ function setMenu(open){menu.classList.toggle('open',open);toggle.setAttribute('a
 toggle.onclick=()=>setMenu(!menu.classList.contains('open'))
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))setMenu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false);toggle.focus()}})
-const rooms=[[209,'Living room'],[176,'Dining room'],[200,'Kitchen'],[245,'Queen bedroom'],[296,'Mountain Room'],[320,'Work nook'],[388,'Patio'],[393,'Garden']]
+const rooms=[
+ [209,'Living room','living'],[156,'Reading corner','reading'],[157,'Built-in sofa','sofa'],
+ [194,'Fireplace','fireplace'],[348,'Living room at dusk','hearth'],[176,'Dining room','dining'],
+ [200,'Kitchen','kitchen'],[245,'Queen bedroom','main'],[296,'Mountain Room','mountain'],
+ [320,'Work nook','work'],[388,'Patio at dusk','terrace'],[393,'Garden at dusk','dusk']
+]
 const reviews=[['MCM meets cabin in the woods','Jordan','October','Jordan also enjoyed the nearby coffee shops and parks.'],['Felt like our own private oasis.','Carole','June','From the dining room, Carole watched a doe and her fawn cross the yard.'],['We saw deer every day','Donna','October','Donna stayed at CedarBlock to hike and bike in Cuyahoga Valley.'],['The ambiance is incredible','Krista','November','Krista appreciated the guidebook and the small instructions tucked around the house.'],['clean as a whistle','John','May','After about six stays, John highlighted the consistent care that goes into the house.']]
 function cycle(parent,data,draw){
- let i=0,x,y
+ let i=0
  function move(n){i=(i+n+data.length)%data.length;draw(data[i],i)}
  parent.querySelector('.prev').onclick=()=>move(-1)
  parent.querySelector('.next').onclick=()=>move(1)
- parent.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
- parent.addEventListener('touchend',e=>{let d=x-e.changedTouches[0].clientX;if(Math.abs(d)>Math.max(48,Math.abs(y-e.changedTouches[0].clientY)))move(Math.sign(d))},{passive:true})
+ swipe(parent,move)
  move(0)
+ return {show:index=>move(index-i),step:move,refresh:()=>move(0)}
 }
-cycle($('.gallery'),rooms,([n,name],i)=>{$('#room').src=new URL('../assets/'+n+'.jpg',galleryRoot);$('#room').alt=name;$('#label').textContent=(i+1)+' / '+rooms.length+'　'+name})
+function swipe(parent,step){
+ let start,swiped=false
+ parent.addEventListener('touchstart',e=>{swiped=false;start=e.touches.length===1?e.touches[0]:null},{passive:true})
+ parent.addEventListener('touchend',e=>{
+  if(!start||e.touches.length)return
+  const dx=start.clientX-e.changedTouches[0].clientX,dy=start.clientY-e.changedTouches[0].clientY
+  start=null
+  if(Math.abs(dx)>Math.max(48,Math.abs(dy))){swiped=true;step(Math.sign(dx))}
+ },{passive:true})
+ parent.addEventListener('click',e=>{if(swiped&&e.detail){e.preventDefault();e.stopPropagation();swiped=false}},true)
+}
+const notes={
+ 209:'Two steps separate the dining area from the built-in sofa.',
+ 156:'The reading chair looks out onto the fenced patio.',
+ 157:'Open shelves divide the sofa from the dining table and let the daylight through.',
+ 194:'The stone hearth faces the sofa, just past the globe on the end shelf.',
+ 348:'Evening light through the patio windows reaches across the tile floor.',
+ 176:'The dining table sits beside the glass wall overlooking the hillside.',
+ 200:'Four stools line the breakfast bar, a few steps above the living room.',
+ 245:'One of two upstairs bedrooms with a queen bed.',
+ 296:'The Mountain Room has two single beds and a desk by the window.',
+ 320:'The work nook sits just off the main living space.',
+ 388:'The side patio is just outside the living room door.',
+ 393:'From the wooded slope, look back toward the house at dusk.'
+}
+const gallery=$('.gallery'),viewer=$('#viewer'),large=$('#largePhoto'),strip=$('#strip')
+const studio=new URL('../studio/',galleryRoot)
+function selectPhoto([n,name,route],i){
+ const src=new URL('../assets/'+n+'.jpg',galleryRoot).href
+ const title=String(i+1).padStart(2,'0')+' / '+rooms.length+'　'+name
+ $('#room').src=src;$('#room').alt=name;$('#label').textContent=title
+ $('#photoTitle').textContent=title
+ $('#photoOpen').setAttribute('aria-label','Enlarge photo of '+name)
+ $('#walkRoom').href=$('#walkLarge').href=studio.href+'#'+route
+ for(const [j,btn] of [...strip.children].entries())btn.setAttribute('aria-current',i===j?'true':'false')
+ if(viewer.open){
+  large.src=src;large.alt=name;$('#photoNote').textContent=notes[n]
+  const item=strip.children[i]
+  strip.scrollLeft=item.offsetLeft+(item.offsetWidth-strip.clientWidth)/2
+ }
+}
+const photos=cycle(gallery,rooms,selectPhoto)
+rooms.forEach(([n,title],i)=>{
+ const b=document.createElement('button'),thumb=new Image()
+ b.type='button';b.setAttribute('aria-label',title);b.onclick=()=>photos.show(i)
+ thumb.alt='';thumb.loading='lazy';thumb.src=new URL('../assets/'+n+'-thumb.jpg',galleryRoot)
+ b.append(thumb);strip.append(b)
+})
+$('#photoOpen').onclick=()=>{
+ viewer.showModal();photos.refresh()
+}
+$('#closePhoto').onclick=()=>viewer.close()
+$('#photoPrev').onclick=()=>photos.step(-1)
+$('#photoNext').onclick=()=>photos.step(1)
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();photos.step(e.key==='ArrowRight'?1:-1)}
+}
+swipe(large,photos.step)
+window.addEventListener('pageshow',()=>{if(viewer.open)photos.refresh()})
 cycle($('#reviews'),reviews,([q,name,m,note],i)=>{$('#words').innerHTML='<blockquote>“'+q+'”</blockquote><p>'+note+'</p><small style="margin:auto">'+name+' · '+m+' 2026 · Airbnb</small>';$('#count').textContent=(i+1)+' / '+reviews.length})
 
 if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){

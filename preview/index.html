@@ -5,7 +5,7 @@
 <link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
-<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=glide"><script defer src="../three.js"></script><script defer src="model.js?v=glide"></script><script defer src="map/leaflet.js"></script><script defer src="places.js?v=glide"></script><script defer src="stay.js?v=glide"></script><style>#menu.open{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}</style>
+<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=rooms2"><script defer src="../three.js"></script><script defer src="model.js?v=rooms2"></script><script defer src="map/leaflet.js"></script><script defer src="places.js?v=rooms2"></script><script defer src="stay.js?v=rooms2"></script><style>#menu.open{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}</style>
 <script>
 // Land on a linked section without animating through the entire scroll tour.
 if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
@@ -30,8 +30,20 @@ if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
 </section></div>
 <div class="facts"><span>6 guests</span><span>3 bedrooms</span><span>4 beds</span><span>2 baths</span><a href="#reviews">★ 4.97 &nbsp; · &nbsp; Guest favorite</a></div>
 <section id="house" class="pair space">
-<div class="copy"><h2>A split level on a wooded hill.</h2><p>Step up to the kitchen for coffee or settle into the built-in sofa by the stone fireplace. At breakfast, watch the hillside through the dining room windows. You might catch a deer passing by.</p><p>Upstairs, two rooms have queen beds. The Mountain Room has two singles and a desk with room for two.</p><a class="under" href="#stay">See amenities and arrival details</a></div>
-<div class="gallery"><img id="room" src="../assets/209.jpg" alt="Living room with a stone fireplace"><div class="caption"><span aria-live="polite" id="label">1 / 8 &nbsp; Living room</span><button class="arrow prev" aria-label="Previous photo">←</button><button class="arrow next" aria-label="Next photo">→</button></div></div>
+<div class="copy"><h2>A split level on a wooded hill.</h2><p>Start the morning with coffee in the kitchen overlooking the living room. At the dining table, the windows face the wooded slope. Two steps down, the built-in sofa faces the stone fireplace.</p><p>Upstairs, two rooms have queen beds. The Mountain Room has two singles and a desk with room for two.</p><a class="under" href="#stay">See amenities and arrival details</a></div>
+<div class="gallery">
+<div class="frame">
+<button id="photoOpen" aria-haspopup="dialog" aria-label="Enlarge living room photo"><img id="room" src="../assets/209.jpg" alt="Living room" loading="lazy">
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M13 20v-7h7m4 0h7v7m0 4v7h-7m-4 0h-7v-7" stroke="currentColor" stroke-width="1.7"/></svg></button>
+<a class="walk" id="walkRoom" href="../studio/#living">Explore in 3D ↗</a></div>
+<div class="caption"><span aria-live="polite" id="label">01 / 12　Living room</span><button class="arrow prev" aria-label="Previous photo">←</button><button class="arrow next" aria-label="Next photo">→</button></div>
+</div>
+<dialog id="viewer" aria-labelledby="photoTitle">
+<div class="photoTop"><span id="photoTitle" aria-live="polite"></span><button id="closePhoto" autofocus>Close ✕</button></div>
+<div class="fullFrame"><img id="largePhoto" alt=""><p id="photoNote"></p></div>
+<div class="photoBottom"><button class="arrow" id="photoPrev" aria-label="Previous photo">←</button><a class="walk" id="walkLarge" href="../studio/#living">Explore in 3D ↗</a><button class="arrow" id="photoNext" aria-label="Next photo">→</button></div>
+<div id="strip" aria-label="Choose a photo" role="group"></div>
+</dialog>
 </section>
 <section id="tour" class="pair">
 <div id="outlook">

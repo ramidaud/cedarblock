@@ -1,16 +1,33 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms',root))
-const data=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).json()
+const file=await fetch(new URL('house.bin?v=rooms2',root))
+if(!file.ok)throw Error('House download failed')
+const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+const length=new DataView(buffer).getUint32(0,true)
+const data=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length)))
+// The compact mesh stores position, normal, UV and color components in separate delta streams.
+function unpack([offset,count],j){
+ const width=[3,3,2,3,1][j]
+ const delta=new Int16Array(buffer,4+length+offset,count*width)
+ const result=j===4?new Uint16Array(count):new Float32Array(count*width)
+ for(let c=0;c<width;c++){
+  let sum=0
+  for(let k=0;k<count;k++){
+   sum=(sum+delta[c*count+k])<<16>>16
+   result[k*width+c]=j===4?sum:sum/data.scales[j]
+  }
+ }
+ return new T.BufferAttribute(result,width)
+}
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
 const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
 const imgs=await Promise.all(data.imgs.map(async url=>{const img=new Image();img.src=url;await img.decode();return img}))
 const tex=data.tex.map(([i,x,y,s,t,ox,oy,r,cs])=>{const v=new T.Texture(imgs[i]);v.wrapS=s;v.wrapT=t;v.repeat.set(x,y);v.offset.set(ox,oy);v.rotation=r;v.colorSpace=cs;v.needsUpdate=true;return v})
 const mats=data.m.map(([color,i,transparent,opacity,side,alphaTest,depthWrite,vertexColors,basic,emissive])=>new (basic?T.MeshBasicMaterial:T.MeshLambertMaterial)({color,map:tex[i]||null,transparent,opacity,side,alphaTest,depthWrite,vertexColors,...(basic?{}:{emissive})}))
 const geo=data.g.map(a=>{const g=new T.BufferGeometry()
- ;['position','normal','uv','color'].forEach((key,j)=>{if(a[j])g.setAttribute(key,new T.Float32BufferAttribute(a[j],j===2?2:3))})
- if(a[4])g.setIndex(a[4]);return g})
+ ;['position','normal','uv','color'].forEach((key,j)=>{if(a[j])g.setAttribute(key,unpack(a[j],j))})
+ if(a[4])g.setIndex(unpack(a[4],4));return g})
 const parts=Array.from({length:6},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
  const o=instances?new T.InstancedMesh(geo[g],mats[m],instances.length/16):new T.Mesh(geo[g],mats[m])
@@ -28,7 +45,7 @@ let w,h,angle=-1.22,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 // Reference image, studio route, model layer, eye and viewing direction in studio coordinates.
 const shots=[
- [209,'living',2,[-.018,1.33,1.909],[-2.42,-1.45,-.035],'Living room','A built-in sofa faces the stone fireplace. The dining table sits just beyond the beams.'],
+ [209,'living',2,[.657,1.356,2.353],[-1.389,-1.147,.026],'Living room','A built-in sofa faces the stone fireplace. The dining table sits just beyond the beams.'],
  [200,'kitchen',2,[1.044,1.54,1.671],[4.868,-.43,-.068],'Kitchen','A few steps above the sofa, four stools line the breakfast bar.'],
  [245,'main',3,[.564,3.035,9.153],[2.718,11.46,-.247],'Main bedroom','Upstairs, a queen bed and a writing desk share the corner of the house.'],
  [296,'mountain',3,[-4.573,2.578,11.243],[-2.743,7.552,.021],'Mountain Room','Two single beds sit beneath the mountain mural. There’s a place to work together by the window.']
@@ -50,10 +67,10 @@ function sync(){
  const top=journey.getBoundingClientRect().top
  unit=(journey.offsetHeight-stage.offsetHeight)/shots.length
  const q=Math.max(0,Math.min(shots.length,(document.querySelector('header').offsetHeight-top)/unit))
- const compact=q>=shots.length&&top+journey.offsetHeight<innerHeight*.6
+ const compact=top+journey.offsetHeight<0
  if(compact===miniature.hidden){
   miniature.hidden=!compact;brand.classList.toggle('compact',compact)
-  if(compact)queue()
+  queue()
  }
  if(requested===q)return
  requested=q
@@ -62,7 +79,7 @@ function sync(){
 }
 // Camera stops use studio metres, yaw, pitch, vertical field of view and source aspect.
 const lenses=[
- [.08,1.36,2.49,-28,1,66,1.501],
+ [.657,1.356,2.353,-30.31,1.49,61,1.501],
  [1.37,1.42,2.38,39,0,60,1.501],
  [.41,3.13,8.92,138,-15,53,1.501],
  [-4.91,2.61,10.14,25,0,55,2.061]
@@ -101,7 +118,7 @@ function fly(){
   ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
  }
  const image=images[i]
- const dissolve=image.naturalWidth?smooth((t-.51)/.15)*(i===3?1:1-smooth((t-.78)/.15)):0
+ const dissolve=image.complete&&image.naturalWidth?smooth((t-.49)/.18)*(i===3?1:1-smooth((t-.78)/.15)):0
  image.style.opacity=dissolve
  canvas.style.opacity=1-smooth((dissolve-.84)/.16)
  const entry=smooth((progress-.025)/.47)
@@ -180,7 +197,7 @@ function draw(){
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 function resize(){
  w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(w,h);queue()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1650000/Math.max(1,w*h))));renderer.setSize(w,h);queue()
 }
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 box.classList.add('ready');el('dock').hidden=el('tools').hidden=false
@@ -203,7 +220,12 @@ canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt
 canvas.onlostpointercapture=()=>{drag=null;queue()}
 new ResizeObserver(resize).observe(box)
 if(!reduced){
- document.getElementById('journey').classList.add('active')
+ const section=location.hash ? document.getElementById(location.hash.slice(1)) : null
+ const top=section?.getBoundingClientRect().top
+ journey.classList.add('active')
+ if(section&&section.matches('main>section')&&Math.abs(top-76)<96){
+  window.scrollBy({top:section.getBoundingClientRect().top-top,behavior:'instant'})
+ }
  window.addEventListener('scroll',sync,{passive:true})
  window.addEventListener('resize',sync)
  sync()

@@ -116,3 +116,44 @@ header .logo canvas{width:44px;height:44px;margin:-6px -5px}
 #tour .copy{padding:clamp(30px,4vw,84px)}
 @media(max-width:1050px){#weather button{padding:10px;font-size:13px}}
 @media(max-width:760px){#outlook{height:auto;aspect-ratio:4/3;min-height:0}#tour .copy{padding:32px 20px}#views{bottom:10px}#views button{padding:8px 12px}#weather button{padding:10px 8px}#weather{gap:1px}#weatherNote{min-height:0}}
+
+/* A single photograph and the corresponding position in the walkthrough. */
+.gallery{min-width:0}
+.frame{position:relative;isolation:isolate}
+#photoOpen{width:100%;display:block;cursor:zoom-in;overflow:hidden}
+#room{aspect-ratio:1.501;object-fit:cover}
+#photoOpen svg,.frame .walk{position:absolute;color:#fffdf4;background:#11271ee6;backdrop-filter:blur(14px);border-radius:32px}
+#photoOpen svg{top:14px;right:14px}
+.walk{display:inline-flex;align-items:center;padding:0 19px;min-height:44px;font-size:14px;font-weight:550}
+.frame .walk{left:16px;bottom:16px}
+.frame .walk:hover,#photoOpen:hover svg{background:var(--p);color:var(--g);text-decoration:none}
+body:has(#viewer[open]){overflow:hidden}
+#viewer{--ink:#0c1915;background:var(--ink);color:var(--p);margin:0;border:0;width:100%;height:100dvh;max-height:none;max-width:none;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
+#viewer::backdrop{background:#0c1915}
+.photoTop,.photoBottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#closePhoto{min-height:44px;white-space:nowrap;padding:0 8px}
+.photoBottom{justify-content:center;gap:22px}
+#walkLarge{background:var(--p);color:var(--g);border-radius:32px}
+#photoTitle,#label{font-variant-numeric:tabular-nums}
+.fullFrame{min-height:0}
+#largePhoto{width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+#strip{position:relative;display:flex;gap:5px;overflow:auto;max-width:100%;width:max-content;margin:auto;scrollbar-width:thin}
+#strip button{flex:none;padding:3px;border:2px solid transparent;opacity:.57}
+#strip img{width:clamp(58px,6vw,94px);aspect-ratio:1.5}
+#strip button[aria-current=true]{border-color:var(--p);opacity:1}
+#strip button:hover,#strip button:focus-visible{opacity:1}
+#viewer :focus-visible{outline:2px solid #ffc682;outline-offset:-2px}
+@media(max-width:520px){#label,#photoTitle,#closePhoto{font-size:14px}.frame .walk{left:10px;bottom:10px}#photoOpen svg{top:10px;right:10px}.photoBottom{gap:10px}.caption .arrow{flex:none}}
+@media(max-height:515px){#strip{display:none}#viewer[open]{grid-template-rows:auto minmax(0,1fr) auto;gap:2px}}
+#viewer[open]{grid-template-columns:minmax(0,1fr)}
+#viewer>*{min-width:0}
+.fullFrame{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;grid-template-columns:minmax(0,1fr)}
+#photoNote{margin:0 auto 3px;max-width:52ch;color:#f3efdf;font:20px/1.35 Georgia;text-align:center;text-wrap:balance}
+@media(max-width:680px) and (orientation:portrait){
+ #viewer[open]{gap:16px}
+ .fullFrame{align-content:center;grid-template-rows:minmax(0,auto) auto}
+ #largePhoto{height:auto;max-height:100%;align-self:center}
+ #photoNote{font-size:21px;max-width:27ch}
+}
+@media(max-height:590px){#photoNote{display:none}.fullFrame{display:block}}
