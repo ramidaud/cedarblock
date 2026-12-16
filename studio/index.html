@@ -1976,7 +1976,7 @@ window.angleUpdate=i=>{
 window.resetEye=i=>{eye=1.44;if(web)angleUpdate(i)}
 window.preset=i=>{
  ix=(i+poses.length)%poses.length;let [id,X,Z,a,b,P,H]=poses[ix]
- clear();x=X;z=Z;level=ix===30?L:ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix===12?5:ix===17?2:ix===20?2:locate());aligning=false
+ clear();x=X;z=Z;level=ix===30?L:ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix===3?0:ix===12?5:ix===17?2:ix===20?2:locate());aligning=false
  if(ix===22&&cam.aspect<.89)yaw=.21
  night=[348,388,393].includes(id);lighting();daylight.value=night?0:1
  
