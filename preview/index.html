@@ -5,10 +5,18 @@
 <link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
-<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=glide"><script defer src="../three.js"></script><script defer src="model.js?v=glide"></script><script defer src="map/leaflet.js"></script><script defer src="places.js?v=glide"></script><script defer src="stay.js?v=glide"></script></head>
+<link rel="stylesheet" href="map/leaflet.css"><link rel="stylesheet" href="stay.css"><link rel="stylesheet" href="atlas.css?v=glide"><script defer src="../three.js"></script><script defer src="model.js?v=glide"></script><script defer src="map/leaflet.js"></script><script defer src="places.js?v=glide"></script><script defer src="stay.js?v=glide"></script><style>#menu.open{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}</style>
+<script>
+// Land on a linked section without animating through the entire scroll tour.
+if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
+ const root=document.documentElement
+ root.style.scrollBehavior='auto'
+ addEventListener('pageshow',()=>requestAnimationFrame(()=>root.style.removeProperty('scroll-behavior')),{once:true})
+}
+</script></head>
 <body id="home">
 <header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
-<nav id="menu"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
+<nav id="menu" aria-label="Main sections"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
 <a class="solid" href="https://www.airbnb.com/rooms/674459827459814387">Dates on Airbnb ↗</a>
 <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button></header>
 <main>

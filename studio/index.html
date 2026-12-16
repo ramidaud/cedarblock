@@ -148,20 +148,49 @@ body:not(.focus) #help{top:calc(173px + env(safe-area-inset-top));font-size:12px
  .preparing #meter{animation:none}
 }
 </style>
-<div id="tray" hidden><nav id="actions" aria-label="Room actions"></nav></div>
+
 <button id=entry hidden><kbd>E</kbd>Enter house ↗</button>
 <button id=look hidden>Mouse look</button><div id=sight></div>
 <div id=overture hidden><div id=introTitle><small>West Akron, Ohio</small><h2>CedarBlock</h2></div><nav><button id=pauseIntro>Pause</button><button id=skipIntro>Skip to front door</button></nav><div id=track><div id=meter></div></div></div><div id=wash></div>
 
 <img hidden id=original alt="Original photograph"><div id=match><button id=earlier aria-label="Previous angle">‹</button><button id=hold></button><button id=later aria-label="Next angle">›</button></div>
+<style>
+header{z-index:6}
+#way{display:flex;align-items:center;gap:7px;pointer-events:auto}
+#homeLink,#explore,.compact #explore{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font:500 14px system-ui;background:#12251de8;color:#fffaf0}
+#homeLink span{font-size:20px;line-height:1}
+#explore:before{content:"";width:14px;height:5px;border-block:1.5px solid}
+#way :is(a,button):hover,#way button[aria-expanded=true]{background:#fff9ed;color:#193027}
+#tray:not([hidden]),.compact #tray:not([hidden]){position:fixed;display:grid;gap:10px;z-index:21;right:auto;left:4%;top:calc(max(20px,env(safe-area-inset-top)) + 52px);width:min(346px,92vw);max-height:calc(100dvh - 90px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;background:#10281ff5;backdrop-filter:blur(18px);border-radius:22px;padding:12px;box-shadow:0 12px 40px #061c1644}
+#tray #actions:empty{display:none}
+#tray #siteLinks{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+#siteLinks a{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;border-radius:13px;background:#ffffff10;backdrop-filter:none;font:500 14px system-ui;padding:6px;color:#fff9ed}
+#siteLinks a:last-child{grid-column:1/-1;background:#fff9ed;color:#193027}
+#siteLinks a:is(:hover,:focus-visible){background:var(--sun);color:#152a21}
+body.arriving header,body.entering header{display:flex!important;z-index:20}
+:is(.arriving,.entering) header nav,:is(.arriving,.entering) #tray>*:not(#siteLinks){display:none!important}
+.arriving #introTitle{top:max(86px,calc(60px + env(safe-area-inset-top)))}
+.compact #way{width:100%;justify-content:space-between}
+.compact #tray:not([hidden]){left:auto;right:max(5vw,env(safe-area-inset-right));width:min(356px,90vw);top:calc(max(16px,env(safe-area-inset-top)) + 52px)}
+.compact:not(.arriving):not(.entering) #siteLinks{border-top:1px solid #ffffff38;padding-top:10px}
+@media(max-width:760px){body:not(.compact) #way{gap:4px}body:not(.compact) #way>*{padding:0 9px;font-size:13px}}
+@media(max-height:480px){.arriving #introTitle{left:auto;right:5%;width:auto;top:14px}}
+</style>
+
 <div id=view><img id=poster src="../assets/209-thumb.jpg" alt="CedarBlock living room" style="width:100%;height:100%;object-fit:cover"></div><div class=veil></div>
-<header><div class=name>CedarBlock</div><nav><button id=mode class=light>Walk</button><button id=time>☾ Dusk</button><button class=light id=rooms>Rooms ☰</button></nav><button id="explore" aria-controls="tray" aria-expanded="false">Explore</button></header>
+<header><div id="way"><a id="homeLink" href="../"><span aria-hidden="true">←</span> Home</a><button id="explore" aria-controls="tray" aria-expanded="false">Menu</button></div><nav><button id=mode class=light>Walk</button><button id=time>☾ Dusk</button><button class=light id=rooms>Rooms ☰</button></nav></header>
+<div id="tray" hidden><nav id="actions" aria-label="Room actions"></nav><nav id="siteLinks" aria-label="CedarBlock website"><a href="../">Home</a><a href="../#house">The house</a><a href="../#tour">3D tour</a><a href="../#guide">Things to do</a><a href="../#reviews">Guestbook</a><a href="../#stay">Your stay</a><a href="https://www.airbnb.com/rooms/674459827459814387">Dates on Airbnb ↗</a></nav></div>
+<script>
+if(location.protocol==='file:'){
+ for(const a of document.querySelectorAll('#homeLink,#siteLinks a[href^="../"]'))a.href='https://ramidaud.github.io/cedarblock/'+a.getAttribute('href').slice(3)
+}
+</script>
 <div id=help>Drag to look around · Walk with W A S D or the arrows</div>
 <footer><section id=room><h1></h1><p></p><nav><button id=prev aria-label="Previous view">←</button><button id=advance>Next view →</button><button id=photo class=light>View photos</button><button id=fire>Light fire</button></nav></section>
 <div id=pad aria-label="Move with the joystick"><span id=thumb></span></div></footer>
 <dialog id=menu><div class=row><h2>Explore CedarBlock</h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><div class=body>
 <strong>West Akron, Ohio · 6 guests · 3 bedrooms · 4 beds · 2 baths</strong>
-<p>Tap the scene to show the controls. Open Explore for photos, rooms and seasons. Use the left stick to walk and swipe to look around. On desktop, move with W A S D, hold Shift to run and drag to look. Press M for mouse look and Esc to release. At the front door, tap Enter house or press E.</p>
+<p>Tap the scene to show the controls. Use Home to return to the main view. Open Menu for site sections, photos, rooms and seasons. Use the left stick to walk and swipe to look around. On desktop, move with W A S D, hold Shift to run and drag to look. Press M for mouse look and Esc to release. At the front door, tap Enter house or press E.</p>
 <button id=critter>Garden wildlife ↗</button><button id=replay>Replay house assembly ↗</button>
 <button id=planView class=light onclick="document.querySelector('#planDialog').showModal()">Upstairs floor plan ↗</button><div id=grid></div>
 <h2>Before you arrive</h2><p>There are stairs from the entrance to the living area and again to the bedrooms and bathrooms. Each bedroom has its own cooling unit. The house has no central air.</p><p>Coming in a tall vehicle? Keep left on the driveway to clear the Japanese maple. A train occasionally passes nearby. Earplugs are available for light sleepers.</p>
@@ -216,7 +245,13 @@ function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=
 function photo(d=0){let [n,,ids]=stops[current];slide=(slide+d+ids.length)%ids.length;$('#big').src=pics[ids[slide]];$('#big').alt=n;$('#gallery h2').textContent=n;$('#num').textContent=(slide+1)+' / '+ids.length;$('#back').style.visibility=$('#fwd').style.visibility=ids.length>1?'visible':'hidden';if(!gal.open)gal.showModal()}
 $('#photo').onclick=()=>{slide=0;photo()};$('#back').onclick=()=>photo(-1);$('#fwd').onclick=()=>photo(1);$('#rooms').onclick=()=>{menu.showModal();menu.scrollTop=0}
 stops.forEach(([n,,ids],i)=>{let el=document.createElement('button');el.innerHTML='<img alt="" loading="lazy" src="'+pics[ids[0]].replace(".jpg","-thumb.jpg")+'"><span>'+n+'</span>';el.onclick=()=>jump(i);$('#grid').append(el)})
-function fallback(e){window.restoreLayout?.();$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
+function fallback(e){
+ const panel=$('#tray'),trigger=$('#explore')
+ function showSite(show){panel.hidden=!show;trigger.setAttribute('aria-expanded',String(show));trigger.textContent=show?'Close':'Menu'}
+ trigger.onclick=()=>showSite(panel.hidden)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')showSite(false)})
+ document.addEventListener('pointerdown',e=>{if(!trigger.contains(e.target)&&!panel.contains(e.target))showSite(false)})
+ window.restoreLayout?.();$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
 let watch=setTimeout(()=>fallback("Timed out"),15000);try{start()}catch(e){fallback(e)}
 function start(){
 const seasonLabels=['spring','summer','autumn','winter']
@@ -1900,7 +1935,7 @@ function marker(){
 onblur=()=>{clear();freeMouse()}
 onkeydown=e=>{
  if(gal.open){if(e.key==='ArrowRight')photo(1);if(e.key==='ArrowLeft')photo(-1);return}
- if(menu.open||intro||$('#planDialog').open||e.metaKey||e.ctrlKey||e.altKey)return
+ if(menu.open||intro||!$('#tray').hidden||$('#planDialog').open||e.metaKey||e.ctrlKey||e.altKey)return
  if(walkIn){if(e.key==='Escape'){stopEntry();info(locate())}return}
  if(focusMode&&e.key==='ArrowRight'){advance(1);return}
  if(focusMode&&e.key==='ArrowLeft'){advance(-1);return}
@@ -2287,14 +2322,14 @@ let idleTimer
 const fingers=new Set()
 function closeTray(){
  tray.hidden=true;document.body.classList.remove('panel')
- explore.setAttribute('aria-expanded','false');explore.textContent='Explore'
+ explore.setAttribute('aria-expanded','false');explore.textContent='Menu'
 }
 function reveal(){
  clearTimeout(idleTimer)
  document.body.classList.remove('quiet')
  if(!compactView.matches||!web||fingers.size||!tray.hidden||walkIn||intro&&paused||document.querySelector('dialog[open]'))return
  idleTimer=setTimeout(()=>{
-  if(!fingers.size&&tray.hidden&&!walkIn&&!document.querySelector('dialog[open],button:focus-visible'))
+  if(!fingers.size&&tray.hidden&&!walkIn&&!document.querySelector('dialog[open],button:focus-visible,a:focus-visible'))
    document.body.classList.add('quiet')
  },intro?2800:3400)
 }
@@ -2310,10 +2345,11 @@ function restoreLayout(){
  movable.forEach((el,i)=>slots[i].after(el));closeTray()
 }
 window.restoreLayout=restoreLayout
-explore.onclick=()=>{
+explore.onclick=event=>{
  if(tray.hidden){
-  tray.hidden=false;document.body.classList.add('panel')
+  clear();tray.hidden=false;document.body.classList.add('panel')
   explore.textContent='Close';explore.setAttribute('aria-expanded','true')
+  if(event.detail===0)$('#siteLinks a').focus()
  }else closeTray()
  reveal()
 }
@@ -2321,8 +2357,8 @@ tray.addEventListener('click',e=>{
  if(e.target.closest('#mode,#photo,#rooms,#fire')){closeTray();reveal()}
 })
 document.addEventListener('pointerdown',e=>{
- if(!compactView.matches)return
  if(!tray.hidden&&!tray.contains(e.target)&&!explore.contains(e.target))closeTray()
+ if(!compactView.matches)return
  fingers.add(e.pointerId);reveal()
 },true)
 for(let name of ['pointerup','pointercancel'])document.addEventListener(name,e=>{
@@ -2332,7 +2368,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!tray.hidden){closeTray();explore.focus()}
  reveal()
 },true)
-document.addEventListener('focusin',reveal)
+document.addEventListener('focusin',e=>{
+ if(!tray.hidden&&!tray.contains(e.target)&&!explore.contains(e.target))closeTray()
+ reveal()
+})
 document.addEventListener('close',reveal,true)
 window.addEventListener('blur',()=>{fingers.clear();reveal()})
 compactView.addEventListener('change',arrange)
