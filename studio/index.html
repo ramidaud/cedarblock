@@ -1442,9 +1442,11 @@ for(let x of [-.988,1.27])halo(x,2.057,-5.311,1.367)
 for(let z of [-1.34,1.923])halo(-6.309,2.131,z,1.109)
 for(let i=0;i<4;i++)halo(-4.51+i*1.3,1.083,12.324,.832)
 const backDoor=new T.Group()
-function doorTrim(y,w,h,m,offset=0){let mesh=new T.Mesh(new T.BoxGeometry(w,h,.049),m);mesh.position.set(offset,y,0);backDoor.add(mesh)}
-doorTrim(.92,.72,1.79,mat('#3b4244'));doorTrim(.952,.641,1.571,mat('#a1abaa'))
-for(let y of [.19,.963,1.709])doorTrim(y,.705,.038,mat('#474947'))
+// Stagger the slab, panel and rails on both faces to prevent depth fighting.
+function doorTrim(y,w,h,depth,m){let mesh=new T.Mesh(new T.BoxGeometry(w,h,depth),m);mesh.position.y=y;backDoor.add(mesh)}
+doorTrim(.92,.72,1.79,.037,mat('#3b4244'))
+doorTrim(.95,.641,1.518,.047,mat('#a1abaa'))
+for(let y of [.19,.963,1.709])doorTrim(y,.705,.038,.053,mat('#474947'))
 const latch=new T.Mesh(new T.BoxGeometry(.13,.038,.093),mat('#cbcbc0'));latch.position.set(-.252,.87,-.051);backDoor.add(latch)
 backDoor.position.set(2.098,.316,-5.117);S.add(backDoor)
 const warmWindows=new T.MeshBasicMaterial({color:0xffb460,opacity:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
