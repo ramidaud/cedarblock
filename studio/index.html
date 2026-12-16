@@ -26,6 +26,19 @@
 @media(max-aspect-ratio: 1/1){#introTitle{width:100%;text-align:center;left:0;top:max(6vh,env(safe-area-inset-top))}#introTitle h2{font-size:clamp(45px,13.5vw,80px)}#overture nav{width:100%;right:0;justify-content:center;bottom:max(6vh,env(safe-area-inset-bottom))}}
 @media(max-height:480px){#introTitle h2{font-size:36px}#introTitle small{font-size:9px}#overture button{padding:9px 15px;font-size:13px}}
 </style>
+<style>
+#seasons{position:fixed;left:50%;top:78px;transform:translateX(-50%);padding:4px;border-radius:30px;background:#17251fe3;box-shadow:0 2px 18px #12160925;white-space:nowrap;z-index:4;backdrop-filter:blur(14px);display:flex;gap:1px}
+#seasons button{font:500 14px/1 system-ui;padding:12px 16px;background:none;color:#fffaf1;border:0;box-shadow:none}
+#seasons button[aria-pressed=true]{background:#fff8e7;color:#23352d;border-radius:25px}
+#seasons[hidden],.arriving #seasons,.focus #seasons{display:none}
+body:not(.focus) #help{top:135px}
+@media(max-width:1000px){#seasons{top:calc(123px + env(safe-area-inset-top))}#seasons button{padding:12px min(3vw,14px);font-size:13px}body:not(.focus) #help{top:calc(177px + env(safe-area-inset-top))}}
+@media(max-height:510px) and (min-width:620px){#seasons{top:67px;left:12px;transform:none}#seasons button{padding:10px 8px}}
+@media(max-width:355px){.name{font-size:15px}header button{font-size:12px;padding:9px 7px}}
+@media(max-height:510px) and (min-width:620px){#match{top:67px;left:auto;right:12px;transform:none}}
+</style>
+<nav id=seasons aria-label="Preview the garden through the year"><button>Spring</button><button>Summer</button><button>Autumn</button><button>Winter</button></nav>
+
 <div id=overture hidden><div id=introTitle><small>WEST AKRON &nbsp; / &nbsp; OHIO</small><h2>CedarBlock</h2></div><nav><button id=pauseIntro>Pause</button><button id=skipIntro>Enter the house &nbsp; →</button></nav><div id=track><div id=meter></div></div></div><div id=wash></div>
 
 <img hidden id=original alt="Original photograph"><div id=match><button id=earlier aria-label="Previous angle">‹</button><button id=hold></button><button id=later aria-label="Next angle">›</button></div>
@@ -40,7 +53,7 @@
 <button id=replay>Replay house assembly ↗</button>
 <button id=planView class=light onclick="document.querySelector('#planDialog').showModal()">Upstairs floor plan ↗</button><div id=grid></div>
 <h2>Before you arrive</h2><p>There are stairs from the entrance to the living area and again to the bedrooms and bathrooms. Each bedroom has its own cooling unit. The house has no central air.</p><p>Coming in a tall vehicle? Keep left on the driveway to clear the Japanese maple. A train occasionally passes nearby. Earplugs are available for light sleepers.</p>
-<small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
+<small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. The garden is based on October photographs. Other seasons are artistic previews. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
 <script src="../three.js"></script><script>
@@ -48,6 +61,7 @@ const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jp
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
 function info(i){$("#match").hidden=i===13;if(window.angleUpdate)angleUpdate(i);if(current===i)return;current=i;let [name,desc]=stops[i];$('h1').textContent=name;$('#room p').textContent=desc;$('#fire').style.display=i===0&&web?'block':'none'}
+const survey={"trees":[[-1.342,-13.078,0.635,10.39],[2.779,-10.998,0.727,10.0]],"grade":[[5.5,0.3],[6.35,0.36],[7.75,0.909],[8.25,0.909],[8.75,0.951],[9.25,0.997],[9.75,1.149],[10.25,1.203],[10.75,1.245],[12.75,1.985],[13.25,2.018],[13.75,2.038],[14.95,2.42],[17.0,3.05],[20.0,4.22]],"ground":[[-1.63,0.91,-8.06],[-1.49,0.89,-8.09],[-1.43,0.88,-8.06],[-1.33,0.94,-8.36],[-1.33,1.24,-9.88],[-1.29,0.96,-8.47],[-1.25,1.13,-9.63],[-1.25,1.15,-9.73],[-1.24,1.16,-9.81],[-1.17,0.91,-8.53],[-1.11,0.9,-8.47],[-1.11,0.92,-8.34],[-1.03,0.66,-6.79],[-1.03,1.03,-9.39],[-1.02,1.03,-9.33],[-1.0,0.95,-8.86],[-1.0,0.96,-8.96],[-1.0,2.22,-13.01],[-0.99,2.22,-13.04],[-0.99,2.26,-13.09],[-0.98,0.92,-8.36],[-0.98,2.02,-13.39],[-0.97,0.92,-8.31],[-0.97,2.14,-13.36],[-0.97,2.18,-13.32],[-0.96,0.93,-8.46],[-0.96,2.04,-13.41],[-0.96,2.05,-13.41],[-0.94,2.21,-13.07],[-0.93,0.91,-8.5],[-0.91,0.9,-8.47],[-0.9,2.1,-13.32],[-0.89,0.95,-8.94],[-0.89,2.12,-13.28],[-0.88,1.15,-9.92],[-0.87,2.06,-13.23],[-0.86,0.86,-7.92],[-0.86,2.08,-13.31],[-0.86,2.09,-13.27],[-0.85,0.97,-9.06],[-0.85,2.01,-13.41],[-0.84,0.9,-8.48],[-0.84,2.07,-13.33],[-0.84,2.08,-13.21],[-0.84,2.09,-13.18],[-0.83,2.0,-13.36],[-0.83,2.01,-13.38],[-0.83,2.07,-13.26],[-0.82,1.14,-9.91],[-0.82,2.0,-13.42],[-0.81,2.0,-13.37],[-0.81,2.02,-13.34],[-0.79,1.99,-13.35],[-0.78,0.98,-9.22],[-0.78,1.99,-13.32],[-0.78,2.0,-13.25],[-0.78,2.0,-13.18],[-0.77,1.98,-13.38],[-0.77,1.99,-13.17],[-0.77,2.0,-13.24],[-0.75,2.0,-13.11],[-0.73,1.99,-13.12],[-0.72,1.96,-13.17],[-0.72,1.98,-13.13],[-0.71,1.93,-13.18],[-0.69,1.93,-13.14],[-0.69,1.94,-13.11],[-0.69,1.95,-13.06],[-0.64,0.92,-8.79],[-0.64,0.94,-8.95],[-0.59,0.95,-8.77],[-0.59,1.92,-13.03],[-0.58,0.91,-8.54],[-0.56,1.9,-13.01],[-0.54,0.91,-8.57],[-0.49,0.91,-8.3],[-0.46,0.9,-8.44],[-0.46,1.46,-11.31],[-0.42,0.91,-8.02],[-0.42,0.92,-7.95],[-0.4,0.98,-9.19],[-0.4,0.99,-9.19],[-0.31,0.96,-8.94],[-0.3,0.97,-8.78],[-0.29,1.0,-9.16],[-0.27,1.44,-11.26],[-0.26,1.45,-11.26],[-0.24,0.9,-8.05],[-0.24,1.0,-8.93],[-0.23,0.91,-7.95],[-0.22,0.99,-8.91],[-0.2,1.0,-8.98],[-0.16,1.01,-9.24],[-0.14,1.03,-9.22],[-0.12,0.9,-8.38],[-0.02,1.15,-10.05],[-0.02,1.15,-9.95],[-0.01,1.02,-9.19],[-0.01,1.14,-10.07],[0.01,1.14,-10.05],[0.02,1.15,-10.0],[0.06,0.9,-7.75],[0.07,0.91,-8.43],[0.12,0.92,-8.35],[0.14,1.02,-9.12],[0.18,1.02,-9.04],[0.22,0.92,-7.98],[0.22,1.19,-10.13],[0.26,1.0,-9.15],[0.29,1.0,-9.08],[0.33,0.86,-7.8],[0.35,1.23,-10.17],[0.38,1.24,-10.23],[0.41,1.24,-10.23],[0.43,1.24,-10.21],[0.43,1.26,-10.17],[0.45,1.21,-10.32],[0.46,1.26,-10.17],[0.71,1.25,-10.52],[0.8,1.24,-10.62],[0.82,1.33,-10.44],[1.31,1.07,-8.67]]}
 function grade(X,Z){
  const clamp01=t=>Math.min(1,Math.max(0,t)),blend=t=>clamp01(t)**2*(3-2*clamp01(t))
  if(Z>=12)return -1.62+Math.max(0,Math.abs(X)-8.32)*.24*(1-blend((Z-12)/5.34))
@@ -60,7 +74,20 @@ function grade(X,Z){
  let terrace=blend((-Z-5.345)/.981)*blend((-X-5.52)/.912)
  let rise=.3*blend((.48-Z)/3.6)+.455*terrace
  let rolling=blend((depth-.33)/3.3)*(.176*Math.sin(X*.817+Z*.528)+.131*Math.cos(X*.332-Z*.84))
- return rise+Math.min(7.4,.115*depth+.122*Math.max(0,depth-1.8)+.198*Math.max(0,depth-9)+side*.318)+rolling
+ let base=rise+Math.min(7.4,.115*depth+.122*Math.max(0,depth-1.8)+.198*Math.max(0,depth-9)+side*.318)+rolling
+ if(depth<=0||Math.abs(X)>7.6)return base
+ const knots=survey.grade
+ let i=1;while(i<knots.length-1&&knots[i][0]<-Z)i++
+ let [a,b]=knots[i-1],[e,f]=knots[i],surface=b+(f-b)*(-Z-a)/(e-a)
+ let sum=0,weight=2
+ if(Math.abs(X)<3.4&&Z> -15&&Z< -6)for(let [px,py,pz] of survey.ground){
+  let r=((X-px)**2+(Z-pz)**2)*2.4
+  if(r<5){let k=(1-r*.2)**3;sum+=k*py;weight+=k}
+ }
+ surface+=(sum-(weight-2)*surface)/weight*.55
+ let influence=blend(depth/.75)*blend((7.6-Math.abs(X))/4.5)
+ return base+influence*(surface+rolling*.3-base)
+
 }
 function insideHeight(X,Z){
  const t=v=>Math.max(0,Math.min(1,v))
@@ -77,9 +104,12 @@ function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=
 function photo(d=0){let [n,,ids]=stops[current];slide=(slide+d+ids.length)%ids.length;$('#big').src=pics[ids[slide]];$('#big').alt=n;$('#gallery h2').textContent=n;$('#num').textContent=(slide+1)+' / '+ids.length;$('#back').style.visibility=$('#fwd').style.visibility=ids.length>1?'visible':'hidden';if(!gal.open)gal.showModal()}
 $('#photo').onclick=()=>{slide=0;photo()};$('#back').onclick=()=>photo(-1);$('#fwd').onclick=()=>photo(1);$('#rooms').onclick=()=>{menu.showModal();menu.scrollTop=0}
 stops.forEach(([n,,ids],i)=>{let el=document.createElement('button');el.innerHTML='<img alt="" loading="lazy" src="'+pics[ids[0]].replace(".jpg","-thumb.jpg")+'"><span>'+n+'</span>';el.onclick=()=>jump(i);$('#grid').append(el)})
-function fallback(e){document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
+function fallback(e){document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
 let watch=setTimeout(()=>fallback("Timed out"),15000);try{start()}catch(e){fallback(e)}
 function start(){
+const seasonLabels=['spring','summer','autumn','winter']
+const season={value:Math.max(0,seasonLabels.indexOf(new URLSearchParams(location.search).get('season')||'autumn'))}
+const seasonal=[]
 const render=new T.WebGLRenderer({antialias:innerWidth>750}),cv=render.domElement,S=new T.Scene(),cam=new T.PerspectiveCamera(72,1,.035,80)
 $('#view').append(cv);web=true;cv.addEventListener("webglcontextlost",()=>fallback("3D unavailable"))
 function resize(){render.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.2:1.5));render.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?87:78;cam.updateProjectionMatrix()}onresize=resize;resize()
@@ -543,10 +573,10 @@ shadow(2.487,9.152,3.641,5.601,L-.004)
 ;
 ;deck=-1
 {
-const terrain=new T.PlaneGeometry(48,48,288,288);terrain.rotateX(-Math.PI/2)
+const terrain=new T.PlaneGeometry(52,52,288,288);terrain.rotateX(-Math.PI/2)
 const pos=terrain.attributes.position,colors=[],bark=tex('hillBark',3,2),stonecap='#8a8273',ced=tex('patioClad',4,1)
-const trees=[[-3.53,-10.82,.792,10.39],[3.89,-9.736,.51,9.91],[4.81,-10.14,.31,8.339],[-9.18,-2.44,.238,4.875],[-7.544,17.216,.846,9.345],[6.96,8.16,.26,7.28],[7.08,-6.533,.24,7.52]]
-for(let i=0;i<64;i++){let X=random()*39-19,Z=random()*42-21;if(Math.abs(X)<9.79&&Z>-16.21)continue;trees.push([X,Z,.17+random()*.36,5.4+random()*6.391])}
+const trees=[...survey.trees,[3.63,-11.4,.22,8.339],[-9.18,-2.44,.238,4.875],[-7.544,17.216,.846,9.345],[6.96,8.16,.26,7.28],[7.08,-6.533,.24,7.52]]
+for(let i=0;i<64;i++){let X=random()*39-19,Z=random()*42-21;if(Math.abs(X)<9.79&&(Z>-16.21||Math.abs(X)<3.4))continue;trees.push([X,Z,.17+random()*.36,5.4+random()*6.391])}
 let turf=TX.ivyFloor;turf.vertexColors=true;turf.userData.isGround=true
 for(let i=0;i<pos.count;i++){
  let X=pos.getX(i),Z=pos.getZ(i),y=grade(X,Z)
@@ -559,9 +589,9 @@ for(let i=0;i<pos.count;i++){
  v*=1-.37*Math.exp(-Math.abs(Z+5)*1.89)
  colors.push(v,v,v)}
 terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();const hill=new T.Mesh(terrain,turf);hill.receiveShadow=true;S.add(hill)
-B(-1,L-.056,18,8.32,.113,12,tex('asphalt',5,11))
+B(-1,L-.056,16.34,8.32,.113,8.68,tex('asphalt',5,11))
 for(let z of [14.31,17.29,20.33])B(-1,L+.004,z,8.33,.009,.021,'#665c51')
-B(-.92,L+.006,18,.013,.009,11.94,'#796f65')
+B(-.92,L+.006,16.34,.013,.009,8.68,'#796f65')
 
 for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]])B(-7.57,y-.166,z,3.162,.332,d,tex('pavers',2,3))
 for(let z of [1.72,.52,-2.172,-3.35,-4.558])B(-7.523,grade(-7.523,z)+.002,z,3.057,.008,.012,'#796d61')
@@ -595,7 +625,10 @@ const leafSheet=new T.PlaneGeometry(1,1,3,3)
 }
 function sprig(id,cut=.29){
  const map=TX[id].map;map.anisotropy=2
- return new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:cut,emissiveMap:map,emissive:0x494846})}
+ const leaf=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:cut,emissiveMap:map,emissive:0x494846})
+ leaf.userData.plant=['oakLeaf','lemonLeaf','amberLeaf','redLeaf','redShrub','patioLeaf'].includes(id)?2:1
+ leaf.userData.hue=['redLeaf','redShrub','amberLeaf','lemonLeaf'].includes(id)?1:0
+ return leaf}
 const evergreen=sprig('oakLeaf'),lime=sprig('lemonLeaf'),rust=sprig('amberLeaf'),garnet=sprig('redLeaf'),ivy=sprig('ivyLeaf'),wide=sprig('wideLeaf'),scarlet=sprig('redShrub'),lacy=sprig('patioLeaf'),juniper=sprig('juniper'),mapleTrunk=tex('mapleBark',3,2)
 const trunkGeo=new T.CylinderGeometry(.384,.565,1,20,9)
 {
@@ -632,6 +665,7 @@ function spray(x,y,z,size,m,num=4){
  for(let i=0;i<num;i++)obj(leafSheet,x+size*(random()-.5)*.44,y+size*(random()-.5)*.441,z+size*(random()-.5)*.44,size*(.82+random()*.31),size,1,m,i*2.115+random(),random()*3,(i%3===0?-1.1:.44)+random()*.6)
 }
 function bush(x,z,w,h,m=ivy){
+ if(z< -14.9&&Math.abs(x)<3.22)return
  let y=grade(x,z)
  obj(leafGeo,x,y+h*.263,z,w*.84,h*.711,w*.783,TX.ivyLow,random()*3)
  for(let j=0;j<13;j++){
@@ -644,7 +678,7 @@ for(let j=0;j<9;j++)bush(-5.761+j*.536,-5.492,.861,.51+j%3*.128)
 for(let j=0;j<76;j++){let X=random()*26-13,Z=random()*29-16
  if(Math.abs(X)<9.56&&Z> -12)continue
  bush(X,Z,.7+random()*1.55,.53+random()*1.12,j%3?evergreen:lime)}
-trees.push([-5.52,17.6,.64,7.9],[-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
+trees.push([-2.66,21.38,.57,6.85],[1.63,21.78,.71,7.1],[-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
 for(let [x,z,w,h] of trees){
  let y=grade(x,z),near=Math.abs(x)<9.9&&z> -15.7
  let foliage=x===-8.942?scarlet:x===-9.18?lacy:x===-7.544?garnet:z>14?(x<0?rust:lime):[evergreen,evergreen,evergreen,lime,lime,rust,garnet][Math.floor(random()*7)]
@@ -657,6 +691,20 @@ for(let [x,z,w,h] of trees){
  for(let k=-1;k<=1;k++){
  let dir=a+k*.771,q=fork.clone().add(V(Math.cos(dir)*len*.63,len*(.34+random()*.642),Math.sin(dir)*len*.63))
  woodLimb(fork,q,w*.158)
+ if(near||j%2===0){
+  let prev=q
+  for(let r=1;r<=4;r++){
+   const angle=dir+.33*Math.sin(j*3+r),reach=len*(.167-r*.016)
+   let tip=prev.clone().add(V(Math.cos(angle)*reach,reach*(.9+.64*Math.cos(j+r*1.87)),Math.sin(angle)*reach))
+   woodLimb(prev,tip,.048-.009*r)
+   for(let hand of [-1,1]){
+    let s=angle+hand*.86,v=tip.clone().add(V(reach*Math.cos(s),reach*.92,reach*Math.sin(s)))
+    woodLimb(tip,v,.017-.002*r)
+   }
+   prev=tip
+  }
+ }
+
  if(near){
  for(let b of [-1,1]){
  let point=q.clone().add(V(Math.cos(dir+b)*len*.241,len*(.114+random()*.233),Math.sin(dir+b)*len*.321))
@@ -664,8 +712,10 @@ for(let [x,z,w,h] of trees){
  }else spray(q.x,q.y,q.z,h*.29,foliage,3)
  }}
  if(near)for(let k=0;k<10;k++){let a=k*2.395
- let X=x+Math.cos(a)*w*1.642,Z=z+Math.sin(a)*w*1.631
- woodLimb(V(x,y+.42,z),V(X,grade(X,Z)-.027,Z),w*.283)
+ let reach=w*(.81+.58*Math.sin(4*a)**2),X=x+Math.cos(a)*reach,Z=z+Math.sin(a)*reach
+ const foot=V(x+(X-x)*.61,y+.025+.046*Math.sin(a*7),z+(Z-z)*.56)
+ woodLimb(V(x,y+.33,z),foot,w*.38,trunkMat)
+ woodLimb(foot,V(X,grade(X,Z)-.16,Z),w*.22,trunkMat)
  if(k<7&&z<0)spray(x+.41*w*Math.sin(a),y+.24+k*.318,z+.42*w*Math.cos(a),w*.63,k%2?ivy:wide,2)}
  if(near&&z<0&&w>.4){
   let last=root
@@ -702,8 +752,9 @@ for(let [x,z,w,h] of trees){
 
 
 
+const fallen=['#a75c28','#9b8926','#af722a','#805c29'].map(color=>{let m=new T.MeshLambertMaterial({color});m.userData.only=2;return m})
 for(let i=0;i<1750;i++){let X=random()*25-12.5,Z=random()*24-14.751;if(Math.abs(X)<6.15&&Z> -5.25||X< -6&&Z> -5.31)continue
- obj(twig,X,grade(X,Z)+.008,Z,.104,.014,.157,['#a75c28','#9b8926','#af722a','#805c29'][i%4],i,0,.17)}
+ obj(twig,X,grade(X,Z)+.008,Z,.104,.014,.157,fallen[i%4],i,0,.17)}
 for(let X of [-.347,1.163]){
  let c='#acc593',Y=.3;legs(X,-6.17,.657,.662,.38,Y);block(X,-6.17,.82,.78,Y)
  for(let k=-3;k<=3;k++){B(X+.096*k,.7,-6.17,.086,.045,.687,c);B(X+.096*k,1.054,-5.762,.086,.821-.018*k*k,.057,c,0,0,.23)}
@@ -742,7 +793,7 @@ B(-3.746,1.41,-5.027,4.364,2.104,.021,glazing)
 B(3.834,1.865,-5.027,2.688,.946,.021,glazing)
 ;deck=-1;
 for(let j=0;j<8;j++)bush(6.31+random(),5.996+j*.76,1.367,1.193,evergreen)
-for(let j=0;j<30;j++)bush(-11.266+j*.814,-16.766-random()*2,2.38,1.12+random()*1.935,j%3?evergreen:rust)
+for(let j=0;j<30;j++)bush(-11.266+j*.814,-19.766-random()*2,2.38,1.12+random()*1.935,j%3?evergreen:rust)
 for(let i=0;i<1300;i++){
  let x=random()*21-10,z=random()*20-17
  if(z>-5.37&&x>-9.1&&x<6.3||z>-6.52&&x<2.59&&x> -1.6)continue
@@ -799,6 +850,17 @@ for(let j=0;j<16;j++){
  obj(leafGeo,X,grade(X,Z)+.085,Z,w,w*.68,w*.89,TX.lichen,j*.79,.29)
  tuft(X+.21,Z,w*.42)
 }
+
+{
+ const rockGeo=new T.BufferGeometry(),coords=[-0.12,0.253,-0.36,-0.033,0.038,0.155,0.095,0.069,0.088,-0.033,0.038,0.155,-0.12,0.253,-0.36,-0.205,-0.018,-0.085,-0.724,-0.013,-0.046,-0.856,-0.047,-0.005,-0.726,-0.02,-0.044,-0.856,-0.047,-0.005,-0.724,-0.013,-0.046,-0.91,0.012,-0.22,-0.91,0.012,-0.22,-0.9,-0.29,-0.23,-0.876,-0.046,-0.002,-0.9,-0.29,-0.23,-0.856,-0.047,-0.005,-0.876,-0.046,-0.002,-0.856,-0.047,-0.005,-0.9,-0.29,-0.23,-0.727,-0.059,-0.014,-0.74,0.193,-0.22,-0.91,0.012,-0.22,-0.724,-0.013,-0.046,-0.033,0.038,0.155,-0.24,-0.37,-0.2,0.042,0.023,0.154,-0.24,-0.37,-0.2,-0.033,0.038,0.155,-0.205,-0.018,-0.085,-0.12,0.253,-0.36,-0.74,0.193,-0.22,-0.42,0.21,-0.24,-0.42,0.21,-0.24,-0.74,0.193,-0.22,-0.607,0.0,-0.12,0.41,0.22,-0.25,0.552,-0.092,-0.069,0.79,0.155,-0.32,0.552,-0.092,-0.069,0.41,0.22,-0.25,0.407,-0.04,-0.008,-0.12,0.253,-0.36,-0.42,0.21,-0.24,-0.205,-0.018,-0.085,0.41,0.22,-0.25,-0.12,0.253,-0.36,0.095,0.069,0.088,0.44,-0.42,-0.18,0.552,-0.092,-0.069,0.49,-0.113,0.01,0.552,-0.092,-0.069,0.44,-0.42,-0.18,0.88,-0.39,-0.38,0.94,-0.04,-0.26,0.79,0.155,-0.32,0.552,-0.092,-0.069,0.49,-0.113,0.01,0.407,-0.04,-0.008,0.476,-0.12,0.029,0.407,-0.04,-0.008,0.49,-0.113,0.01,0.552,-0.092,-0.069,0.88,-0.39,-0.38,0.94,-0.04,-0.26,0.552,-0.092,-0.069,-0.205,-0.018,-0.085,-0.563,-0.042,-0.011,-0.24,-0.37,-0.2,-0.563,-0.042,-0.011,-0.205,-0.018,-0.085,-0.42,0.21,-0.24,-0.24,-0.37,-0.2,0.44,-0.42,-0.18,0.116,-0.002,0.199,-0.9,-0.29,-0.23,-0.24,-0.37,-0.2,-0.634,-0.099,0.002,-0.91,0.012,-0.22,-0.876,-0.046,-0.002,-0.856,-0.047,-0.005,-0.726,-0.02,-0.044,-0.856,-0.047,-0.005,-0.727,-0.059,-0.014,-0.727,-0.059,-0.014,-0.9,-0.29,-0.23,-0.704,-0.063,-0.017,-0.679,-0.0,-0.091,-0.724,-0.013,-0.046,-0.726,-0.02,-0.044,-0.724,-0.013,-0.046,-0.679,-0.0,-0.091,-0.688,0.01,-0.098,-0.704,-0.063,-0.017,-0.9,-0.29,-0.23,-0.634,-0.099,0.002,-0.726,-0.02,-0.044,-0.727,-0.059,-0.014,-0.704,-0.063,-0.017,-0.726,-0.02,-0.044,-0.704,-0.063,-0.017,-0.679,-0.0,-0.091,-0.74,0.193,-0.22,-0.724,-0.013,-0.046,-0.688,0.01,-0.098,-0.74,0.193,-0.22,-0.688,0.01,-0.098,-0.67,0.02,-0.115,-0.704,-0.063,-0.017,-0.661,0.001,-0.102,-0.679,-0.0,-0.091,-0.661,0.001,-0.102,-0.704,-0.063,-0.017,-0.634,-0.099,0.002,-0.74,0.193,-0.22,-0.67,0.02,-0.115,-0.607,0.0,-0.12,-0.688,0.01,-0.098,-0.679,-0.0,-0.091,-0.67,0.02,-0.115,-0.607,0.0,-0.12,-0.67,0.02,-0.115,-0.661,0.001,-0.102,-0.67,0.02,-0.115,-0.679,-0.0,-0.091,-0.661,0.001,-0.102,-0.563,-0.042,-0.011,-0.607,0.0,-0.12,-0.582,-0.048,-0.016,-0.607,0.0,-0.12,-0.563,-0.042,-0.011,-0.42,0.21,-0.24,-0.661,0.001,-0.102,-0.634,-0.099,0.002,-0.582,-0.048,-0.016,-0.634,-0.099,0.002,-0.24,-0.37,-0.2,-0.563,-0.042,-0.011,-0.607,0.0,-0.12,-0.661,0.001,-0.102,-0.582,-0.048,-0.016,-0.582,-0.048,-0.016,-0.634,-0.099,0.002,-0.563,-0.042,-0.011,0.095,0.069,0.088,-0.033,0.038,0.155,0.033,0.031,0.141,-0.033,0.038,0.155,0.042,0.023,0.154,0.033,0.031,0.141,0.095,0.069,0.088,0.033,0.031,0.141,0.069,0.026,0.137,0.042,0.023,0.154,-0.24,-0.37,-0.2,0.116,-0.002,0.199,0.069,0.026,0.137,0.033,0.031,0.141,0.042,0.023,0.154,0.042,0.023,0.154,0.116,-0.002,0.199,0.069,0.026,0.137,0.159,0.031,0.14,0.116,-0.002,0.199,0.407,-0.04,-0.008,0.116,-0.002,0.199,0.159,0.031,0.14,0.137,0.03,0.143,0.095,0.069,0.088,0.069,0.026,0.137,0.137,0.03,0.143,0.41,0.22,-0.25,0.095,0.069,0.088,0.242,0.062,0.042,0.137,0.03,0.143,0.069,0.026,0.137,0.116,-0.002,0.199,0.116,-0.002,0.199,0.44,-0.42,-0.18,0.407,-0.04,-0.008,0.095,0.069,0.088,0.137,0.03,0.143,0.14,0.057,0.091,0.14,0.057,0.091,0.159,0.031,0.14,0.167,0.04,0.121,0.159,0.031,0.14,0.14,0.057,0.091,0.137,0.03,0.143,0.095,0.069,0.088,0.14,0.057,0.091,0.242,0.062,0.042,0.159,0.031,0.14,0.18,0.05,0.095,0.167,0.04,0.121,0.18,0.05,0.095,0.159,0.031,0.14,0.242,0.062,0.042,0.159,0.031,0.14,0.407,-0.04,-0.008,0.242,0.062,0.042,0.14,0.057,0.091,0.167,0.04,0.121,0.18,0.05,0.095,0.14,0.057,0.091,0.18,0.05,0.095,0.242,0.062,0.042,0.41,0.22,-0.25,0.242,0.062,0.042,0.407,-0.04,-0.008,0.407,-0.04,-0.008,0.44,-0.42,-0.18,0.476,-0.12,0.029,0.476,-0.12,0.029,0.44,-0.42,-0.18,0.49,-0.113,0.01,-0.24,-0.37,-0.2,-0.9,-0.29,-0.23,-0.19440000000000002,-0.3367,-0.93,-0.19440000000000002,-0.3367,-0.93,-0.9,-0.29,-0.23,-0.7290000000000001,-0.26389999999999997,-0.93,-0.19440000000000002,-0.3367,-0.93,-0.7290000000000001,-0.26389999999999997,-0.93,0.0,-0.05,-1.05,-0.9,-0.29,-0.23,-0.91,0.012,-0.22,-0.7290000000000001,-0.26389999999999997,-0.93,-0.7290000000000001,-0.26389999999999997,-0.93,-0.91,0.012,-0.22,-0.7371000000000001,0.010920000000000001,-0.93,-0.7290000000000001,-0.26389999999999997,-0.93,-0.7371000000000001,0.010920000000000001,-0.93,0.0,-0.05,-1.05,-0.91,0.012,-0.22,-0.74,0.193,-0.22,-0.7371000000000001,0.010920000000000001,-0.93,-0.7371000000000001,0.010920000000000001,-0.93,-0.74,0.193,-0.22,-0.5994,0.17563,-0.93,-0.7371000000000001,0.010920000000000001,-0.93,-0.5994,0.17563,-0.93,0.0,-0.05,-1.05,-0.74,0.193,-0.22,-0.42,0.21,-0.24,-0.5994,0.17563,-0.93,-0.5994,0.17563,-0.93,-0.42,0.21,-0.24,-0.3402,0.1911,-0.93,-0.5994,0.17563,-0.93,-0.3402,0.1911,-0.93,0.0,-0.05,-1.05,-0.42,0.21,-0.24,-0.12,0.253,-0.36,-0.3402,0.1911,-0.93,-0.3402,0.1911,-0.93,-0.12,0.253,-0.36,-0.09720000000000001,0.23023000000000002,-0.93,-0.3402,0.1911,-0.93,-0.09720000000000001,0.23023000000000002,-0.93,0.0,-0.05,-1.05,-0.12,0.253,-0.36,0.41,0.22,-0.25,-0.09720000000000001,0.23023000000000002,-0.93,-0.09720000000000001,0.23023000000000002,-0.93,0.41,0.22,-0.25,0.3321,0.20020000000000002,-0.93,-0.09720000000000001,0.23023000000000002,-0.93,0.3321,0.20020000000000002,-0.93,0.0,-0.05,-1.05,0.41,0.22,-0.25,0.79,0.155,-0.32,0.3321,0.20020000000000002,-0.93,0.3321,0.20020000000000002,-0.93,0.79,0.155,-0.32,0.6399,0.14105,-0.93,0.3321,0.20020000000000002,-0.93,0.6399,0.14105,-0.93,0.0,-0.05,-1.05,0.79,0.155,-0.32,0.94,-0.04,-0.26,0.6399,0.14105,-0.93,0.6399,0.14105,-0.93,0.94,-0.04,-0.26,0.7614,-0.0364,-0.93,0.6399,0.14105,-0.93,0.7614,-0.0364,-0.93,0.0,-0.05,-1.05,0.94,-0.04,-0.26,0.88,-0.39,-0.38,0.7614,-0.0364,-0.93,0.7614,-0.0364,-0.93,0.88,-0.39,-0.38,0.7128000000000001,-0.35490000000000005,-0.93,0.7614,-0.0364,-0.93,0.7128000000000001,-0.35490000000000005,-0.93,0.0,-0.05,-1.05,0.88,-0.39,-0.38,0.44,-0.42,-0.18,0.7128000000000001,-0.35490000000000005,-0.93,0.7128000000000001,-0.35490000000000005,-0.93,0.44,-0.42,-0.18,0.35640000000000005,-0.3822,-0.93,0.7128000000000001,-0.35490000000000005,-0.93,0.35640000000000005,-0.3822,-0.93,0.0,-0.05,-1.05,0.44,-0.42,-0.18,-0.24,-0.37,-0.2,0.35640000000000005,-0.3822,-0.93,0.35640000000000005,-0.3822,-0.93,-0.24,-0.37,-0.2,-0.19440000000000002,-0.3367,-0.93,0.35640000000000005,-0.3822,-0.93,-0.19440000000000002,-0.3367,-0.93,0.0,-0.05,-1.05]
+ rockGeo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+ const uv=[]
+ for(let i=0;i<coords.length;i+=3)uv.push(.5+coords[i]*.53+coords[i+2]*.31,.53+coords[i+1]*1.5-coords[i+2]*.33)
+ rockGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));rockGeo.computeVertexNormals()
+ const rockMat=TX.lichen.clone();rockMat.side=T.DoubleSide
+ obj(rockGeo,.23,L+.29,22.16,1,1,1,rockMat)
+ for(let j=0;j<52;j++){let a=j*2.4; spray(.18+1.22*Math.sin(a),L+.07,21.7+.74*Math.cos(a),.32,j%2?wide:ivy,2)}
+}
 for(let j=0;j<72;j++){
  let X=-5.2+random()*10.46,Z=-8.28-random()*6.3
  if(Math.abs(X)<1.71||X>2.48&&X<4.99)continue
@@ -806,6 +868,74 @@ for(let j=0;j<72;j++){
 }
 
 
+// Seasonal planting follows the same grade as the footpath.
+function accent(color,only){
+ const m=new T.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.12})
+ m.userData.only=only;return m
+}
+const pink=accent('#ffb4bb',0),creamFlower=accent('#fff3dd',0),rose=accent('#f97b91',0),blueFlower=accent('#abbff1',1),snow=accent('#e6f1ff',3)
+for(let j=0;j<27;j++){
+ const X=j<9?-8.57:j<18?-5.7+(j-9)*.52:3.66+Math.sin(j)*.52
+ const Z=j<9?-4.3+j*.65:j<18?-5.59:-8-(j-18)*.72
+ const Y=grade(X,Z)
+ for(let i=0;i<29;i++){
+  let a=i*2.4,r=.42*Math.sqrt(i/29),xx=X+Math.sin(a)*r,zz=Z+Math.cos(a)*r,y=Y+.82-r*r*1.93+.13*random()
+  obj(leafGeo,xx,y,zz,.077,.061,.074,[pink,creamFlower,rose][(i+j)%3],a)
+  if(i%3===0)obj(leafGeo,xx,y+.044,zz,.105,.082,.103,blueFlower,a)
+ }
+ obj(leafGeo,X,Y+.586,Z,.96,.315,.82,snow,j)
+}
+for(let [x,z,s] of [[-4.87,-8.4,1],[5.41,-10.64,1.12],[-8.76,.83,.8],[4.19,14.1,1.3]]){
+ let y=grade(x,z)
+ for(let i=0;i<16;i++){
+  let a=i*2.4,r=Math.sqrt(i/16)*s*1.36
+  let end=V(x+r*Math.sin(a),y+s*(3.43-r*.73),z+r*Math.cos(a))
+  woodLimb(V(x,y-.03,z),end,.049)
+  spray(end.x,end.y-.23,end.z,.92,evergreen,3)
+  for(let k=0;k<32;k++){
+   let b=k*2.4,R=.57*Math.sqrt(k/32)
+   obj(twig,end.x+R*Math.sin(b),end.y+.29-R*.58+random()*.31,end.z+R*Math.cos(b),.136,.107,.132,[pink,creamFlower,pink,rose][k%4],b)
+  }
+ }
+}
+for(let i=0;i<195;i++){
+ let X=random()*14-7,Z=-6.6-random()*10
+ if(Math.abs(X-3.53)<.53)continue
+ obj(leafGeo,X,grade(X,Z)-.109,Z,1.32,.295,1.05,snow,i)
+}
+B(0,3.25,-1,12.34,.102,8.4,snow)
+B(-.75,4.39,7.54,10.81,.11,9.35,snow)
+
+for(let j=0;j<22;j++){
+ const X=j%2?10.7+(j%5)*1.27:-11.4-(j%5)*1.5,Z=-13+j*1.49,y=grade(X,Z),H=4.2+(j%3)*1.3
+ for(let i=0;i<11;i++){
+  let r=(1.2-i*.091)*1.44
+  for(let k=0;k<5;k++){
+   let a=k*1.257+i*.85
+   spray(X+r*.58*Math.sin(a),y+.66+H*i/11,Z+r*.58*Math.cos(a),r, juniper,2)
+  }
+ }
+ woodLimb(V(X,y,Z),V(X,y+H,Z),.26)
+}
+
+for(const [x,z,w] of survey.trees){
+ for(let j=0;j<17;j++){
+  let a=2.4*j,X=x+.63*Math.sin(a),Z=z+.63*Math.cos(a)
+  obj(leafGeo,X,grade(X,Z)-.084,Z,.79,.37+.088*Math.sin(a*3),.76,snow,a)
+ }
+}
+for(let [x,z] of [[-1.36,-11.26],[1.61,-12.29],[-2.27,-14.16],[1.93,-13.86],[.75,-7.43],[-7.96,-1.38]]){
+ for(let j=0;j<47;j++){
+  let a=j*2.4,r=.42*Math.sqrt(j/47),X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r
+  let y=grade(X,Z)+.396-r*r*.93+.073*Math.cos(j)
+  if(j%3===0)spray(X,y-.161,Z,.39,ivy,3)
+  for(let k=0;k<4;k++){
+   let xx=X+Math.sin(k*1.57)*.03,zz=Z+Math.cos(k*1.57)*.03
+   obj(leafGeo,xx,y,zz,.054,.043,.068,j%5?pink:creamFlower,k,.23)
+   if(j%2===0)obj(leafGeo,xx,y+.01,zz,.07,.066,.07,blueFlower,k)
+  }
+ }
+}
 
 ;deck=1
 for(let x of [-6.017,-1.543])B(x,1.343,-5.129,.086,2.42,.097,coal)
@@ -953,7 +1083,7 @@ B(0,3.218,-1,12.487,.069,8.478,slate)
 }
 
 let sky=new T.HemisphereLight(0xfff4e2,0xc8ac91,1.68),sun=new T.DirectionalLight(0xffedcc,1.67);sun.position.set(-7,10,-7);S.add(sky,sun)
-function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new T.FogExp2(S.background,night?.033:.024);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?1.31:1.56;sun.intensity=night?.27:2.04;setGardenTime();$('#time').textContent=night?'☀ Day':'☾ Dusk'}
+function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new T.FogExp2(S.background,night?.033:.024);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?1.31:1.56;sun.intensity=night?.27:2.04;setGardenTime();seasonLight();$('#time').textContent=night?'☀ Day':'☾ Dusk'}
 render.shadowMap.enabled=true;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
 render.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
@@ -1009,12 +1139,80 @@ const atlas=TX.bake.map,daylight={value:1}
 atlas.flipY=false;atlas.colorSpace=T.NoColorSpace;atlas.minFilter=T.LinearFilter;atlas.anisotropy=1;atlas.generateMipmaps=false;atlas.needsUpdate=true
 const high=TX.upperlight.map
 high.flipY=false;high.colorSpace=T.NoColorSpace;high.minFilter=T.LinearFilter;high.anisotropy=1;high.generateMipmaps=false;high.needsUpdate=true
+const flakes=new T.BufferGeometry(),flakesXYZ=[]
+for(let i=0;i<2300;i++){
+ let X=random()*32-16,Z=random()*43-19
+ if(X> -6.2&&X<6.2&&Z> -5.25&&Z<12.76)continue
+ flakesXYZ.push(X,random()*14-2,Z)
+}
+flakes.setAttribute('position',new T.Float32BufferAttribute(flakesXYZ,3))
+const snowfall=new T.Points(flakes,new T.PointsMaterial({color:0xffffff,size:.021,transparent:true,opacity:.72,depthWrite:false}))
+S.add(snowfall)
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+function flurry(t){
+ if(!snowfall.visible||motion.matches)return
+ const a=flakes.attributes.position
+ for(let j=0;j<a.count;j++){
+  let k=j*3
+  a.setX(j,flakesXYZ[k]+.26*Math.sin(t*.00069+j))
+  a.setY(j,((flakesXYZ[k+1]+16-t*.00074*(.6+(j%11)*.06))%14+14)%14-2)
+ }
+ a.needsUpdate=true
+}
+function seasonLight(){
+ const i=season.value
+ if(!night){
+ sky.color.set([0xfff8ea,0xf7fffe,0xfff4e2,0xdceaff][i])
+ sky.intensity=[1.8,1.65,1.58,1.86][i]
+ sun.color.set([0xffeedb,0xfff3df,0xffdeb2,0xffeadb][i])
+ sun.intensity=[2.09,2.48,2.04,1.31][i]
+ S.fog.color.set([0xffefdf,0xd7eff5,0xf6e6c6,0xe1edfb][i])
+ }else sun.color.set(0xffedcc)
+ S.fog.density=i===3?.033:night?.033:.024
+}
+function chooseSeason(i,update=true){
+ season.value=i
+ S.traverse(o=>{
+  const m=o.material,data=m?.userData
+  if(!data)return
+  if(m===TX.ivyLow)m.color.set(i===3?0xe2efff:0xffffff);if(data.only!==undefined)o.visible=data.only===i
+  if(data.plant)o.visible=i!==3||m.map===TX.juniper.map
+  if(data.plant)m.emissiveIntensity=i===2?1:.28
+ })
+ snowfall.visible=i===3
+ document.querySelectorAll('#seasons button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+ lighting();render.shadowMap.needsUpdate=true
+ if(update){
+  mirrorLast=""
+  help.hidden=true
+  const url=new URL(location.href);url.searchParams.set('season',seasonLabels[i])
+  if(url.protocol.startsWith('http'))history.replaceState(null,'',url)
+ }
+}
+document.querySelectorAll('#seasons button').forEach((b,i)=>b.onclick=()=>chooseSeason(i))
+
 S.traverse(o=>{
  if(!o.material?.isMeshLambertMaterial)return
  const sheet=o.material.userData.sheet
  if(sheet)o.material.customProgramCacheKey=()=> 'sheet-'+sheet
  if(o.material.userData.isGround)o.material.customProgramCacheKey=()=> 'cedar-litter'
+ const plant=o.material.userData.plant||0,hue=o.material.userData.hue||0
+ if(plant)o.material.customProgramCacheKey=()=> 'season-'+plant+'-'+hue
+
+ if(o.material===TX.ivyLow)o.material.customProgramCacheKey=()=> 'snowbush'
  o.material.onBeforeCompile=q=>{
+ q.uniforms.season=season
+ q.fragmentShader='uniform float season;\n'+q.fragmentShader
+ if(plant)q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
+  #include <map_fragment>
+  float l=dot(diffuseColor.rgb,vec3(.31,.59,.1));
+  if(season<.5)diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.95,1.48,.41),.84);
+  else if(season<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.44,1.06,.29),.88);
+  else if(season>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.73,.84),.53);
+  else if(${hue}.0>.5)diffuseColor.rgb*=vec3(1.81,.79,.39);
+ `)
+
+
  if(o.material.userData.isGround){
   q.uniforms.litter={value:TX.hillLitter.map}
   q.uniforms.lawn={value:TX.driveGrass.map}
@@ -1025,7 +1223,10 @@ S.traverse(o=>{
    vec2 skew=mat2(.8,.6,-.6,.8)*g;
    vec3 soil=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
    soil=mix(soil,texture2D(creeper,g*.71).rgb,.74*smoothstep(.15,1.62,cos(skew.x*1.73)+sin(skew.y*2.13)-drift*.34));
-   diffuseColor.rgb*=mix(soil,texture2D(lawn,skew*.46).rgb,smoothstep(3.,11.,g.y+drift));
+   vec3 bed=mix(soil,texture2D(lawn,skew*.46).rgb,smoothstep(3.,11.,g.y+drift));
+   if(season>2.5)bed=vec3(.77,.86,.98)*(.91+.048*drift+.21*bed.g);
+   else if(season<1.5)bed=mix(bed,bed.g*(season<.5?vec3(.92,1.48,.46):vec3(.55,1.16,.36)),.83);
+   diffuseColor.rgb*=bed;
   `)
  }
  if(sheet){
@@ -1035,6 +1236,7 @@ S.traverse(o=>{
    diffuseColor.rgb*=texture2D(map,surfaceUV).rgb;
   `)
  }
+ if(o.material===TX.ivyLow)q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if(season>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.69,.79,.9),.81);')
  q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight
  q.vertexShader='varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
@@ -1052,6 +1254,11 @@ S.traverse(o=>{
  return texture2D(src,(uv+vec2(mod(i,8.)*192.,floor(i/8.)*64.))/vec2(1536.,1024.)).rgb;
  }
  `+q.fragmentShader.replace('#include <opaque_fragment>',`
+ if(season>2.5&&(wp.z< -5.19||wp.x< -6.18||wp.z>12.37||wp.x>6.15||wp.y>4.44||wp.y>3.16&&wp.z<2.8)){
+  float top=inverseTransformDirection(normal,viewMatrix).y;
+  outgoingLight=mix(outgoingLight,mix(vec3(.16,.225,.36),vec3(.73,.82,.97),dayL),.79*smoothstep(.39,.95,top));
+ }
+
  vec3 p=wp+inverseTransformDirection(normal,viewMatrix)*.099+vec3(6.,.5,5.);
  bool upper=wp.z>=3.0&&wp.y>1.57;
  if(upper){p.y-=1.62;p.z=(p.z-8.)*.888889;}
@@ -1079,16 +1286,17 @@ if(x>1.04)return 9
 if(x< -1.9&&z<6.59)return 13
 return 5}
 function move(X,Z){let l=level
+ if(Z>20.92&&Z<22.66&&Math.abs(X-.2)<1.93||Z>20.72&&Z<22.36&&Math.abs(X+2.66)<.52)return
 if(Z<3){if(X< -8.788||X>5.769||Z< -18.93)return
 if(X< -6||Z< -5){
  if(X< -6&&Z< -5.19&&Z> -5.71&&Math.abs(X+7.19)>.346)return
  if(X< -7.71&&Z< -1.65&&Z> -4.91)return
- if(Z< -5&&[[ -3.53,-10.82,.61],[3.89,-9.736,.444],[4.81,-10.14,.319]].some(([a,b,r])=>Math.hypot(X-a,Z-b)<r))return
+ if(Z< -5&&[...survey.trees,[3.63,-11.4,.34]].some(([a,b,r])=>Math.hypot(X-a,Z-b)<r*.83))return
  l=grade(X,Z)}
 else l=insideHeight(X,Z)}
 else if(Z<6.15){if((X<-.8||X>1.04&&Z>4.85)&&level>1.58)l=U;else if(X>-.6&&X<.78&&level>-.1)l=(Z-3)*U/3.15;else if(X>1.22&&X<2.5&&level<.1)l=(Z-3)*L/3.15;else return}
 else if(level>1.5){l=U;if(Z>11.78||X< -5.77||X>4.29)return}
-else if(level< -1.5){l=L;if(Z<12&&(X<.84||X>4.215)||Z>21||Math.abs(X)>5.7||Math.abs(Z-12.07)<.225&&(X<1.505||X>2.257))return}
+else if(level< -1.5){l=L;if(Z<12&&(X<.84||X>4.215)||Z>25.3||Math.abs(X)>5.7||Math.abs(Z-12.07)<.225&&(X<1.505||X>2.257))return}
 else return
 if(Math.abs(l-level)>.181)return
 for(let [a,b,c,d,h] of solids)if(Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)return
@@ -1148,7 +1356,7 @@ render.render(scenes,lens)
 }
 function mode(v){focusMode=v;document.body.classList.toggle('focus',v);$('#mode').textContent=v?'Walk in 3D':'Photo tour';clear();cv.style.opacity=1;help.hidden=false;help.textContent=v?'Drag to look around · Double-tap to move closer':'Drag to look around · Hold the arrows to walk';if(v)showFocus(current);else{serial++;jump(current);help.hidden=false}setTimeout(hide,5100)}
 $('#advance').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);$('#mode').onclick=()=>mode(!focusMode)
-const poses=[[209, -0.018, 1.909, -2.42, -1.45, -0.035, 1.33], [157, -3.08, 1.457, -3.08, -1.5, 0, 1.281], [156, -2.56, 1.256, -4.34, -0.97, -0.02, 0.93], [348, 1.633, 0.76, -5.95, 0.76, -0.036, 1.41], [194, -0.569, -1.22, -4.337, 2.35, -0.092, 1.477], [176, 0.27, -3.35, -6, -3.35, 0, 1.35], [218, 0.07, 3.167, 1.031, 7.75, 0.173, 1.017], [248, 3.477, 8.847, 1.478, 11.496, -0.1, 1.37], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 0.82, 9.193, 0.952, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.885, 7.159, 3.93, 5.572, -0.141, 1.37], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.572, 4.686, -5.063, 6.664, -0.042, 0.965], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432], [200, 1.044, 1.671, 4.868, -0.43, -0.068, 1.237], [203, 3.08, 0.101, 5.96, 0.343, -0.074, 1.278], [343, 4.735, -0.519, 5.617, 1.639, -0.12, 1.391], [171, 1.878, -3.89, 4.191, -1.336, -0.137, 1.286], [320, 1.57, -3.051, 5.427, -3.475, 0.014, 1.26], [15, -1.686, 20.798, 0.115, 12.163, 0.043, 1.517], [221, 2.541, 11.335, 2.26, 6.153, -0.053, 1.293], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 3.392, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.59, -13.974, -0.147, -5.16, -0.161, 1.43], [393, -0.09, -15.48, 0.218, -4.836, -0.186, 1.467]]
+const poses=[[209, -0.018, 1.909, -2.42, -1.45, -0.035, 1.33], [157, -3.08, 1.457, -3.08, -1.5, 0, 1.281], [156, -2.56, 1.256, -4.34, -0.97, -0.02, 0.93], [348, 1.633, 0.76, -5.95, 0.76, -0.036, 1.41], [194, -0.569, -1.22, -4.337, 2.35, -0.092, 1.477], [176, 0.27, -3.35, -6, -3.35, 0, 1.35], [218, 0.07, 3.167, 1.031, 7.75, 0.173, 1.017], [248, 3.477, 8.847, 1.478, 11.496, -0.1, 1.37], [245, 0.564, 9.153, 2.718, 11.46, -0.247, 1.415], [251, 0.82, 9.193, 0.952, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.885, 7.159, 3.93, 5.572, -0.141, 1.37], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.573, 11.243, -2.743, 7.552, 0.021, 0.958], [293, -5.241, 10.53, -2.59, 7.734, -0.05, 1.16], [287, -3.572, 4.686, -5.063, 6.664, -0.042, 0.965], [260, -3.596, 4.467, -5.157, 6.199, -0.211, 1.432], [200, 1.044, 1.671, 4.868, -0.43, -0.068, 1.237], [203, 3.08, 0.101, 5.96, 0.343, -0.074, 1.278], [343, 4.735, -0.519, 5.617, 1.639, -0.12, 1.391], [171, 1.878, -3.89, 4.191, -1.336, -0.137, 1.286], [320, 1.57, -3.051, 5.427, -3.475, 0.014, 1.26], [15, -1.686, 20.798, 0.115, 12.163, 0.043, 1.517], [221, 2.541, 11.335, 2.26, 6.153, -0.053, 1.293], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 1.89, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.34, -17.63, 0.03, -5.16, -0.193, 1.43], [393, 0.06, -17.34, 0.32, -4.836, -0.194, 1.467], [15, -0.66, 24.85, -0.54, 12.15, 0.076, 1.33]]
 let ix=0,eye=1.44
 let aligning=false
 window.angleUpdate=i=>{
@@ -1159,8 +1367,9 @@ window.angleUpdate=i=>{
 window.resetEye=i=>{eye=1.44;if(web)angleUpdate(i)}
 window.preset=i=>{
  ix=(i+poses.length)%poses.length;let [id,X,Z,a,b,P,H]=poses[ix]
- clear();x=X;z=Z;level=ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix===17?2:ix===20?2:locate());aligning=false
+ clear();x=X;z=Z;level=ix===30?L:ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix===17?2:ix===20?2:locate());aligning=false
  night=[348,388,393].includes(id);lighting();daylight.value=night?0:1
+ 
  $('#original').src=pics[id];$('#hold').textContent=(ix+1)+' / '+poses.length+'  ·  Hold for photo'
 }
 $('#earlier').onclick=()=>preset(ix-1);$('#later').onclick=()=>preset(ix+1)
@@ -1168,7 +1377,8 @@ let hold=$('#hold')
 hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);preset(ix);$('#original').hidden=false}
 hold.onlostpointercapture=hold.onpointercancel=hold.onpointerup=()=>$('#original').hidden=true
 $('#mode').textContent='Photo tour'
-const openAngle=()=>preset(({kitchen:17,bar:20,nook:21,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,living:0})[location.hash.slice(1)]??28);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
+const openAngle=()=>preset(({kitchen:17,bar:20,nook:21,maple:30,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,living:0})[location.hash.slice(1)]??28);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
+chooseSeason(season.value,false)
 const reflection=new T.WebGLRenderTarget(512,352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
 const vanityGlass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:reflection.texture,color:0xe4e6e4}))
@@ -1292,7 +1502,7 @@ let f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||0)-(keys.
 if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}
 backDoor.position.x+=((Math.abs(x-2.06)<.91&&Math.abs(z+5.08)<2.32?1.204:2.098)-backDoor.position.x)*(1-Math.exp(-dt*9));greenDoor.rotation.y+=((level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
 if(lit){ember.intensity=4+Math.sin(t*.017)*.66;fire.children.forEach((o,i)=>o.scale.y=.49+.23*Math.sin(t*.009+i*5))}
-arrive(t);updateGlass();render.render(S,cam);requestAnimationFrame(tick)}
+flurry(t);arrive(t);updateGlass();render.render(S,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 }
 </script></html>
