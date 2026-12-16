@@ -121,8 +121,9 @@ let map=new T.TextureLoader().load(patterns[id]);map.wrapS=map.wrapT=T.MirroredR
 Object.assign(patterns,{"pillow": "../assets/pillow.jpg", "grout": "grout.jpg", "carpet": "../assets/carpet.jpg", "tv": "tv.jpg", "rock2": "rock2.jpg", "forest": "../assets/forest.jpg", "welt": "welt.jpg", "rock": "rock.jpg", "persian": "persian.jpg", "weave": "weave.jpg", "hallart": "../assets/hallart.jpg", "bake": "bake.jpg", "stone": "../assets/stone.jpg", "rear": "rear.jpg", "cobalt": "cobalt.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "wool": "wool.jpg", "globe": "globe.jpg", "oriental": "oriental.jpg", "walnut": "walnut.jpg", "siding": "siding.jpg", "grain": "../assets/grain.jpg", "canopy": "canopy.jpg", "floor": "floor.jpg", "grey": "grey.jpg", "spines": "spines.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "leaf": "leaf.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "trees": "trees.jpg", "table": "table.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"})
 Object.assign(patterns,{"waffle": "waffle.jpg", "upperlight": "upperlight.jpg", "birch": "birch.jpg", "rust": "rust.jpg", "boards": "boards.jpg", "peaks": "peaks.jpg", "floral": "floral.jpg", "portraitB": "portraitB.jpg", "portraitA": "portraitA.jpg", "maple": "maple.jpg", "quilt": "quilt.jpg", "stripe": "stripe.jpg", "bedview": "bedview.jpg", "rugbed": "rugbed.jpg"})
 Object.assign(patterns,{"greycedar": "greycedar.jpg", "tote": "tote.jpg", "skywood": "skywood.jpg", "veneer": "veneer.jpg", "cupboard": "cupboard.jpg", "paving": "paving.jpg", "mat": "mat.jpg", "ivy": "ivy.jpg", "print": "print.jpg", "bake": "bake.jpg", "micro": "micro.jpg", "looking": "looking.jpg", "autumn": "autumn.jpg", "shrubs": "shrubs.jpg", "redmaple": "redmaple.jpg", "moss": "moss.jpg", "oven": "oven.jpg", "trunk": "trunk.jpg"})
+Object.assign(patterns,{"amberLeaf": "amberLeaf.webp", "asphalt": "asphalt.webp", "driveGrass": "driveGrass.webp", "fenceOak": "fenceOak.webp", "flagstone": "flagstone.webp", "frontPlanks": "frontPlanks.webp", "garage": "garage.webp", "hillBark": "hillBark.webp", "hillLitter": "hillLitter.webp", "ivyFloor": "ivyFloor.webp", "ivyLeaf": "ivyLeaf.webp", "ivyLow": "ivyLow.webp", "juniper": "juniper.webp", "lemonLeaf": "lemonLeaf.webp", "lichen": "lichen.webp", "mapleBark": "mapleBark.webp", "oakLeaf": "oakLeaf.webp", "patioClad": "patioClad.webp", "patioLeaf": "patioLeaf.webp", "pavers": "pavers.webp", "redLeaf": "redLeaf.webp", "redShrub": "redShrub.webp", "seedheads": "seedheads.webp", "stoneWall": "stoneWall.webp", "wideLeaf": "wideLeaf.webp", "windowFoliage": "windowFoliage.webp"})
 for(let id in patterns)tex(id)
-let stone=tex('stone',7,4),board=tex('siding',5,6),aura=tex('forest',8,1),grainwall=tex('cedar',4,7);tile=tex('floor',14,10);tile.color.set('#978d80');aura.emissiveMap=aura.map;aura.emissive.set('#979f97')
+let stone=tex('stone',7,4),board=tex('siding',5,6),aura=tex('forest',8,1),grainwall=tex('frontPlanks',3,3);tile=tex('floor',14,10);tile.color.set('#978d80');aura.emissiveMap=aura.map;aura.emissive.set('#979f97')
 B(0,-.12,-1,12.2,.24,8.1,tile);deck=3;B(0,3.13,-1,12.4,.16,8.42,board)
 for(let X=-5.98;X<6.1;X+=1.5)B(X,2.94,-1,.16,.27,8.32,dark)
 B(0,2.81,-1.26,12.1,.27,.19,wood)
@@ -511,7 +512,7 @@ wall(-.74,12.1,10.52,.19,U,grainwall,2.65)
 ;deck=0
 hall(2.53,3.025,9.061,4.04,.145,5.807,white)
 hall(-2.485,1.19,12.15,5.26,2.38,.2,'#3b3939')
-for(let j=0;j<13;j++)hall(-2.485,.098+j*.181,12.261,5.198,.168,.042,'#464546')
+hall(-2.485,1.19,12.261,5.198,2.329,.042,TX.garage)
 for(let i=0;i<4;i++)hall(-4.51+i*1.3,2.703,12.237,.15,.286,.122,glow)
 for(let X of [.651,1.323,2.445,2.977])hall(X,1.206,12.067,.078,2.45,.159,white)
 for(let X of [.985,2.699]){hall(X,.411,12.062,.626,.817,.081,'#9ba9a7');block(X,12.062,.63,.105,L)}
@@ -543,10 +544,10 @@ shadow(2.487,9.152,3.641,5.601,L-.004)
 ;deck=-1
 {
 const terrain=new T.PlaneGeometry(48,48,288,288);terrain.rotateX(-Math.PI/2)
-const pos=terrain.attributes.position,colors=[],bark=tex('trunk',3,2),stonecap='#8a8273',ced=tex('greycedar',8,1)
+const pos=terrain.attributes.position,colors=[],bark=tex('hillBark',3,2),stonecap='#8a8273',ced=tex('patioClad',4,1)
 const trees=[[-3.53,-10.82,.792,10.39],[3.89,-9.736,.51,9.91],[4.81,-10.14,.31,8.339],[-9.18,-2.44,.238,4.875],[-7.544,17.216,.846,9.345],[6.96,8.16,.26,7.28],[7.08,-6.533,.24,7.52]]
 for(let i=0;i<64;i++){let X=random()*39-19,Z=random()*42-21;if(Math.abs(X)<9.79&&Z>-16.21)continue;trees.push([X,Z,.17+random()*.36,5.4+random()*6.391])}
-let turf=tex('ivy',31,32);turf.vertexColors=true
+let turf=TX.ivyFloor;turf.vertexColors=true;turf.userData.isGround=true
 for(let i=0;i<pos.count;i++){
  let X=pos.getX(i),Z=pos.getZ(i),y=grade(X,Z)
  let under=Z>=-4.93&&Z<11.995&&X> -5.99&&X<(Z<3?5.99:4.414)
@@ -558,58 +559,81 @@ for(let i=0;i<pos.count;i++){
  v*=1-.37*Math.exp(-Math.abs(Z+5)*1.89)
  colors.push(v,v,v)}
 terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();const hill=new T.Mesh(terrain,turf);hill.receiveShadow=true;S.add(hill)
-B(-1,L-.056,18,8.32,.113,12,tex('paving',6,8))
+B(-1,L-.056,18,8.32,.113,12,tex('asphalt',5,11))
 for(let z of [14.31,17.29,20.33])B(-1,L+.004,z,8.33,.009,.021,'#665c51')
-for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]])B(-7.57,y-.166,z,3.162,.332,d,tex('paving',3,3))
+B(-.92,L+.006,18,.013,.009,11.94,'#796f65')
+
+for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]])B(-7.57,y-.166,z,3.162,.332,d,tex('pavers',2,3))
 for(let z of [1.72,.52,-2.172,-3.35,-4.558])B(-7.523,grade(-7.523,z)+.002,z,3.057,.008,.012,'#796d61')
 for(let i=0;i<13;i++){let X=-8.99+i*.227;if(Math.abs(X+7.192)<.51)continue
- for(let j=0;j<3;j++)B(X,.379+j*.157,-5.438,.23+random()*.027,.152,.37,TX.rock2,random()*.17)}
-for(let i=0;i<5;i++){let z=-5.447-i*.238;B(-7.19,.234+i*.123,z,.947,.307,.287,TX.rock2)}
+ for(let j=0;j<3;j++)B(X,.379+j*.157,-5.438,.23+random()*.027,.152,.37,TX.stoneWall,random()*.17)}
+for(let i=0;i<5;i++){let z=-5.447-i*.238;B(-7.19,.234+i*.123,z,.947,.307,.287,TX.flagstone)}
 for(let i=0;i<21;i++){
  let q=i/20,X=1.975+2.391*Math.sin(q*2.71),Z=-5.448-10.632*q
- B(X,grade(X,Z)+.001,Z,.664+random()*.194,.109,.482,TX.rock,Math.sin(q*5)*.33,0,.163)}
+ B(X,grade(X,Z)+.001,Z,.664+random()*.194,.109,.482,TX.flagstone,Math.sin(q*5)*.33,0,.163)}
 for(let i=0;i<12;i++){let X=-7.2+i*.489,Z=-6.659-i*.382
- B(X,grade(X,Z)+.011,Z,.72,.113,.397,TX.rock,.61,0,.132)}
+ B(X,grade(X,Z)+.011,Z,.72,.113,.397,TX.flagstone,.61,0,.132)}
 for(let X of [-9.312,8.159])for(let j=0;j<28;j++){
  let z=2.86-j*.479,y=grade(X,z)
- for(let k=0;k<8;k++)B(X,y+.184+.176*k,z,.063,.132,.488,walnut)
- if(j%4===0)B(X,y+.677,z,.139,1.713,.111,walnut)}
-for(let j=0;j<19;j++)B(-9.037,grade(-8.985,2.548-j*.423)+.158,2.548-j*.423,.49,.47,.423,TX.rock2)
-for(let j=0;j<13;j++){B(-6.196-j*.249,.28,2.991,.254,.684,.337,TX.rock2);B(-6.196-j*.249,.68,2.991,.254,.114,.4,stonecap)}
+ for(let k=0;k<8;k++)B(X,y+.184+.176*k,z,.063,.132,.488,TX.fenceOak)
+ if(j%4===0)B(X,y+.677,z,.139,1.713,.111,TX.fenceOak)}
+for(let j=0;j<19;j++)B(-9.037,grade(-8.985,2.548-j*.423)+.158,2.548-j*.423,.49,.47,.423,TX.stoneWall)
+for(let j=0;j<13;j++){B(-6.196-j*.249,.28,2.991,.254,.684,.337,TX.stoneWall);B(-6.196-j*.249,.68,2.991,.254,.114,.4,stonecap)}
 for(let i=0;i<2;i++){let p;for(let j=0;j<=32;j++){
  let f=j/32,a=V(-6.07-3.13*f,2.987-.652*Math.sin(f*Math.PI),-4.57+i*5.948+f*1.37)
  if(p)rod(p,a,.013,iron);p=a
  if(j%4===1){disc(a.x,a.y-.046,a.z,.039,.099,iron);E(a.x,a.y-.122,a.z,.079,.113,.079,glow)}}}
 light(-7.687,1.933,-3.508,1.546,4.311)
 const leafGeo=new T.IcosahedronGeometry(.5,1),twig=new T.IcosahedronGeometry(.5,0)
-const leafSheet=new T.PlaneGeometry(1,1)
-function frond(palette,small=false){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=384
- const ctx=canvas.getContext('2d')
- function leaf(x,y,dir,len){
- ctx.save();ctx.translate(x,y);ctx.rotate(dir);ctx.scale(len,len)
- ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-.54,-.43,-.21,-.86,0,-1);ctx.bezierCurveTo(.27,-.82,.44,-.33,0,0)
- ctx.fillStyle=palette[Math.floor(random()*palette.length)];ctx.fill();ctx.restore()}
- for(let k=0;k<(small?16:38);k++){
- let angle=2.39996*k,rad=(k/(small?16:38))**.57*144
- let x=192+Math.cos(angle)*rad,y=193+Math.sin(angle)*rad
- ctx.beginPath();ctx.moveTo(192,204);ctx.quadraticCurveTo(192*.48+x*.52,175*.48+y*.52,x,y);ctx.strokeStyle='#544631';ctx.lineWidth=1.5;ctx.stroke()
- for(let t=0;t<(small?9:19);t++){let a=t*2.399+angle,q=random()*(small?32:42)
- leaf(x+q*Math.sin(a),y-q*Math.cos(a),a+.5*random(),(small?23:12)*(1+random()))}
+
+// Bow the photographed sprays slightly to catch changing light as the viewer turns.
+const leafSheet=new T.PlaneGeometry(1,1,3,3)
+{
+ const a=leafSheet.attributes.position
+ for(let i=0;i<a.count;i++)a.setZ(i,.09-.24*(a.getX(i)**2+a.getY(i)**2))
+ leafSheet.computeVertexNormals()
+}
+function sprig(id,cut=.29){
+ const map=TX[id].map;map.anisotropy=2
+ return new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:cut,emissiveMap:map,emissive:0x494846})}
+const evergreen=sprig('oakLeaf'),lime=sprig('lemonLeaf'),rust=sprig('amberLeaf'),garnet=sprig('redLeaf'),ivy=sprig('ivyLeaf'),wide=sprig('wideLeaf'),scarlet=sprig('redShrub'),lacy=sprig('patioLeaf'),juniper=sprig('juniper'),mapleTrunk=tex('mapleBark',3,2)
+const trunkGeo=new T.CylinderGeometry(.384,.565,1,20,9)
+{
+ const a=trunkGeo.attributes.position
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i),z=a.getZ(i),y=a.getY(i),t=Math.atan2(z,x)
+  const d=1+.075*Math.sin(5*t+y)+.04*Math.cos(9*t-3*y)+.19*Math.pow(.5-y,6)
+  a.setXYZ(i,x*d+.064*Math.sin(6.28*y),y,z*d+.045*Math.sin(12.56*y))
  }
- let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=2
- return new T.MeshLambertMaterial({map,alphaTest:.31,side:T.DoubleSide,emissiveMap:map,emissive:0x393837})}
-const evergreen=frond(['#244930','#4d6a38','#758444','#425d32','#314f28','#95a763']),lime=frond(['#5c722e','#9baf4a','#cfb250','#75823a','#c8a446','#8b9937']),rust=frond(['#bc5332','#b45f20','#cb7438','#d8892c','#9b431e','#e89b32']),garnet=frond(['#82282b','#b22a25','#d74a2e','#b83d25','#f29246']),ivy=frond(['#244934','#466433','#345539','#6c813f','#446130','#8b9c4d'],true)
+ trunkGeo.computeVertexNormals()
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const branchGeo=new T.CylinderGeometry(.31,.57,1,8)
 function woodLimb(a,b,r,m=bark){
- let v=b.clone().sub(a),t=new T.Object3D();t.position.lerpVectors(a,b,.5);t.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());t.scale.set(r,v.length()+.02,r);t.updateMatrix();obj(branchGeo,0,0,0,1,1,1,m).matrix.copy(t.matrix)
+ let v=b.clone().sub(a),t=new T.Object3D();t.position.lerpVectors(a,b,.5);t.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());t.scale.set(r,v.length()+.02,r);t.updateMatrix();obj(r>.32?trunkGeo:branchGeo,0,0,0,1,1,1,m).matrix.copy(t.matrix)
 }
 function spray(x,y,z,size,m,num=4){
  for(let i=0;i<num;i++)obj(leafSheet,x+size*(random()-.5)*.44,y+size*(random()-.5)*.441,z+size*(random()-.5)*.44,size*(.82+random()*.31),size,1,m,i*2.115+random(),random()*3,(i%3===0?-1.1:.44)+random()*.6)
 }
 function bush(x,z,w,h,m=ivy){
  let y=grade(x,z)
- obj(leafGeo,x,y+h*.263,z,w*.84,h*.711,w*.783,TX.moss,random()*3)
+ obj(leafGeo,x,y+h*.263,z,w*.84,h*.711,w*.783,TX.ivyLow,random()*3)
  for(let j=0;j<13;j++){
  let a=j*2.4,r=Math.sqrt(j/13),X=x+w*r*.408*Math.sin(a),Z=z+w*r*.403*Math.cos(a)
  let Y=y+h*(.877-r*r*.423)
@@ -620,12 +644,12 @@ for(let j=0;j<9;j++)bush(-5.761+j*.536,-5.492,.861,.51+j%3*.128)
 for(let j=0;j<76;j++){let X=random()*26-13,Z=random()*29-16
  if(Math.abs(X)<9.56&&Z> -12)continue
  bush(X,Z,.7+random()*1.55,.53+random()*1.12,j%3?evergreen:lime)}
-trees.push([-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
+trees.push([-5.52,17.6,.64,7.9],[-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
 for(let [x,z,w,h] of trees){
  let y=grade(x,z),near=Math.abs(x)<9.9&&z> -15.7
- let foliage=x===-7.544||x===-8.942?garnet:z>14?lime:[evergreen,evergreen,evergreen,lime,lime,rust,garnet][Math.floor(random()*7)]
+ let foliage=x===-8.942?scarlet:x===-9.18?lacy:x===-7.544?garnet:z>14?(x<0?rust:lime):[evergreen,evergreen,evergreen,lime,lime,rust,garnet][Math.floor(random()*7)]
  let root=V(x,y-.18,z),bend=V(x+w*.243,y+h*.414,z-w*.241),crown=V(x+w*.51,y+h*.855,z+w*.422)
- woodLimb(root,bend,w*1.19);woodLimb(bend,crown,w*.887)
+ let trunkMat=z>10?mapleTrunk:bark;woodLimb(root,bend,w*1.19,trunkMat);woodLimb(bend,crown,w*.773,trunkMat)
  for(let j=0;j<(near?11:7);j++){
  let a=j*2.399+x,t=bend.clone().lerp(crown,j/13.2),len=h*(.273-j*.011)
  let fork=t.clone().add(V(Math.cos(a)*len*.552,len*.387,Math.sin(a)*len*.552))
@@ -642,7 +666,17 @@ for(let [x,z,w,h] of trees){
  if(near)for(let k=0;k<10;k++){let a=k*2.395
  let X=x+Math.cos(a)*w*1.642,Z=z+Math.sin(a)*w*1.631
  woodLimb(V(x,y+.42,z),V(X,grade(X,Z)-.027,Z),w*.283)
- if(k<7&&z<0)spray(x+.409*w*Math.sin(a),y+.24+k*.318,z+.421*w*Math.cos(a),w*.82,ivy,2)}
+ if(k<7&&z<0)spray(x+.41*w*Math.sin(a),y+.24+k*.318,z+.42*w*Math.cos(a),w*.63,k%2?ivy:wide,2)}
+ if(near&&z<0&&w>.4){
+  let last=root
+  for(let j=0;j<31;j++){
+   const t=j/31,a=3.15+1.27*Math.cos(t*5.1+x),r=w*(.61-.19*t)
+   let b=root.clone().lerp(bend,t).add(V(r*Math.sin(a),0,r*Math.cos(a)))
+   woodLimb(last,b,.034)
+   obj(leafSheet,b.x,b.y,b.z,.32,.36,1,wide,a,.35*Math.sin(j),.18)
+   last=b
+  }
+ }
 }
 
 
@@ -699,7 +733,7 @@ B(-6.115,2.402,2.451,.198,.733,.986,ced)
 ;deck=2
 B(-.628,3.709,3.047,10.812,1.139,.117,grainwall)
 for(let x of [-4.64,-2.487,-1.121,1.648,3.254]){B(x,3.771,2.971,1.197,.61,.065,coal);B(x,3.771,2.913,1.112,.528,.044,TX.skywood)}
-const glazing=new T.MeshBasicMaterial({map:TX.shrubs.map,opacity:.21,transparent:true,depthWrite:false,color:0x92a3af})
+const glazing=new T.MeshBasicMaterial({map:TX.windowFoliage.map,opacity:.21,transparent:true,depthWrite:false,color:0x92a3af})
 ;deck=0
 B(4.47,-.154,9.053,.027,2.57,5.516,glazing)
 ;deck=1
@@ -714,18 +748,18 @@ for(let i=0;i<1300;i++){
  if(z>-5.37&&x>-9.1&&x<6.3||z>-6.52&&x<2.59&&x> -1.6)continue
  if(Math.abs(x-(1.975+2.391*Math.sin((-z-5.448)*.255)))<.52||Math.abs(x+7.191)<.47&&z> -7.6)continue
  let y=grade(x,z),k=.225+random()*.594
- obj(leafSheet,x,y+.043,z,k,k,1,ivy,random()*6,random()*.4,-1.225+random()*.523)}
+ obj(leafSheet,x,y+.043,z,k,k,1,i%3?ivy:wide,random()*6,random()*.4,-1.225+random()*.523)}
 for(let j=0;j<44;j++){
  let x=-6.31+j*.254,z=14.021+.53*Math.sin(j*.22)
  if(x>-4.85&&x<3.378)continue
  bush(x,z,.843,.488+random()*.32,ivy)}
 for(let j=0;j<3;j++)bush(.078+j*.14,12.574,.599,.362+.273*random())
-for(let j=0;j<10;j++)bush(-5.738,12.487,1.305-j*.113,.24+.204*j,evergreen)
+for(let j=0;j<10;j++)bush(-5.738,12.487,1.305-j*.113,.24+.204*j,juniper)
 for(let j=0;j<5;j++)bush(3.889+j*.568,12.664,1.145,.784+random()*.81,j%2?garnet:evergreen)
 for(let j=0;j<55;j++){
  let x=-5.739+random()*11.67,z=-11.52-random()*6.162
  if(Math.abs(x)<2.33)continue
- B(x,grade(x,z)+.033,z,.211+random()*.451,.172+random()*.142,.138+random()*.373,TX.rock2,random()*4,.19)}
+ B(x,grade(x,z)+.033,z,.211+random()*.451,.172+random()*.142,.138+random()*.373,TX.flagstone,random()*4,.19)}
 for(let i=0;i<74;i++){
  let t=i*2.399,dist=15.41+random()*6.18,X=Math.sin(t)*dist,Z=Math.cos(t)*dist
  if(Z>13&&Math.abs(X)<8||Z< -12&&Math.abs(X)<6)continue
@@ -737,15 +771,15 @@ for(let i=0;i<74;i++){
  woodLimb(V(X+.18,b.y-1.76,Z+.16),b,.092)
  spray(b.x,b.y,b.z,3.419,hue,3)}
 }
-const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=256
-const grassContext=grassCanvas.getContext('2d')
-for(let i=0;i<104;i++){
- let s=127+random()*78-39,f=(random()-.5)*205,h=33+random()*165+Math.abs(f)*.292
- grassContext.beginPath();grassContext.moveTo(s,256);grassContext.quadraticCurveTo(s+f*.22,h+12,126+f,h)
- grassContext.quadraticCurveTo(s+3+f*.23,h+12,s+3,256)
- grassContext.fillStyle=['#718442','#afaa5a','#586829','#d1bd76','#898f42'][i%5];grassContext.fill()}
-const grassMap=new T.CanvasTexture(grassCanvas);grassMap.colorSpace=T.SRGBColorSpace
-const blades=new T.MeshLambertMaterial({map:grassMap,alphaTest:.39,side:T.DoubleSide})
+const blades=sprig('seedheads')
+
+
+
+
+
+
+
+
 function tuft(x,z,w){
  let y=grade(x,z)
  for(let j=0;j<4;j++)obj(leafSheet,x,y+w*.425,z,w*1.31,w,1,blades,j*.797,0,.06)}
@@ -760,6 +794,16 @@ for(let j=0;j<14;j++){
  tuft(X,Z,.324+random()*.483)
 }
 
+for(let j=0;j<16;j++){
+ let X=-5.53-random()*.69,Z=14.35+random()*5.82,w=.41+random()*.49
+ obj(leafGeo,X,grade(X,Z)+.085,Z,w,w*.68,w*.89,TX.lichen,j*.79,.29)
+ tuft(X+.21,Z,w*.42)
+}
+for(let j=0;j<72;j++){
+ let X=-5.2+random()*10.46,Z=-8.28-random()*6.3
+ if(Math.abs(X)<1.71||X>2.48&&X<4.99)continue
+ spray(X,grade(X,Z)+.09,Z,.29+random()*.36,j%2?wide:ivy,2)
+}
 
 
 
@@ -767,7 +811,7 @@ for(let j=0;j<14;j++){
 for(let x of [-6.017,-1.543])B(x,1.343,-5.129,.086,2.42,.097,coal)
 for(let z of [-3.49,-1.5,-1.089,.389,1.942])B(-6.103,1.452,z,.104,2.31,.073,coal)
 ;deck=1
-const reflectionMat=new T.MeshBasicMaterial({map:TX.autumn.map,transparent:true,depthWrite:false,opacity:.234,color:0xbdd6e6})
+const reflectionMat=new T.MeshBasicMaterial({map:TX.windowFoliage.map,transparent:true,depthWrite:false,opacity:.234,color:0xbdd6e6})
 B(-3.789,1.428,-5.068,4.222,2.122,.012,reflectionMat)
 B(-6.071,1.322,-1.517,.014,2.078,6.897,reflectionMat)
 B(3.86,1.897,-5.058,2.764,1.034,.02,reflectionMat)
@@ -789,15 +833,15 @@ disc(.408,.714,-6.044,.396,.053,'#4d4937')
 disc(.408,.51,-6.044,.051,.406,'#4d4937')
 disc(.408,.328,-6.044,.304,.026,'#4d4937')
 ;deck=0
-for(let j=0;j<23;j++){
- let y=L+.077+j*.137
- for(let [x,w] of [[-5.55,.631],[.023,.93],[3.737,1.416]]){
- if(x===.023&&Math.abs(y+.059)<.311)continue
- B(x,y,12.107,w,.009,.024,'#714832')}}
+
+
+
+
+
 for(let j=0;j<3;j++)disc(1.01+j*.83,L+2.407,12.78,.118,.027,glow)
 ;deck=-1
 ;deck=2
-const tint=new T.MeshBasicMaterial({map:TX.skywood.map,color:'#b0a189',transparent:true,opacity:.415,depthWrite:false})
+const tint=new T.MeshBasicMaterial({map:TX.windowFoliage.map,color:'#b0a189',transparent:true,opacity:.415,depthWrite:false})
 for(let x of [-5.23,-4.11,-2.99,1.3,2.435,3.57]){
  B(x,3.831,12.267,1.035,.526,.015,tint);B(x,3.534,12.261,1.118,.026,.083,steel)}
 B(-.752,1.517,12.244,10.604,.264,.084,grainwall)
@@ -811,7 +855,7 @@ for(let j=0;j<25;j++)B(-5.851+j*.41,1.248,12.294,.402,.013,.031,'#9a6e51')
 for(let x of [1.708,2.483])B(x,1.199,-5.155,.068,1.951,.074,coal)
 B(2.101,2.172,-5.155,.83,.09,.086,coal)
 B(2.101,.291,-5.155,.823,.052,.191,steel)
-B(-3.703,3.785,2.818,1.299,1.469,.076,TX.rock2)
+B(-3.703,3.785,2.818,1.299,1.469,.076,TX.stoneWall)
 B(-3.703,4.518,2.903,1.431,.097,.35,coal)
 ;deck=-1
 
@@ -847,7 +891,7 @@ B(-3.703,4.518,2.903,1.431,.097,.35,coal)
 
 B(-3.7,1.52,3.19,1.25,3.12,.63,stone)
 ;deck=2
-B(-3.7,3.79,3.19,1.25,1.46,.63,stone)
+B(-3.7,3.79,3.19,1.25,1.46,.63,TX.stoneWall)
 B(-3.7,4.52,3.19,1.35,.1,.72,coal)
 
 ;deck=1
@@ -879,7 +923,7 @@ B(-.74,U+2.74,12.12,10.89,.17,.52,cream)
 B(1.8,L+2.83,6.37,2.16,.24,.18,cream)
 ;deck=0
 {
-const plank=tex('cedar',5,6),slate='#565854',glassBlue='#52616a'
+const plank=tex('frontPlanks',3,3),slate='#565854',glassBlue='#52616a'
 B(-5.979,-.098,9.074,.17,3.048,5.967,plank)
 B(-2.643,-.094,6.167,6.777,3.068,.152,plank)
 B(4.36,-.028,6.082,.279,3.182,.154,plank)
@@ -891,14 +935,15 @@ B(1.86,1.37,12.237,2.754,.338,.065,plank)
 for(let x of [-5.986,.61,4.516])B(x,-.035,12.152,.085,3.115,.121,'#765642')
 B(.043,-.048,12.141,.978,.575,.156,coal);B(.043,-.048,12.234,.899,.486,.031,glassBlue)
 deck=2
+plank.userData.sheet=grainwall.userData.sheet='cedar';TX.patioClad.userData.sheet='clad';TX.fenceOak.userData.sheet='fence';TX.stoneWall.userData.sheet='stone'
 B(-6.092,2.927,7.507,.09,2.822,9.159,plank)
 B(4.621,2.927,7.507,.105,2.822,9.159,plank)
-for(let i=0;i<21;i++){let y=1.608+.13*i
- B(-6.142,y,7.507,.012,.009,9.144,'#76563c');B(-.733,y,12.198,10.537,.009,.014,'#76563c')}
+
+
 for(let [z,H] of [[3.935,.581],[5.188,.581],[10.077,1.412],[11.298,1.412]]){
  B(-6.153,4.163-H/2,z,.045,H+.078,1.199,coal);B(-6.192,4.163-H/2,z,.039,H-.073,1.073,glassBlue)}
 deck=1
-B(6.089,1.513,-1,.086,3.123,8.071,tex('greycedar',6,1))
+B(6.089,1.513,-1,.086,3.123,8.071,TX.patioClad)
 B(6.147,1.867,.543,.064,1.032,2.91,coal);B(6.194,1.867,.543,.032,.864,2.786,glassBlue)
 for(let k=0;k<4;k++)B(6.23,1.867,-.521+k*.709,.048,.888,.045,coal)
 deck=4
@@ -966,7 +1011,30 @@ const high=TX.upperlight.map
 high.flipY=false;high.colorSpace=T.NoColorSpace;high.minFilter=T.LinearFilter;high.anisotropy=1;high.generateMipmaps=false;high.needsUpdate=true
 S.traverse(o=>{
  if(!o.material?.isMeshLambertMaterial)return
+ const sheet=o.material.userData.sheet
+ if(sheet)o.material.customProgramCacheKey=()=> 'sheet-'+sheet
+ if(o.material.userData.isGround)o.material.customProgramCacheKey=()=> 'cedar-litter'
  o.material.onBeforeCompile=q=>{
+ if(o.material.userData.isGround){
+  q.uniforms.litter={value:TX.hillLitter.map}
+  q.uniforms.lawn={value:TX.driveGrass.map}
+  q.uniforms.creeper={value:TX.ivyLow.map}
+  q.fragmentShader='uniform sampler2D litter,lawn,creeper;\n'+q.fragmentShader.replace('#include <map_fragment>',`
+   vec2 g=wp.xz;
+   float drift=sin(g.x*1.5+g.y)+cos(2.2*g.y-g.x)+.38*sin(g.x*5.2+g.y*6.2);
+   vec2 skew=mat2(.8,.6,-.6,.8)*g;
+   vec3 soil=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
+   soil=mix(soil,texture2D(creeper,g*.71).rgb,.74*smoothstep(.15,1.62,cos(skew.x*1.73)+sin(skew.y*2.13)-drift*.34));
+   diffuseColor.rgb*=mix(soil,texture2D(lawn,skew*.46).rgb,smoothstep(3.,11.,g.y+drift));
+  `)
+ }
+ if(sheet){
+  const scale={cedar:'vec2(.29,1.12)',clad:'vec2(.58,.49)',fence:'vec2(.79,.51)',stone:'vec2(.67,.94)'}[sheet]
+  q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
+   vec2 surfaceUV=vec2(wp.x+wp.z,wp.y)*${scale};
+   diffuseColor.rgb*=texture2D(map,surfaceUV).rgb;
+  `)
+ }
  q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight
  q.vertexShader='varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
