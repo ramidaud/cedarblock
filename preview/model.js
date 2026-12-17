@@ -48,6 +48,10 @@ if(count===6)for(const m of mats){
 if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10]))
 const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
+ // Superseded surface skins in rooms10. Keep the fitted sheets and folded cores.
+ if(count===6&&j===3&&instances&&(
+  (geo[g].attributes.position.count===2067&&(Math.abs(instances[13]-2.398)<.001||Math.abs(instances[13]-2.429)<.001&&Math.abs(instances[12]+4.78)<.001))||
+  (geo[g].attributes.position.count===2781&&Math.abs(instances[13]-2.313)<.001)))continue
  const o=instances?new T.InstancedMesh(geo[g],mats[m],instances.length/16):new T.Mesh(geo[g],mats[m])
  if(instances)o.instanceMatrix.array.set(instances)
  if(colors)o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(colors),3)
@@ -58,7 +62,108 @@ return parts
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
 const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
 const parts=await decode('house.bin?v=rooms10',6)
-cedarDining(T,parts[2],{value:1})
+// Keep the irradiance field in room coordinates while the floors separate.
+const interiorDay={value:1}
+const volume=new T.Data3DTexture(new Uint8Array([204,94,204,94]),1,1,1)
+volume.minFilter=volume.magFilter=T.LinearFilter;volume.needsUpdate=true
+async function lightRooms(){
+ const res=await fetch(new URL('rooms.bin?v=1',root))
+ if(!res.ok)throw Error('Light field unavailable')
+ const bytes=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ if(bytes.length!==96*32*64*4)throw Error('Incomplete light field')
+ volume.image={data:bytes,width:96,height:32,depth:64};volume.needsUpdate=true
+ queue()
+}
+function finishFloor(group,upper){
+ const cache=new Map()
+ group.traverse(o=>{
+  const source=o.material
+  if(!source?.isMeshLambertMaterial||source.transparent||source.customProgramCacheKey() === 'front-cedar')return
+  if(cache.has(source)){o.material=cache.get(source);return}
+  const m=source.clone()
+  cache.set(source,m);o.material=m
+  m.customProgramCacheKey=()=> 'room-light-'+upper
+  m.onBeforeCompile=s=>{
+   s.uniforms.roomOffset={value:group.position}
+   s.uniforms.illumination={value:volume}
+   s.uniforms.interiorDay=interiorDay
+   s.vertexShader='uniform vec3 roomOffset;varying vec3 roomPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    vec4 roomPoint=vec4(transformed,1.);
+    #ifdef USE_INSTANCING
+     roomPoint=instanceMatrix*roomPoint;
+    #endif
+    roomPos=(modelMatrix*roomPoint).xyz-roomOffset;
+   `)
+   s.fragmentShader='uniform highp sampler3D illumination;varying vec3 roomPos;uniform float interiorDay;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 N=inverseTransformDirection(normal,viewMatrix);
+    vec3 P=roomPos;
+    vec3 uvw=(P+.104*N+vec3(6.,${upper?'-1.12,-3.':'0.5,5.'}))/vec3(12.,4.,${upper?'9.':'8.'});
+    if(all(greaterThan(uvw,vec3(0.)))&&all(lessThan(uvw,vec3(1.)))){
+     vec2 roomLight=texture(illumination,uvw).${upper?'ba':'rg'};
+     float ao=smoothstep(.05,.91,roomLight.x);
+     float windowLight=roomLight.y*interiorDay;
+     vec3 reflected=diffuseColor.rgb*vec3(.23,.34,.48)*windowLight;
+     outgoingLight=(outgoingLight*${upper?'vec3(.69,.71,.76)':'vec3(.97,1.,1.035)'}+reflected)*(.47+.61*ao);
+     ${upper?`
+      if(P.x< -3.13&&P.z>3.&&P.z<7.42){
+       outgoingLight*=vec3(.76,.76,.72);
+       if(P.z>7.37)outgoingLight*=vec3(.74,.95,1.1);
+      }
+      float lamp=length((P-vec3(-4.4,2.72,8.6))*vec3(1.,1.28,1.8));
+      outgoingLight+=vec3(.56,.34,.12)*exp(-3.6*lamp);
+      outgoingLight+=diffuseColor.rgb*vec3(.08,.13,.22)*exp(-abs(P.z-11.9))*interiorDay;
+     `:`
+      float windowWash=smoothstep(2.1,4.6,P.x)*exp(-.38*abs(P.z-.66));
+      float gardenWash=smoothstep(1.8,4.8,-P.z)+smoothstep(3.5,5.8,-P.x);
+      outgoingLight+=diffuseColor.rgb*interiorDay*(windowWash*vec3(.31,.39,.49)+gardenWash*vec3(.11,.16,.23));
+      if(P.x>2.5&&P.z>-.93&&P.y<.34)outgoingLight+=diffuseColor.rgb*interiorDay*max(N.y,0.)*.68;
+     `}
+    }
+    ${cedarFloorFinish}
+    // Roll off highlights without clipping the painted millwork to white.
+    if(P.x>2.5&&P.x<5.31&&P.z>-.99&&P.z<-.91&&P.y<1.2){
+     outgoingLight+=diffuseColor.rgb*vec3(.44,.37,.32);
+     outgoingLight+=interiorDay*vec3(.032,.028,.023)*smoothstep(.38,1.21,P.y);
+    }
+    if(P.z< -4.81&&P.x> -1.7&&P.x<1.9){
+     float pool=length(vec2(abs(P.x-.08)-1.16,(P.y-1.85)*.64));
+     outgoingLight*=.79;
+     outgoingLight+=vec3(.87,.56,.245)*exp(-2.96*pool);
+    }
+    vec3 peak=max(outgoingLight-.48,vec3(0.));
+    outgoingLight=min(outgoingLight,vec3(.48))+peak/(1.+peak*1.93);
+    #include <opaque_fragment>`)
+  }
+ })
+}
+finishFloor(parts[2],false);finishFloor(parts[3],true)
+cedarDining(T,parts[2],interiorDay)
+cedarDetails(T,parts[2],parts[3])
+// Reflect the en suite only when the camera is inside it, never during the orbit.
+let glass,mirror,mirrorKey=''
+const reflectedCam=new T.PerspectiveCamera()
+function vanity(active){
+ if(glass)glass.visible=active
+ if(!active)return
+ if(!mirror){
+  mirror=new T.WebGLRenderTarget(448,304)
+  mirror.texture.repeat.x=-1;mirror.texture.offset.x=1
+  glass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:mirror.texture,color:0xe4e6e4}))
+  glass.rotation.y=-Math.PI/2;glass.position.set(4.394,3.305,6.475);parts[3].add(glass)
+ }
+ const {x,y,z}=cam.position
+ const key=[x,y,z,interiorDay.value,volume.version].join()
+ if(key===mirrorKey)return
+ mirrorKey=key
+ const near=4.394-x
+ reflectedCam.position.set(4.394+near,y,z);reflectedCam.rotation.y=Math.PI/2
+ reflectedCam.projectionMatrix.makePerspective(z-7.382,z-5.568,3.909-y,2.701-y,near+.021,18)
+ reflectedCam.projectionMatrixInverse.copy(reflectedCam.projectionMatrix).invert()
+ glass.visible=false;renderer.setRenderTarget(mirror);renderer.render(scene,reflectedCam)
+ renderer.setRenderTarget(null);glass.visible=true
+}
+
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
 sun.position.set(-5,10,4);fill.position.set(4,4,-6)
 const skyFill=new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89),dayBlue=new T.Color(0xd2e7ff),groundBlue=new T.Color(0x898ca3)
@@ -735,6 +840,8 @@ function draw(){
  }
  cam.updateProjectionMatrix()
  if(atlas){cam.updateMatrixWorld();projectRooms(raw<.75&&miniature.hidden)}
+ interiorDay.value=1-twilight.value
+ vanity(i===5&&Math.abs(t-.65)<.68&&(!flight||flight.p>.8)&&reveal<1&&cam.position.x<4.3)
  fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix,frontMix>0)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
@@ -765,6 +872,7 @@ if(embedded)window.addEventListener('message',e=>{
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
+lightRooms().catch(err=>console.warn('Room lighting',err))
 box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB]});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
