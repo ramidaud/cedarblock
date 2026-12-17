@@ -131,3 +131,7 @@ html.embedded,html.embedded body{--head:0px;overflow:hidden;margin:0;padding:0}
 
 /* layout=lead: the portfolio page draws the title and every room's copy as its own text, so the embed only draws the house. */
 .embedded.lead #stage #story #introCopy{display:none!important}
+#storyHead #soundscape,#visit #soundscape{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:#fff9ee;color:#193027;border:1px solid #182c2533;cursor:pointer}
+#visit #soundscape{position:absolute;top:calc(12px + env(safe-area-inset-top));right:4%;z-index:5}
+#storyHead #soundscape[aria-pressed=true],#visit #soundscape[aria-pressed=true]{background:#193027;color:#fff9ee}
+@media(max-width:360px){#stage.travel #storyHead{gap:4px}#stage.travel #walkNow,#stage #story #photoinfo button{padding:0 10px;font-size:12px}}

@@ -27,6 +27,17 @@ const mats=data.m.map(([color,i,transparent,opacity,side,alphaTest,depthWrite,ve
 const geo=data.g.map(a=>{const g=new T.BufferGeometry()
  ;['position','normal','uv','color'].forEach((key,j)=>{if(a[j])g.setAttribute(key,unpack(a[j],j))})
  if(a[4])g.setIndex(unpack(a[4],4));return g})
+// Both cedar meshes in rooms10 reference the same photographed boards.
+if(count===6)for(const m of mats){
+ if(!m.map||m.map.image.width!==224||m.map.image.height!==49||m.map.repeat.y!==3)continue
+ m.customProgramCacheKey=()=> 'front-cedar'
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 localWall;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+   localWall=(instanceMatrix*vec4(transformed,1.)).xyz;
+   #include <project_vertex>`)
+  shader.fragmentShader='varying vec3 localWall;\n'+shader.fragmentShader.replace('#include <map_fragment>',cedarAtmosphere.siding('localWall'))
+ }
+}
 if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10]))
 const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
@@ -53,6 +64,7 @@ const embedded=document.documentElement.classList.contains('embedded'),lead=embe
 const host='https://ramidaud.com'
 const report=(event,detail={})=>{if(embedded)parent.postMessage({cedar:event,...detail},host)}
 let inView=true
+const touchScreen=matchMedia('(pointer:coarse)').matches
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const essay=document.body.classList.contains('essay')
 const shots=[
@@ -107,16 +119,21 @@ const images=shots.map(([id,route,name],i)=>{
  const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name);button.title=name
  button.onclick=()=>seek(stops[i]+.75);el('chapters').append(button);return img
 })
+const sound=cedarAtmosphere.sound(el('storyHead'))
+window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
+const breeze={value:0},twilight={value:0},porch=[]
+let drift,animateGarden=false
+const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(0x997c83)
 // The hill and the miniature share one camera. Stream the Studio landscape
 // separately and only draw both grounds while the lot changes size.
 let yard,loading=false,readyTime=0,blendTarget
 const duskFog=new T.FogExp2(0x95898b,.029)
 const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,
+ side:T.BackSide,depthWrite:false,uniforms:{twilight},
  vertexShader:`varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 v;void main(){
+ fragmentShader:`uniform float twilight; varying vec3 v;void main(){
  float h=normalize(v).y;
- gl_FragColor=vec4(mix(vec3(.78,.43,.27),vec3(.044,.108,.245),smoothstep(-.11,.34,h)),1.);
+ gl_FragColor=vec4(mix(mix(vec3(1.,.68,.28),vec3(.86,.35,.24),twilight),mix(vec3(.23,.43,.72),vec3(.036,.073,.19),twilight),smoothstep(-.11,.34,h)),1.);
  #include <colorspace_fragment>
  }`
 }))
@@ -124,14 +141,20 @@ function yardMaterial(m,kind){
  if(!kind)return
  m.customProgramCacheKey=()=> 'grove'+kind
  m.onBeforeCompile=s=>{
-  s.vertexShader='varying vec3 patchPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+  s.uniforms.breeze=breeze
+  s.vertexShader='uniform float breeze; varying vec3 patchPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
    vec4 p=vec4(transformed,1.);
    #ifdef USE_INSTANCING
     p=instanceMatrix*p;
    #endif
    patchPoint=(modelMatrix*p).xyz;
-   #include <project_vertex>`)
-  s.fragmentShader='varying vec3 patchPoint;\n'+s.fragmentShader
+   ${kind===1?`
+   float gust=sin(.84*breeze+patchPoint.x*.73+patchPoint.z*.48);
+   float flex=(gust+.38*sin(2.17*breeze+patchPoint.y*3.))*smoothstep(.0,1.6,patchPoint.y);
+   patchPoint.xz+=vec2(.046,.024)*flex;
+   vec4 mvPosition=viewMatrix*vec4(patchPoint,1.);
+   gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>'}`)
+  s.fragmentShader='uniform float breeze; varying vec3 patchPoint;\n'+s.fragmentShader
   if(kind===2){
    s.uniforms.litter={value:litter}
    s.fragmentShader='uniform sampler2D litter;\n'+s.fragmentShader.replace('#include <map_fragment>',`
@@ -139,7 +162,9 @@ function yardMaterial(m,kind){
     float drift=sin(g.x*1.5+g.y)+cos(2.2*g.y-g.x)+.38*sin(g.x*5.2+g.y*6.2);
     vec2 skew=mat2(.8,.6,-.6,.8)*g;
     vec3 bed=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
-    diffuseColor.rgb*=bed*vec3(1.15,.86,.59);`)
+    vec2 shadeUV=skew+vec2(.085*sin(breeze*.71+g.x),.14*cos(.48*breeze+g.y*.67));
+    float shade=sin(shadeUV.x*4.)+sin(shadeUV.y*2.8)+cos(dot(shadeUV,vec2(6.3,3.)));
+    diffuseColor.rgb*=bed*vec3(1.15,.86,.59)*mix(.66,1.27,smoothstep(-1.2,1.4,shade));`)
   }else{
    // Feather the alpha cutout on leaves close enough to cross the lens.
    s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`
@@ -163,12 +188,14 @@ async function grow(){
   const [groups,map]=await Promise.all([decode('garden.bin?v=1',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
   litter=map;litter.wrapS=litter.wrapT=T.RepeatWrapping;litter.colorSpace=T.SRGBColorSpace
   yard=groups[0];yard.add(sky)
+  const terrain=yard.children.find(o=>o.geometry.attributes.position.count===145*145).geometry.attributes.position
+  drift=cedarAtmosphere.leaves(T,yard,(x,z)=>terrain.getY(Math.round((z+26)*144/52)*145+Math.round((x+26)*144/52)))
   for(const x of [-.988,1.27]){
    const light=new T.PointLight(0xffcb80,3.8,4,2)
-   light.position.set(x,2.05,-5.65);yard.add(light)
+   light.position.set(x,2.05,-5.65);yard.add(light);porch.push(light)
   }
   const warm=new T.PointLight(0xffcf89,5,6,2)
-  warm.position.set(-3.5,2.18,-3.85);yard.add(warm)
+  warm.position.set(-3.5,2.18,-3.85);yard.add(warm);porch.push(warm)
   scene.add(yard);yard.visible=false
   readyTime=performance.now();queue()
  }catch(err){console.warn('Garden unavailable',err)}
@@ -190,8 +217,11 @@ function renderGarden(mix){
  parts[0].visible=false;yard.visible=true;sky.position.copy(cam.position)
  scene.fog=duskFog
  const light=sun.intensity,ambient=skyFill.intensity
- sun.intensity=.72;skyFill.intensity=1.15
- skyFill.color.set(0xaebfef);skyFill.groundColor.set(0x937876)
+ const dusk=twilight.value
+ sun.intensity=1.94-1.29*dusk;skyFill.intensity=1.62-.47*dusk
+ porch.forEach((lamp,i)=>lamp.intensity=(i===2?6:4.2)*(.16+.84*dusk))
+ duskFog.density=.019+.01*dusk
+ skyFill.color.set(0xffe4bb).lerp(cool,dusk);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
  renderer.render(scene,cam)
  sun.intensity=light;skyFill.intensity=ambient
  skyFill.color.set(0xfff9ed);skyFill.groundColor.set(0xc6aea1)
@@ -226,7 +256,7 @@ function walk(route){
  savedFocus=document.activeElement;restoreY=scrollY
  window.scrollTo({top:restoreY,behavior:'instant'})
  document.documentElement.classList.add('exploring')
- panel.showModal();back.focus({preventScroll:true})
+ panel.append(sound.button);panel.showModal();back.focus({preventScroll:true})
  const frame=document.createElement('iframe')
  frame.title='Walk through CedarBlock'
  frame.allow='fullscreen'
@@ -240,7 +270,7 @@ function walk(route){
  panel.append(frame)
 }
 panel.onclose=()=>{
- panel.querySelector('iframe')?.remove()
+ el('storyHead').prepend(sound.button);panel.querySelector('iframe')?.remove()
  document.documentElement.classList.remove('exploring')
  scrollTo({top:restoreY,behavior:'instant'});savedFocus?.focus({preventScroll:true});sync()
 }
@@ -329,6 +359,18 @@ function draw(){
  skyFill.color.set(0xfff9ed).lerp(dayBlue,kitchen)
  sun.intensity=2.06-.64*kitchen
  fill.intensity=.65+.21*kitchen
+ // Scroll is the clock for daylight. Idle motion uses a separate, pausable clock.
+ const sunset=smooth((q-13)/7.5)*(1-smooth((out-.32)/.39))
+ twilight.value=smooth((q-20.47)/1.8)
+ sun.color.lerp(amber,sunset)
+ sun.position.set(-5,10-7.9*sunset,4-10*sunset)
+ skyFill.color.lerp(cool,.26*sunset)
+ sun.intensity+=.23*sunset
+ const outside=1-smooth((q-.86)/1.24)+smooth((q-19.94)/1.28)
+ sound.set(outside,twilight.value*(1-out),inView&&miniature.hidden&&q<end-.01)
+ animateGarden=gardenMix===1&&reveal<1&&!paused&&!reduced
+ if(!paused&&!reduced&&gardenMix)breeze.value+=dt*.001
+ if(drift&&gardenMix)drift(breeze.value,!reduced)
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
  if(!manual){
@@ -399,7 +441,7 @@ function draw(){
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 function resize(){
  w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1650000/Math.max(1,w*h))));renderer.setSize(w,h);queue()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt((touchScreen?1100000:1650000)/Math.max(1,w*h))));renderer.setSize(w,h);queue()
 }
 if(embedded)window.addEventListener('message',e=>{
  if(e.origin!==host||e.source!==parent||!e.data)return
@@ -419,7 +461,7 @@ box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
 function stop(){manual=true}
-setInterval(()=>{if(inView&&!paused&&!document.hidden&&!panel.open&&progress<1.12&&stage.getBoundingClientRect().bottom>0)queue()},55)
+setInterval(()=>{if(inView&&!paused&&!document.hidden&&!panel.open&&(progress<1.12||animateGarden)&&stage.getBoundingClientRect().bottom>0)queue()},touchScreen?75:55)
 addEventListener('visibilitychange',sync)
 slider.oninput=()=>{stop();target=Number(slider.value)/100;k=target;queue()}
 el('openHouse').onclick=()=>{stop();target=1;queue()}

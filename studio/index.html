@@ -167,6 +167,10 @@ header{z-index:6}
 #way :is(a,button):hover,#way button[aria-expanded=true]{background:#fff9ed;color:#193027}
 #tray:not([hidden]),.compact #tray:not([hidden]){position:fixed;display:grid;gap:10px;z-index:21;right:auto;left:4%;top:calc(max(20px,env(safe-area-inset-top)) + 52px);width:min(346px,92vw);max-height:calc(100dvh - 90px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;background:#10281ff5;backdrop-filter:blur(18px);border-radius:22px;padding:12px;box-shadow:0 12px 40px #061c1644}
 #tray #actions:empty{display:none}
+#siteLinks #soundscape{color:#fff9ed;background:#ffffff10;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;min-height:44px}
+#siteLinks #soundscape:after{content:'Ambient sound off'}
+#tray #siteLinks #soundscape[aria-pressed=true]{background:#fff9ed;color:#193027}
+#siteLinks #soundscape[aria-pressed=true]:after{content:'Ambient sound on'}
 #tray #siteLinks{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
 #siteLinks a{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;border-radius:13px;background:#ffffff10;backdrop-filter:none;font:500 14px system-ui;padding:6px;color:#fff9ed}
 #siteLinks a:last-child{grid-column:1/-1;background:#fff9ed;color:#193027}
@@ -201,7 +205,7 @@ if(location.protocol==='file:'){
 <small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. The garden is based on October photographs. Other seasons are artistic previews. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small><small>Earlier wildlife models and the adapted butterfly are credited below. <a href="https://poly.pizza/m/64Yw0UoayhC">Squirrel</a> and <a href="https://poly.pizza/m/eZBvUobx7mb">Butterfly</a> by Poly by Google, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="https://poly.pizza/m/gYYC0gYMnw">Bird</a> by Quaternius, CC0.</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
-<script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=2"></script><script>
+<script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=2"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -2157,6 +2161,20 @@ function chooseSeason(i,update=true){
 }
 document.querySelectorAll('#seasons button').forEach((b,i)=>b.onclick=()=>chooseSeason(i))
 
+const windClock={value:0}
+const storyChild=viewQuery.get('from')==='story'&&parent!==window
+const ambience=storyChild?null:cedarAtmosphere.sound($('#siteLinks'))
+const flutter=cedarAtmosphere.leaves(T,S,grade)
+let lastMix=-200
+function environment(t){
+ const outdoors=Math.max(0,Math.min(1,Math.max(-z-4.7,z-11.7,Math.abs(x)-5.7)))
+ windClock.value=motion.matches?0:t*.001
+ flutter(windClock.value,season.value===2&&!motion.matches&&z<2)
+ if(t-lastMix<130)return
+ lastMix=t
+ if(storyChild)parent.cedarPosition?.(outdoors,+night)
+ else ambience.set(intro?1:outdoors,+night)
+}
 S.traverse(o=>{
  if(!o.material?.isMeshLambertMaterial)return
  const sheet=o.material.userData.sheet
@@ -2167,8 +2185,8 @@ S.traverse(o=>{
 
  if(o.material===TX.ivyLow)o.material.customProgramCacheKey=()=> 'snowbush'
  o.material.onBeforeCompile=q=>{
- q.uniforms.cbCrown={value:TX.oakLeaf.map};q.uniforms.season=season
- q.fragmentShader='uniform sampler2D cbCrown;uniform float season;\n'+q.fragmentShader
+ q.uniforms.windClock=windClock;q.uniforms.cbCrown={value:TX.oakLeaf.map};q.uniforms.season=season
+ q.fragmentShader='uniform float windClock;uniform sampler2D cbCrown;uniform float season;\n'+q.fragmentShader
  if(plant)q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
   #include <map_fragment>
   float l=dot(diffuseColor.rgb,vec3(.31,.59,.1));
@@ -2196,18 +2214,15 @@ S.traverse(o=>{
    diffuseColor.rgb*=bed;
   `)
  }
- if(sheet){
-  const scale={cedar:'vec2(.29,1.12)',clad:'vec2(.58,.49)',fence:'vec2(.79,.51)',stone:'vec2(.67,.94)'}[sheet]
+ if(sheet==='cedar'){
+  q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',cedarAtmosphere.siding('wp'))
+ }else if(sheet){
+  const scale={clad:'vec2(.58,.49)',fence:'vec2(.79,.51)',stone:'vec2(.67,.94)'}[sheet]
   q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
    vec3 faceN=abs(normalize(cross(dFdx(wp),dFdy(wp))));
    vec2 surfaceUV=(faceN.y>.6?wp.xz:vec2(wp.x+wp.z,wp.y))*${scale};
    if(wp.z< -5.25&&wp.x< -6.&&faceN.y>.6)surfaceUV*=2.7;
    diffuseColor.rgb*=texture2D(map,surfaceUV).rgb;
-   if(season>=0.&&wp.z>12.05&&wp.y<4.35){
-    float edge=fract(wp.y*7.84);
-    diffuseColor.rgb*=.79+.21*smoothstep(0.,.063,edge)+.08*smoothstep(.78,1.,edge);
-   }
-
   `)
  }
  if(o.material===TX.ivyLow)q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if(season>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.69,.79,.9),.81);')
@@ -2224,10 +2239,15 @@ S.traverse(o=>{
   `)
  }
  q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight
- q.vertexShader='varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
+ q.vertexShader='uniform float windClock; varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
  #ifdef USE_INSTANCING
  wp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+ ${plant?`
+ float gust=sin(.84*windClock+wp.x*.73+wp.z*.48);
+ wp.xz+=vec2(.046,.024)*(gust+.38*sin(2.17*windClock+wp.y*3.))*smoothstep(.0,1.6,wp.y);
+ mvPosition=viewMatrix*vec4(wp,1.);
+ gl_Position=projectionMatrix*mvPosition;`:''}
  #else
  wp=(modelMatrix*vec4(transformed,1.)).xyz;
  #endif
@@ -2464,7 +2484,7 @@ S.traverse(o=>{
  `:''}
  // Sun filtered through the photographed canopy. Project in world space so detail stays fixed as the camera moves.
  if((wp.z< -5.23||wp.x< -6.2||wp.x>6.2||wp.z>12.43)&&wp.y<9.){
-  vec2 branch=wp.xz+wp.y*vec2(.69,.74);
+  vec2 branch=wp.xz+wp.y*vec2(.69,.74)+vec2(.09*sin(.84*windClock+wp.z*.48),.06*cos(windClock*.73+wp.x*.27));
   float lightMask=texture2D(cbCrown,fract(branch*.214+.18),1.8).a;
   float leafShade=texture2D(cbCrown,fract(branch*.087+.36),2.8).a;
   float shafts=smoothstep(.22,1.28,lightMask+.72*leafShade);
@@ -3565,7 +3585,7 @@ function mountStudy(){
  }
 }
 
-function tick(t){if(!web)return;turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
+function tick(t){if(!web)return;environment(t);turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
 if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}
