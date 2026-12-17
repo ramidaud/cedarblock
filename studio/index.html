@@ -285,18 +285,32 @@ const seasonLabels=['spring','summer','autumn','winter']
 const season={value:Math.max(0,seasonLabels.indexOf(new URLSearchParams(location.search).get('season')||'autumn'))}
 const seasonal=[]
 let assetsLoaded=false
-const sceneAssets=new T.LoadingManager(()=>{assetsLoaded=true})
+const sceneAssets=new T.LoadingManager(()=>{
+ assetsLoaded=true
+ // Once decoded, texture sources retain their images for context restoration.
+ cedarPacks.length=0
+ decoded.clear()
+})
 const materialsLoader=new T.TextureLoader(sceneAssets)
+const handheld=matchMedia("(pointer: coarse)").matches
 const render=new T.WebGLRenderer({antialias:innerWidth>750&&!matchMedia("(pointer: coarse)").matches}),cv=render.domElement,S=new T.Scene(),cam=new T.PerspectiveCamera(72,1,.035,80)
 $('#view').append(cv);web=true;cv.addEventListener("webglcontextlost",()=>fallback("3D unavailable"))
-function resize(){render.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750||matchMedia("(pointer: coarse)").matches?1.38:1.8));render.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.85?83:cam.userData.angle||69;cam.updateProjectionMatrix()}onresize=resize;resize()
+function resize(){
+ const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
+ const ratio=Math.min(devicePixelRatio,handheld?Math.min(1.22,Math.sqrt(680000/(w*h))):w<750?1.38:1.8)
+ // Changing scale and dimensions separately reallocates the canvas twice.
+ if(cv.width!==Math.floor(w*ratio)||cv.height!==Math.floor(h*ratio)||render.getPixelRatio()!==ratio){
+  render.setDrawingBufferSize(w,h,ratio)
+ }
+ cv.style.width=w+'px';cv.style.height=h+'px'
+ cam.aspect=w/h;cam.fov=cam.aspect<.85?83:cam.userData.angle||69;cam.updateProjectionMatrix()}onresize=resize;resize()
 let seed=220,random=()=>((seed=seed*16807%2147483647)/2147483647)
 let deck=1
-const solids=[],batches=new Map(),boxGeo=new T.BoxGeometry(),ballGeo=new T.SphereGeometry(.5,12,9),mats={},lamps=[],fire=new T.Group()
+const solids=[],batches=new Map(),boxGeo=new T.BoxGeometry(),ballGeo=new T.SphereGeometry(.5,handheld?9:12,handheld?6:9),mats={},lamps=[],fire=new T.Group()
 function mat(c){return typeof c==='object'?c:mats[c]??=new T.MeshLambertMaterial({color:c})}
 function obj(g,x,y,z,w,h,d,c,ry=0,rz=0,rx=0){let o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.updateMatrix();if(!batches.has(g))batches.set(g,new Map());let key=typeof c==='string'?'flat':c,a=batches.get(g);if(!a.has(key))a.set(key,[]);a.get(key).push([o.matrix,c,deck]);return o}
 const B=(...p)=>obj(boxGeo,...p),E=(...p)=>obj(ballGeo,...p),R=(x,y,z,w,h,d,c,r=.06,ry=0,rz=0)=>obj(new RoundedBoxGeometry(w,h,d,2,r),x,y,z,1,1,1,c,ry,rz)
-function flush(){for(let [g,a] of batches)for(let [m,items] of a){let mesh=new T.InstancedMesh(g,m==='flat'?mat('#ffffff'):m,items.length);items.forEach(([mx,c],i)=>{mesh.setMatrixAt(i,mx);if(m==='flat')mesh.setColorAt(i,new T.Color(c))});mesh.receiveShadow=true;mesh.castShadow=!mesh.material.transparent&&m!==glow;S.add(mesh)}}
+function flush(){for(let [g,a] of batches)for(let [m,items] of a){let mesh=new T.InstancedMesh(g,m==='flat'?mat('#ffffff'):m,items.length);items.forEach(([mx,c],i)=>{mesh.setMatrixAt(i,mx);if(m==='flat')mesh.setColorAt(i,new T.Color(c))});mesh.receiveShadow=true;mesh.castShadow=!mesh.material.transparent&&m!==glow;mesh.matrixAutoUpdate=false;S.add(mesh)}}
 function block(x,z,w,d,l=0){solids.push([x-w/2,x+w/2,z-d/2,z+d/2,l])}
 const wood='#78452b',oak='#ad7143',coal='#282d2d',cream='#f4ecd9',milk='#fffaf0',brass='#bc8541',dark='#402a21',green='#285237',U=1.62,L=-1.62
 function texture(fn,repX=1,repY=1){let c=document.createElement('canvas');c.width=c.height=512;let t=c.getContext('2d');fn(t);let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(repX,repY);map.anisotropy=4;return new T.MeshLambertMaterial({map})}
@@ -328,9 +342,11 @@ for(let i=0;i<9;i++){let f=(i+.5)/9;for(let side of [-1,1]){deck=side===1?2:0;le
 ;deck=1
 // Share decoded images between materials with different UV scales.
 const ranges={"forest":[0,0,18862],"hallart":[0,18862,40990],"stone":[0,59852,3378],"floor":[0,63230,210],"art":[0,63440,15052],"gardenrug":[0,78492,11464],"runner":[0,89956,15914],"tv":[0,105870,1924],"rock2":[0,107794,5780],"rock":[0,113574,3518],"persian":[0,117092,62838],"weave":[0,179930,5862],"bake":[1,0,204488],"cobalt":[0,185792,25080],"wool":[0,210872,34106],"globe":[0,244978,6114],"walnut":[0,251092,3326],"siding":[0,254418,6700],"grey":[0,261118,394],"spines":[0,261512,1366],"waffle":[0,262878,15640],"upperlight":[1,204488,185772],"rust":[0,278518,11924],"boards":[0,290442,3014],"peaks":[0,293456,3726],"floral":[0,297182,14682],"portraitB":[0,311864,8574],"portraitA":[0,320438,7902],"maple":[0,328340,3246],"quilt":[0,331586,5428],"stripe":[0,337014,16736],"bedview":[0,353750,19020],"rugbed":[0,372770,35472],"tote":[0,408242,10906],"skywood":[0,419148,5054],"veneer":[0,424202,3842],"cupboard":[0,428044,2250],"mat":[0,430294,1690],"print":[0,431984,1696],"micro":[0,433680,1330],"looking":[0,435010,1416],"oven":[0,436426,3286],"amberLeaf":[1,390260,105518],"asphalt":[0,439712,5652],"driveGrass":[0,445364,28038],"fenceOak":[0,473402,5534],"flagstone":[0,478936,3492],"frontPlanks":[0,482428,8194],"garage":[0,490622,1730],"hillBark":[0,492352,46930],"hillLitter":[0,539282,38962],"ivyFloor":[0,578244,105098],"ivyLeaf":[1,495778,88980],"ivyLow":[0,683342,39834],"juniper":[1,584758,63100],"lemonLeaf":[1,647858,103764],"lichen":[0,723176,10328],"mapleBark":[0,733504,9658],"oakLeaf":[1,751622,119126],"patioClad":[0,743162,4644],"patioLeaf":[1,870748,104742],"pavers":[0,747806,25418],"redLeaf":[1,975490,103140],"redShrub":[1,1078630,69510],"seedheads":[1,1148140,63366],"stoneWall":[0,773224,18972],"wideLeaf":[1,1211506,75944],"windowFoliage":[0,792196,56056],"goldPillow":[0,848252,7594],"whiteSheet":[0,855846,2272],"chairCloth":[0,858118,2434],"mainOak":[0,860552,2098],"stairRock":[0,862650,40344]},substitutes={"goldPillow": "rust", "whiteSheet": "waffle", "chairCloth": "grey", "mainOak": "walnut", "stairRock": "stone"}
-const decoded=new Map()
+const decoded=new Map(),sources=new Map()
 function surfaceMap(id){
  const tex=new T.Texture()
+ if(sources.has(id))tex.source=sources.get(id)
+ else sources.set(id,tex.source)
  if(!decoded.has(id)){
   const [which,start,count]=ranges[id]
   const pending=cedarPacks[which].then(async bytes=>{
@@ -355,7 +371,7 @@ function surfaceMap(id){
 }
 
 const TX={};function tex(id,u=1,v=1,em=false){
-let map=surfaceMap(id);map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=8;map.colorSpace=T.SRGBColorSpace;return TX[id]=em?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
+let map=surfaceMap(id);map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=handheld?2:8;map.colorSpace=T.SRGBColorSpace;return TX[id]=em?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map})}
 Object.assign(patterns,{"pillow": "../assets/pillow.jpg", "grout": "grout.jpg", "carpet": "../assets/carpet.jpg", "tv": "tv.jpg", "rock2": "rock2.jpg", "forest": "../assets/forest.jpg", "welt": "welt.jpg", "rock": "rock.jpg", "persian": "persian.jpg", "weave": "weave.jpg", "hallart": "../assets/hallart.jpg", "bake": "bake.jpg", "stone": "../assets/stone.jpg", "rear": "rear.jpg", "cobalt": "cobalt.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "wool": "wool.jpg", "globe": "globe.jpg", "oriental": "oriental.jpg", "walnut": "walnut.jpg", "siding": "siding.jpg", "grain": "../assets/grain.jpg", "canopy": "canopy.jpg", "floor": "floor.jpg", "grey": "grey.jpg", "spines": "spines.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "leaf": "leaf.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "trees": "trees.jpg", "table": "table.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"})
 Object.assign(patterns,{"waffle": "waffle.jpg", "upperlight": "upperlight.jpg", "birch": "birch.jpg", "rust": "rust.jpg", "boards": "boards.jpg", "peaks": "peaks.jpg", "floral": "floral.jpg", "portraitB": "portraitB.jpg", "portraitA": "portraitA.jpg", "maple": "maple.jpg", "quilt": "quilt.jpg", "stripe": "stripe.jpg", "bedview": "bedview.jpg", "rugbed": "rugbed.jpg"})
 Object.assign(patterns,{"greycedar": "greycedar.jpg", "tote": "tote.jpg", "skywood": "skywood.jpg", "veneer": "veneer.jpg", "cupboard": "cupboard.jpg", "paving": "paving.jpg", "mat": "mat.jpg", "ivy": "ivy.jpg", "print": "print.jpg", "bake": "bake.jpg", "micro": "micro.jpg", "looking": "looking.jpg", "autumn": "autumn.jpg", "shrubs": "shrubs.jpg", "redmaple": "redmaple.jpg", "moss": "moss.jpg", "oven": "oven.jpg", "trunk": "trunk.jpg"})
@@ -365,7 +381,7 @@ for(let id in ranges)tex(id)
 const surfaces={"walnut": "lr-walnut.webp", "oak": "lr-oak.webp", "blanket": "lr-blanket.webp", "bone": "lr-bone.webp", "linen": "lr-linen.webp", "limestone": "lr-limestone.webp", "welt": "lr-welt.webp", "slate": "lr-slate.webp", "hearth": "lr-hearth.webp", "blue": "lr-blue.webp"}
 function roomFinish(key,u=1,v=1){
  const map=materialsLoader.load(surfaces[key]);map.colorSpace=T.SRGBColorSpace
- map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=6
+ map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=handheld?2:6
  return new T.MeshLambertMaterial({map})
 }
 // Frame 176. Grain follows the run of each material, across the beams.
@@ -392,7 +408,7 @@ B(0,.15,-3.24,12,.3,3.58,tex('floor',14,4));TX.floor.color.set('#998f80');B(0,.0
 
 B(-.746,1.09,4.45,.076,2.18,3.1,stone)
 const V=(...a)=>new T.Vector3(...a),walnut=tex('walnut',2,1),weave=tex('weave',5,2),steel='#888680',iron='#342920'
-const cylinder=new T.CylinderGeometry(.5,.5,1,18)
+const cylinder=new T.CylinderGeometry(.5,.5,1,handheld?12:18)
 function rod(a,b,r,c){let d=b.clone().sub(a),o=new T.Object3D();o.position.lerpVectors(a,b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());o.scale.set(r,d.length(),r);o.updateMatrix();let q=obj(cylinder,0,0,0,1,1,1,c);q.matrix.copy(o.matrix)}
 const disc=(x,y,z,w,h,c)=>obj(cylinder,x,y,z,w,h,w,c)
 function fabric(x,y,z,w,h,d,c,ry,rx,pillow=false){
@@ -1447,10 +1463,16 @@ shadow(2.487,9.152,3.641,5.601,L-.016)
 ;
 ;deck=-1
 {
-const terrain=new T.PlaneGeometry(52,52,288,288);terrain.rotateX(-Math.PI/2)
+// Keep the original grid around the foundations and the hillside steps.
+const grid=handheld?168:288
+const terrain=new T.PlaneGeometry(52,52,grid,grid);terrain.rotateX(-Math.PI/2)
 const pos=terrain.attributes.position,colors=[],bark=tex('hillBark',3,2),stonecap='#8a8273',ced=tex('patioClad',4,1)
 const trees=[...survey.trees,[3.63,-11.4,.22,8.339],[-9.18,-2.44,.238,4.875],[-7.544,17.216,.846,9.345],[6.96,8.16,.26,7.28],[7.08,-6.533,.24,7.52]]
 for(let i=0;i<64;i++){let X=random()*39-19,Z=random()*42-21;if(Math.abs(X)<9.79&&(Z>-16.21||Math.abs(X)<3.4))continue;trees.push([X,Z,.17+random()*.36,5.4+random()*6.391])}
+if(handheld){
+ const sample=(n,core)=>Math.sign(n)*(Math.abs(n)<=core?Math.abs(n):core+(Math.abs(n)-core)*(144-core)/(grid/2-core))*52/288
+ for(let i=0;i<pos.count;i++)pos.setXYZ(i,sample(i%(grid+1)-grid/2,52),0,sample(Math.floor(i/(grid+1))-grid/2,68))
+}
 let turf=TX.ivyFloor;turf.vertexColors=true;turf.userData.isGround=true
 for(let i=0;i<pos.count;i++){
  let X=pos.getX(i),Z=pos.getZ(i),y=grade(X,Z)
@@ -1464,6 +1486,8 @@ for(let i=0;i<pos.count;i++){
  for(let [a,b,w] of trees){let dx=X-a,dz=Z-b;v*=1-.48*Math.exp(-(dx*dx+dz*dz)/(.64+w*1.59))}
  v*=1-.37*Math.exp(-Math.abs(Z+5)*1.89)
  colors.push(v,v,v)}
+// Preserve the seed for every tree and furnishing after terrain generation.
+for(let i=pos.count;i<289*289;i++)random()
 terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();const hill=new T.Mesh(terrain,turf);hill.receiveShadow=true;S.add(hill)
 // The entry apron ends before the maples. Only the garage lane continues.
 for(const [x,z,w,d] of [[-1,14.645,8.32,5.29],[-2.8,21.645,4.72,8.71]])
@@ -1559,7 +1583,7 @@ function sprig(id,cut=.29){
  leaf.userData.hue=['redLeaf','redShrub','amberLeaf','lemonLeaf'].includes(id)?1:0
  return leaf}
 const evergreen=sprig('oakLeaf'),lime=sprig('lemonLeaf'),rust=sprig('amberLeaf'),garnet=sprig('redLeaf'),ivy=sprig('ivyLeaf'),wide=sprig('wideLeaf'),scarlet=sprig('redShrub'),lacy=sprig('patioLeaf'),juniper=sprig('juniper'),mapleTrunk=tex('mapleBark',3,2)
-const trunkGeo=new T.CylinderGeometry(.384,.565,1,20,9)
+const trunkGeo=new T.CylinderGeometry(.384,.565,1,handheld?14:20,handheld?6:9)
 {
  const a=trunkGeo.attributes.position
  for(let i=0;i<a.count;i++){
@@ -1586,8 +1610,10 @@ const trunkGeo=new T.CylinderGeometry(.384,.565,1,20,9)
 
 
 
-const branchGeo=new T.CylinderGeometry(.31,.57,1,5,1,true)
+const branchGeo=new T.CylinderGeometry(.31,.57,1,handheld?4:5,1,true)
 function woodLimb(a,b,r,m=bark){
+ // Keep the branch structure, thinning subpixel twig tips on distant trees.
+ if(handheld&&r<.016&&(r<.012||Math.abs(a.x)>10||a.z< -16||a.y>8))return
  let v=b.clone().sub(a),t=new T.Object3D();t.position.lerpVectors(a,b,.5);t.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());t.scale.set(r,v.length()+.02,r);t.updateMatrix();obj(r>.32?trunkGeo:branchGeo,0,0,0,1,1,1,m).matrix.copy(t.matrix)
 }
 function spray(x,y,z,size,m,num=4){
@@ -2017,7 +2043,7 @@ function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new 
 render.shadowMap.enabled=true;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
 render.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
-sun.shadow.mapSize.setScalar(innerWidth<740||matchMedia("(pointer: coarse)").matches?1280:2048)
+sun.shadow.mapSize.setScalar(handheld?1024:innerWidth<740?1280:2048)
 Object.assign(sun.shadow.camera,{left:-16,right:16,bottom:-17,top:17,near:.2,far:72})
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00039;sun.shadow.normalBias=.028;sun.shadow.radius=2
 sun.position.set(-16,23,-17)
@@ -2185,6 +2211,7 @@ S.traverse(o=>{
  if(sheet)o.material.customProgramCacheKey=()=> 'sheet-'+sheet
  if(o.material.userData.isGround)o.material.customProgramCacheKey=()=> 'cedar-litter'
  const plant=o.material.userData.plant||0,hue=o.material.userData.hue||0
+ const outdoorOnly=handheld&&(plant||o.material===TX.ivyLow||o.material.userData.isGround)
  if(plant)o.material.customProgramCacheKey=()=> 'season-'+plant+'-'+hue
 
  if(o.material===TX.ivyLow)o.material.customProgramCacheKey=()=> 'snowbush'
@@ -2269,6 +2296,7 @@ S.traverse(o=>{
   outgoingLight=mix(outgoingLight,mix(vec3(.16,.225,.36),vec3(.73,.82,.97),dayL),.79*smoothstep(.39,.95,top));
  }
 
+ ${outdoorOnly?'':`
  vec3 p=wp+inverseTransformDirection(normal,viewMatrix)*.099+vec3(6.,.5,5.);
  bool upper=wp.z>=3.0&&wp.y>1.57;
  if(upper){p.y-=1.62;p.z=(p.z-8.)*.888889;}
@@ -2477,6 +2505,7 @@ S.traverse(o=>{
   outgoingLight*=1.-.23*exp(-5.*(rim+sideH));
   outgoingLight+=diffuseColor.rgb*vec3(.12,.137,.165)*dayL*smoothstep(.9,4.21,wp.x);
  }
+ `}
  ${plant||o.material===TX.ivyLow?`
  if(season>1.5&&season<2.5){
   float value=dot(outgoingLight,vec3(.33,.55,.12));
@@ -2500,7 +2529,7 @@ S.traverse(o=>{
  {
   vec3 P=wp,N=inverseTransformDirection(normal,viewMatrix);
   float interiorDay=dayL;
-  ${cedarFloorFinish}
+  ${outdoorOnly?'':cedarFloorFinish}
  }
  #include <opaque_fragment>
  `)
@@ -2779,7 +2808,7 @@ if(viewQuery.get('from')==='story'){
 }
 window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
 chooseSeason(season.value,false)
-const reflection=new T.WebGLRenderTarget(512,352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+const reflection=new T.WebGLRenderTarget(handheld?320:512,handheld?220:352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
 const vanityGlass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:reflection.texture,color:0xe4e6e4}))
 vanityGlass.rotation.y=-Math.PI/2;vanityGlass.position.set(4.394,U+1.685,6.475);S.add(vanityGlass)
@@ -3428,7 +3457,7 @@ function woodland(){
  }
 
  // Fold each blade along a midrib and vary its curvature and pitch.
- const blade=new T.PlaneGeometry(2,2,4,9)
+ const blade=new T.PlaneGeometry(2,2,handheld?2:4,handheld?4:9)
  const attr=blade.attributes.position
  for(let i=0;i<attr.count;i++){
   const u=attr.getX(i),v=attr.getY(i),f=(v+1)*.5
@@ -3452,7 +3481,7 @@ function woodland(){
   }
  })
  vein.side=T.DoubleSide
- const petals=new T.SphereGeometry(1,7,5)
+ const petals=new T.SphereGeometry(1,handheld?5:7,handheld?3:5)
  const o=new T.Object3D()
  const blooms=beds.map((bed,i)=>{
   const set=new T.Group();park.add(set)
@@ -3496,7 +3525,16 @@ function woodland(){
    dust.material.color.set(dark?0xffed65:s===0?0xffd5e9:0xd97818)
    dust.material.emissive.set(dark?0xfdda42:0x241003)
   }
-  if(squirrel.visible){
+  if(handheld){
+   // The animal meshes consist of many individual parts. Skip the whole
+   // group when it is distant, retaining the close garden and patio views.
+   const near=g=>(x-g.position.x)**2+(z-g.position.z)**2<196
+   squirrel.visible=s!==3&&!night&&near(squirrel)
+   chip.visible=s!==3&&!night&&near(chip)
+   scout.visible=s!==3&&!night&&near(scout)
+   birds.forEach(([g],i)=>g.visible=!night&&(i!==0&&i!==4||s===3)&&near(g))
+  }
+  if(squirrel.visible||chip.visible||scout.visible){
    sq.tail.rotation.x=.106*sin(t*2.3)+.034*cos(t*6)
    sq.head.rotation.z=-.17-.17*sin(t*3.7)
    sq.head.rotation.y=.23*sin(t*1.5)
@@ -3507,7 +3545,7 @@ function woodland(){
    g.rotation.y=yaw;b.rotation.y=.52*sin(t*2+i);b.rotation.z=-.48*Math.pow(Math.max(0,sin(3*t+i)),9)
   })
   insects.forEach(([g,w,x,y,z],i)=>{
-   g.visible=s<2&&!night;if(!g.visible)return
+   g.visible=s<2&&!night&&(!handheld||(cam.position.x-x)**2+(cam.position.z-z)**2<100);if(!g.visible)return
    const a=t*(.83+.04*i)+i
    g.position.set(x+.27*sin(a),y+.105*cos(2*a)+.037*sin(a*7),z+.22*cos(a))
    g.rotation.y=-a;g.rotation.x=.42+.33*sin(4*a)
@@ -3795,7 +3833,16 @@ function installDay(){
 }
 const updateSun=installDay()
 
-function tick(t){if(!web)return;updateSun(t);environment(t);turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
+// Idle animation can run at lower cadence. Render every available frame
+// while the guest is navigating, watching the intro or running the sun tour.
+let lastWalkFrame=-Infinity,activeUntil=0
+function wakeWalk(){activeUntil=performance.now()+350}
+for(const event of ['pointerdown','pointermove','keydown','resize','hashchange','input'])window.addEventListener(event,wakeWalk,{passive:true})
+function tick(t){if(!web)return
+ if(handheld&&!intro&&!caseFrame&&!walkIn&&!focusMode&&t>activeUntil&&!forward&&!side&&!Object.values(keys).some(Boolean)&&!$('#almanac').classList.contains('playing')&&t-lastWalkFrame<46){
+  requestAnimationFrame(tick);return
+ }
+ lastWalkFrame=t;updateSun(t);environment(t);turnFans(t);if(paperFans&&(intro||caseFrame))paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
 if(f||s){eye+=(1.44-eye)*dt*7;stride((f*Math.sin(yaw)+s*Math.cos(yaw))*v,(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}

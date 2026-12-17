@@ -59,7 +59,8 @@ for(const [j,g,m,matrix,instances,colors] of data.objects){
 }
 return parts
 }
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+const touchScreen=matchMedia('(pointer:coarse)').matches
+const renderer=new T.WebGLRenderer({alpha:true,antialias:!touchScreen})
 const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
 const parts=await decode('house.bin?v=clear11',6)
 // Keep the irradiance field in room coordinates while the floors separate.
@@ -178,7 +179,7 @@ const embedded=document.documentElement.classList.contains('embedded'),lead=embe
 const host='https://ramidaud.com'
 const report=(event,detail={})=>{if(embedded)parent.postMessage({cedar:event,...detail},host)}
 let inView=true
-const touchScreen=matchMedia('(pointer:coarse)').matches
+
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const essay=document.body.classList.contains('essay')
 const shots=[
@@ -339,7 +340,7 @@ async function grow(){
  loading=true
  try{
   const loader=new T.TextureLoader()
-  const [groups,map]=await Promise.all([decode('garden.bin?v=2',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
+  const [groups,map]=await Promise.all([decode(touchScreen?'grove-mobile.bin?v=1':'garden.bin?v=2',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
   litter=map;litter.wrapS=litter.wrapT=T.RepeatWrapping;litter.colorSpace=T.SRGBColorSpace
   yard=groups[0];yard.add(sky)
   const terrain=yard.children.find(o=>o.geometry.attributes.position.count===145*145).geometry.attributes.position
@@ -358,6 +359,9 @@ const composite=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const overlay=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false})
 composite.add(new T.Mesh(new T.PlaneGeometry(2,2),overlay))
 function renderGarden(mix,frontView,outside){
+ if(touchScreen&&blendTarget&&(mix===0||mix===1)){
+  blendTarget.dispose();blendTarget=null;overlay.map=null
+ }
  if(!yard||!mix){renderer.render(scene,cam);return}
  const partial=mix<1
  if(partial){
@@ -865,7 +869,11 @@ function draw(){
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 function resize(){
  w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt((touchScreen?1100000:1650000)/Math.max(1,w*h))));renderer.setSize(w,h);queue()
+ const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt((touchScreen?730000:1650000)/Math.max(1,w*h)))
+ if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio){
+  renderer.setDrawingBufferSize(w,h,ratio)
+ }
+ canvas.style.width=w+'px';canvas.style.height=h+'px';queue()
 }
 if(embedded)window.addEventListener('message',e=>{
  if(e.origin!==host||e.source!==parent||!e.data)return
