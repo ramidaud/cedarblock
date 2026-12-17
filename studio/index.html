@@ -2695,13 +2695,20 @@ let stickId=null,lookId=null,side=0,forward=0,walkIn=null,locked=false
 const tips=()=>help.textContent=matchMedia('(pointer:coarse),(max-width:760px)').matches?'Left stick to move · Swipe to look':'W A S D to move · Drag to look · Shift to run'
 tips()
 function releasePad(){side=forward=0;stickId=null;thumb.style.transform=''}
-function clear(){for(let k in keys)keys[k]=0;drag=null;lookId=null;releasePad()}
+let turnX=0,turnY=0,stepOffset=0,pace=0
+function clear(){
+ for(let k in keys)keys[k]=0
+ drag=null;lookId=null;releasePad()
+ turnX=turnY=stepOffset=pace=0
+}
 function aim(dx,dy){yaw+=dx;pitch=Math.max(-1.28,Math.min(1.22,pitch-dy))}
 function steer(e){
  if(e.pointerId!==stickId)return
  const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width*.5,dy=e.clientY-b.top-b.height*.5
- const dist=Math.hypot(dx,dy),r=b.width*.32,k=Math.max(r,dist)
- side=dist>5?dx/k:0;forward=dist>5?-dy/k:0
+ const dist=Math.hypot(dx,dy),r=b.width*.32
+ // Remap the dead zone continuously so the first few pixels allow a slow approach.
+ const gain=dist<=5?0:Math.min(1,(dist-5)/(r-5))/dist
+ side=dx*gain;forward=-dy*gain
  thumb.style.transform='translate('+side*r+'px,'+(-forward*r)+'px)'
 }
 pad.onpointerdown=e=>{if(stickId!==null||walkIn)return;stickId=e.pointerId;pad.setPointerCapture(stickId);steer(e);hide()}
@@ -2716,7 +2723,11 @@ cv.onpointermove=e=>{
  if(!drag||lookId!==e.pointerId||locked)return
  let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
  if(focusMode)shift(-dx/innerWidth,-dy/innerHeight)
- else aim(-dx*.005,dy*(e.pointerType==='touch'?-.004:.004))
+ else if(e.pointerType==='touch'){
+  // Keep the same swipe direction and angular travel in either phone orientation.
+  const sensitivity=1.95/Math.max(340,Math.min(540,innerWidth,innerHeight))
+  turnX-=dx*sensitivity;turnY-=dy*sensitivity*.8
+ }else aim(-dx*.005,dy*.004)
  drag=[e.clientX,e.clientY]
 }
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(lookId===e.pointerId){drag=null;lookId=null}}
@@ -2764,7 +2775,7 @@ function approach(dt){
  if(z<12.58)x=1.89+.32*curve((12.1-z)/1.31)
  eye=a.eye+(1.49-a.eye)*u
  yaw=a.yaw*(1-curve(t*2.55))+.169*curve((t-.61)/.39);pitch=a.pitch+(-.074-a.pitch)*curve(t*1.8)
- if(t>=1){stopEntry();info(4);clear();greenDoor.rotation.y=1.565}
+ if(t>=1){stopEntry();info(4);clear()}
 }
 const targetDoor=V(1.89,L+1.13,12.18),screenDoor=V(0,0,0)
 function marker(){
@@ -3938,17 +3949,59 @@ const updateSun=installDay()
 let lastWalkFrame=-Infinity,activeUntil=0
 function wakeWalk(){activeUntil=performance.now()+350}
 for(const event of ['pointerdown','pointermove','keydown','resize','hashchange','input'])window.addEventListener(event,wakeWalk,{passive:true})
+// Accumulate touch events between frames, then consume the entire gesture
+// with a short settling time. Mouse movement stays one-to-one.
+function walkFrame(dt){
+ if(turnX||turnY){
+  const blend=motion.matches||Math.abs(turnX)+Math.abs(turnY)<.001?1:1-Math.exp(-dt*44)
+  aim(turnX*blend,turnY*blend)
+  turnX*=1-blend;turnY*=1-blend
+ }
+ yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
+ const f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)
+ const s=side+(keys.d||0)-(keys.a||0)
+ if(f||s){
+  pace=motion.matches?1:Math.min(1,pace+dt/.12)
+  const v=dt*(keys.shift?3.85:2.3)*(.25+.75*curve(pace))/Math.max(1,Math.hypot(f,s))
+  const floor=level
+  stride((f*Math.sin(yaw)+s*Math.cos(yaw))*v,(s*Math.sin(yaw)-f*Math.cos(yaw))*v)
+  eye+=(1.44-eye)*(1-Math.exp(-dt*7))
+  // Only the view lags a riser. Collisions always use the actual floor.
+  stepOffset+=floor-level
+ }else pace=0
+ stepOffset=motion.matches?0:stepOffset*Math.exp(-dt*13)
+ if(Math.abs(stepOffset)<.0001)stepOffset=0
+}
+
+// Hold the opening while someone pauses or turns around at the threshold.
+function automaticDoor(seconds){
+ let phase=0,hold=0
+ return (near,dt)=>{
+  hold=near ? .48 : Math.max(0,hold-dt)
+  if(motion.matches)phase=hold?1:0
+  else phase=hold?Math.min(1,phase+dt/seconds):Math.max(0,phase-dt/.72)
+  return curve(phase)
+ }
+}
+const patioOpening=automaticDoor(.32),gardenOpening=automaticDoor(.37),frontOpening=automaticDoor(.4)
+function updateDoors(dt){
+ const patio=Math.abs(x+6)<2.08&&Math.abs(z-1.69)<.85
+ const garden=Math.abs(x-2.06)<1.06&&Math.abs(z+5.08)<2.32
+ const front=walkIn||level< -1.4&&Math.hypot(x-1.87,z-12)<2.8
+ patioDoor.rotation.y=1.56*patioOpening(patio,dt)
+ backDoor.position.x=2.09-.745*gardenOpening(garden,dt)
+ greenDoor.rotation.y=1.565*frontOpening(front,dt)
+}
 function tick(t){if(!web)return
- if(handheld&&!intro&&!caseFrame&&!walkIn&&!focusMode&&t>activeUntil&&!forward&&!side&&!Object.values(keys).some(Boolean)&&!$('#almanac').classList.contains('playing')&&t-lastWalkFrame<46){
+ if(handheld&&!intro&&!caseFrame&&!walkIn&&!focusMode&&t>activeUntil&&!turnX&&!turnY&&!stepOffset&&!forward&&!side&&!Object.values(keys).some(Boolean)&&!$('#almanac').classList.contains('playing')&&t-lastWalkFrame<46){
   requestAnimationFrame(tick);return
  }
  lastWalkFrame=t;updateSun(t);environment(t);turnFans(t);if(paperFans&&(intro||caseFrame))paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
-if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
-let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
-if(f||s){eye+=(1.44-eye)*dt*7;stride((f*Math.sin(yaw)+s*Math.cos(yaw))*v,(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}
+if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}
+if(walkIn)approach(dt);else walkFrame(dt)
 if(level===U&&x< -1.87&&z>6.17&&z<8.14&&((current===13)!==(locate()===13)))info(locate())
-patioDoor.rotation.y+=((Math.abs(x+6)<1.32&&Math.abs(z-1.69)<.62?1.56:0)-patioDoor.rotation.y)*(1-Math.exp(-dt*10))
-backDoor.position.x+=((Math.abs(x-2.06)<.91&&Math.abs(z+5.08)<2.32?1.345:2.09)-backDoor.position.x)*(1-Math.exp(-dt*9));greenDoor.rotation.y+=((walkIn||level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
+updateDoors(dt)
+cam.position.set(x,level+eye+stepOffset,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
 if(lit){
  const seconds=motion.matches?1:t*.001
  const pulse=motion.matches?1:1+.113*Math.sin(t*.013)+.076*Math.sin(t*.0217)+.084*Math.sin(t*.0047)
