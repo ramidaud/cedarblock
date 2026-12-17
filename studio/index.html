@@ -226,7 +226,7 @@ if(location.protocol==='file:'){
 <script src="solar.js?v=2"></script>
 <script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=3"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
-const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
+const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.47, 8.48, 2.14, 10.84], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.27, 7.82, -2.48, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
 function info(i){$("#match").hidden=i===13;if(window.angleUpdate)angleUpdate(i);if(current===i)return;current=i;let [name,desc]=stops[i];$('h1').textContent=name;$('#room p').textContent=desc;$('#fire').style.display=i===0&&web?'block':'none'}
 const survey={"trees":[[-1.342,-13.078,0.635,10.39],[2.779,-10.998,0.727,10.0]],"grade":[[5.5,0.3],[6.35,0.36],[7.75,0.909],[8.25,0.909],[8.75,0.951],[9.25,0.997],[9.75,1.149],[10.25,1.203],[10.75,1.245],[12.75,1.985],[13.25,2.018],[13.75,2.038],[14.95,2.42],[17.0,3.05],[20.0,4.22]],"ground":[[-1.63,0.91,-8.06],[-1.49,0.89,-8.09],[-1.43,0.88,-8.06],[-1.33,0.94,-8.36],[-1.33,1.24,-9.88],[-1.29,0.96,-8.47],[-1.25,1.13,-9.63],[-1.25,1.15,-9.73],[-1.24,1.16,-9.81],[-1.17,0.91,-8.53],[-1.11,0.9,-8.47],[-1.11,0.92,-8.34],[-1.03,0.66,-6.79],[-1.03,1.03,-9.39],[-1.02,1.03,-9.33],[-1.0,0.95,-8.86],[-1.0,0.96,-8.96],[-1.0,2.22,-13.01],[-0.99,2.22,-13.04],[-0.99,2.26,-13.09],[-0.98,0.92,-8.36],[-0.98,2.02,-13.39],[-0.97,0.92,-8.31],[-0.97,2.14,-13.36],[-0.97,2.18,-13.32],[-0.96,0.93,-8.46],[-0.96,2.04,-13.41],[-0.96,2.05,-13.41],[-0.94,2.21,-13.07],[-0.93,0.91,-8.5],[-0.91,0.9,-8.47],[-0.9,2.1,-13.32],[-0.89,0.95,-8.94],[-0.89,2.12,-13.28],[-0.88,1.15,-9.92],[-0.87,2.06,-13.23],[-0.86,0.86,-7.92],[-0.86,2.08,-13.31],[-0.86,2.09,-13.27],[-0.85,0.97,-9.06],[-0.85,2.01,-13.41],[-0.84,0.9,-8.48],[-0.84,2.07,-13.33],[-0.84,2.08,-13.21],[-0.84,2.09,-13.18],[-0.83,2.0,-13.36],[-0.83,2.01,-13.38],[-0.83,2.07,-13.26],[-0.82,1.14,-9.91],[-0.82,2.0,-13.42],[-0.81,2.0,-13.37],[-0.81,2.02,-13.34],[-0.79,1.99,-13.35],[-0.78,0.98,-9.22],[-0.78,1.99,-13.32],[-0.78,2.0,-13.25],[-0.78,2.0,-13.18],[-0.77,1.98,-13.38],[-0.77,1.99,-13.17],[-0.77,2.0,-13.24],[-0.75,2.0,-13.11],[-0.73,1.99,-13.12],[-0.72,1.96,-13.17],[-0.72,1.98,-13.13],[-0.71,1.93,-13.18],[-0.69,1.93,-13.14],[-0.69,1.94,-13.11],[-0.69,1.95,-13.06],[-0.64,0.92,-8.79],[-0.64,0.94,-8.95],[-0.59,0.95,-8.77],[-0.59,1.92,-13.03],[-0.58,0.91,-8.54],[-0.56,1.9,-13.01],[-0.54,0.91,-8.57],[-0.49,0.91,-8.3],[-0.46,0.9,-8.44],[-0.46,1.46,-11.31],[-0.42,0.91,-8.02],[-0.42,0.92,-7.95],[-0.4,0.98,-9.19],[-0.4,0.99,-9.19],[-0.31,0.96,-8.94],[-0.3,0.97,-8.78],[-0.29,1.0,-9.16],[-0.27,1.44,-11.26],[-0.26,1.45,-11.26],[-0.24,0.9,-8.05],[-0.24,1.0,-8.93],[-0.23,0.91,-7.95],[-0.22,0.99,-8.91],[-0.2,1.0,-8.98],[-0.16,1.01,-9.24],[-0.14,1.03,-9.22],[-0.12,0.9,-8.38],[-0.02,1.15,-10.05],[-0.02,1.15,-9.95],[-0.01,1.02,-9.19],[-0.01,1.14,-10.07],[0.01,1.14,-10.05],[0.02,1.15,-10.0],[0.06,0.9,-7.75],[0.07,0.91,-8.43],[0.12,0.92,-8.35],[0.14,1.02,-9.12],[0.18,1.02,-9.04],[0.22,0.92,-7.98],[0.22,1.19,-10.13],[0.26,1.0,-9.15],[0.29,1.0,-9.08],[0.33,0.86,-7.8],[0.35,1.23,-10.17],[0.38,1.24,-10.23],[0.41,1.24,-10.23],[0.43,1.24,-10.21],[0.43,1.26,-10.17],[0.45,1.21,-10.32],[0.46,1.26,-10.17],[0.71,1.25,-10.52],[0.8,1.24,-10.62],[0.82,1.33,-10.44],[1.31,1.07,-8.67]]}
@@ -268,7 +268,7 @@ function insideHeight(X,Z){
 
 
 
-function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=Z;level=(i>=6&&i<=9)||i===13?1.62:i===5?(Z-3)*1.62/3.15:i===4||i===11?-1.62:i===3||i===10?grade(x,z):insideHeight(x,z);yaw=Math.atan2(A-x,z-B);pitch=i===11?.045:i===4?-.053:i===10?-.186:i===5?.16:-.135;info(i);menu.close();if(focusMode)showFocus(i);if(web)help.hidden=true;if(!web)$('#fallback').src=pics[stops[i][2][0]]}
+function jump(i){if(window.resetEye)resetEye(i);let [,,,X,Z,A,B]=stops[i];x=X;z=Z;level=(i>=6&&i<=9)||i===13?1.62:i===5?(Z-3)*1.62/3.15:i===4||i===11?-1.62:i===3||i===10?grade(x,z):insideHeight(x,z);yaw=Math.atan2(A-x,z-B);pitch=i===13?-.065:i===11?.045:i===4?-.053:i===10?-.186:i===5?.16:-.135;info(i);menu.close();if(focusMode)showFocus(i);if(web)help.hidden=true;if(!web)$('#fallback').src=pics[stops[i][2][0]]}
 function photo(d=0){let [n,,ids]=stops[current];slide=(slide+d+ids.length)%ids.length;$('#big').src=pics[ids[slide]];$('#big').alt=n;$('#gallery h2').textContent=n;$('#num').textContent=(slide+1)+' / '+ids.length;$('#back').style.visibility=$('#fwd').style.visibility=ids.length>1?'visible':'hidden';if(!gal.open)gal.showModal()}
 $('#photo').onclick=()=>{slide=0;photo()};$('#back').onclick=()=>photo(-1);$('#fwd').onclick=()=>photo(1);$('#rooms').onclick=()=>{menu.showModal();menu.scrollTop=0}
 stops.forEach(([n,,ids],i)=>{let el=document.createElement('button');el.innerHTML='<img alt="" loading="lazy" src="'+pics[ids[0]].replace(".jpg","-thumb.jpg")+'"><span>'+n+'</span>';el.onclick=()=>jump(i);$('#grid').append(el)})
@@ -2514,11 +2514,17 @@ function locate(){
 if(z<3){if(z< -5)return x< -6&&z> -5.48?3:10;if(x< -6)return 3;if(z< -1.35)return x<1?1:12;return x>.87&&z<2.241?2:0}
 if(level<0)return z>12?11:4
 if(level<1.5)return 5
+// The hall is narrow. Show the bath only when the gaze meets its door.
+if(x< -1.9&&x> -3.14&&z>6.19&&z<8.08&&Math.cos(yaw)>.48&&
+   Math.abs(x+(z-6.195)*Math.tan(yaw)+2.48)<.46)return 13
 if(z>=7.47)return x< -1.09?7:6
 if(x< -3.14)return 8
 if(x>1.04)return 9
-if(x< -1.9&&z<6.59)return 13
+
 return 5}
+function blocked(X,Z,l){
+ return solids.some(([a,b,c,d,h])=>Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)
+}
 function move(X,Z){let l=level
  if(Z>20.92&&Z<22.66&&Math.abs(X-1.68)<1.55||Math.hypot(X-4.19,Z-21.78)<.95)return
 if(Z<3){if(X< -8.788||X>5.769||Z< -18.93)return
@@ -2533,8 +2539,27 @@ else if(level>1.5){l=U;if(Z>11.78||X< -5.77||X>4.29)return}
 else if(level< -1.5){l=L;if(Z<12&&(X<.84||X>4.215)||Z>25.3||Math.abs(X)>5.7||Math.abs(Z-12.07)<.225&&(X<1.505||X>2.257))return}
 else return
 if(Math.abs(l-level)>.181)return
-for(let [a,b,c,d,h] of solids)if(Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)return
-x=X;z=Z;level=l;info(locate())}
+if(blocked(X,Z,l))return
+x=X;z=Z;level=l;info(locate());return true}
+// Slide along the jamb when walking nearly straight at an open doorway.
+// Every lateral adjustment goes through the same wall and furniture tests.
+function stride(dx,dz){
+ const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.055))
+ dx/=steps;dz/=steps
+ for(let n=0;n<steps;n++){
+  if(dx&&!move(x+dx,z)&&level===U&&Math.abs(x+3.14)<.31&&Math.abs(z-6.73)<.47&&Math.abs(dx)>Math.abs(dz)*2){
+   move(x,z+Math.sign(6.73-z)*Math.min(Math.abs(dx),Math.abs(6.73-z)))
+  }
+  if(dz&&!move(x,z+dz)&&level===U&&Math.abs(dz)>Math.abs(dx)*2){
+   let center
+   if(Math.abs(z-7.47)<.33)center=[-2.4,.12,2.76].find(c=>Math.abs(x-c)<.49)
+   // The twin room has a short dogleg past the mural, then a desk stool.
+   if(Math.abs(z-8.19)<.32&&x> -2.76&&x< -1.98)center=-2.29
+   if(Math.abs(z-9.95)<.44&&x> -2.56&&x< -2.19)center=-2.62
+   if(center!==undefined)move(x+Math.sign(center-x)*Math.min(Math.abs(dz),Math.abs(center-x)),z)
+  }
+ }
+}
 setTimeout(()=>help.hidden=true,7200);let drag=null,hide=()=>help.hidden=true
 const pad=$('#pad'),thumb=$('#thumb'),entry=$('#entry'),look=$('#look')
 let stickId=null,lookId=null,side=0,forward=0,walkIn=null,locked=false
@@ -2691,7 +2716,7 @@ render.render(scenes,lens)
 }
 function mode(v){freeMouse();look.hidden=v;focusMode=v;document.body.classList.toggle('focus',v);$('#mode').textContent=v?'Walk in 3D':'Photo tour';clear();cv.style.opacity=1;help.hidden=false;help.textContent=v?'Drag to look around · Double-tap to move closer':'Drag to look around · Hold the arrows to walk';if(v)showFocus(current);else{tips();serial++;jump(current);help.hidden=false}setTimeout(hide,5100)}
 $('#advance').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);$('#mode').onclick=()=>mode(!focusMode)
-const poses=[[209,.657,2.353,-1.389,-1.147,.026,1.356],[157,-3.014,1.841,-3.014,-1.94,.043,.871],[156,-3.136,1.532,-5.191,-1.835,-.032,.758],[348,2.176,1.737,-1.82,.916,-.015,1.549],[194,-1.032,-1.739,-3.891,1.235,-.176,1.849],[176, 1.505, -3.774, -5.98, -4.238, .034907, 1.344], [218, 0.415, 3.185, 1.498, 7.75, 0.419, 1.31], [248, 3.17, 8.397, 1.478, 11.49, -0.062, 1.371], [245, 0.45, 8.94, 2.753, 11.46, -0.258, 1.504], [251, 1.306, 9.699, 1.351, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.907, 7.116, 4.29, 5.53, -0.111, 1.414], [290, -3.513, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.52, 11.514, -3.38, 8.28, 0.015, 1.041], [293, -5.52, 11.117, -3.031, 8.28, -0.033, 1.136], [287, -3.254, 4.401, -5.084, 6.875, -0.051, 1.002], [260, -3.295, 4.515, -5.284, 6.65, -0.244, 1.501], [200, 1.502, 2.202, 4.906, -1.602, 0.00269, 1.42], [203, 2.831, 0.124, 5.96, -0.093, 0.03, 1.173], [343, 5.069, 0.168, 5.854, 1.58, -0.153, 1.451], [171, 2.76, -3.855, 4.896, -0.473, -0.13526, 1.235], [320, 1.038, -3.268, 5.42, -3.49, -0.012, 1.044], [15, -0.87, 19.51, -0.41, 12.163, 0.142, 1.517], [221, 2.21, 10.79, 3.0, 6.153, -0.074, 1.49], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 1.89, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.34, -17.63, 0.03, -5.16, -0.193, 1.43], [393, 0.06, -17.34, 0.32, -4.836, -0.194, 1.467], [15, -0.66, 24.85, -0.54, 12.15, 0.076, 1.33]]
+const poses=[[209,.657,2.353,-1.389,-1.147,.026,1.356],[157,-3.014,1.841,-3.014,-1.94,.043,.871],[156,-3.136,1.532,-5.191,-1.835,-.032,.758],[348,2.176,1.737,-1.82,.916,-.015,1.549],[194,-1.032,-1.739,-3.891,1.235,-.176,1.849],[176, 1.505, -3.774, -5.98, -4.238, .034907, 1.344], [218, 0.415, 3.185, 1.498, 7.75, 0.419, 1.31], [248, 3.17, 8.397, 1.478, 11.49, -0.062, 1.371], [245, 0.45, 8.94, 2.753, 11.46, -0.258, 1.504], [251, 1.306, 9.699, 1.351, 7.42, -0.051, 1.311], [254, 3.431, 9.49, 0.836, 7.372, -0.076, 1.39], [257, 2.907, 7.116, 4.29, 5.53, -0.111, 1.414], [290, -3.428, 6.726, 1.06, 6.79, 0.029, 1.162], [296, -4.52, 11.514, -3.38, 8.28, 0.015, 1.041], [293, -5.52, 11.117, -3.031, 8.28, -0.033, 1.136], [287, -3.45, 4.401, -5.084, 6.875, -0.051, 1.002], [260, -3.43, 4.515, -5.284, 6.65, -0.244, 1.501], [200, 1.502, 2.202, 4.906, -1.602, 0.00269, 1.42], [203, 2.831, 0.124, 5.96, -0.093, 0.03, 1.173], [343, 5.069, 0.168, 5.854, 1.58, -0.153, 1.451], [171, 2.76, -3.855, 4.896, -0.473, -0.13526, 1.235], [320, 1.038, -3.268, 5.42, -3.49, -0.012, 1.044], [15, -0.87, 19.51, -0.41, 12.163, 0.142, 1.517], [221, 2.21, 10.79, 3.0, 6.153, -0.074, 1.49], [153, -7.137, 1.874, -6.468, -4.652, 0.017, 1.434], [388, -7.835, 1.579, -6.292, -4.424, 0.037, 1.419], [147, -7.36, -6.912, -5.172, -3.835, 0.045, 1.635], [144, 1.89, -12.856, -3.432, -5.165, -0.173, 1.476], [134, 0.34, -17.63, 0.03, -5.16, -0.193, 1.43], [393, 0.06, -17.34, 0.32, -4.836, -0.194, 1.467], [15, -0.66, 24.85, -0.54, 12.15, 0.076, 1.33]]
 let ix=0,eye=1.44
 let aligning=false
 window.angleUpdate=i=>{
@@ -2699,7 +2724,13 @@ window.angleUpdate=i=>{
  let n=({0:0,1:5,5:6,6:7,7:13,8:15,9:11,2:17,3:24,4:23,10:28,11:22,12:21})[i]
  if(n!==undefined){ix=n;$('#hold').textContent=(ix+1)+' / '+poses.length+'  ·  Hold for photo'}
 }
-window.resetEye=i=>{eye=1.44;if(web)angleUpdate(i)}
+window.resetEye=i=>{
+ clear();eye=1.44
+ cam.userData.angle=i===13?76:69
+ cam.fov=cam.aspect<.85?83:cam.userData.angle
+ cam.updateProjectionMatrix()
+ if(web)angleUpdate(i)
+}
 window.preset=i=>{
  ix=(i+poses.length)%poses.length;let [id,X,Z,a,b,P,H]=poses[ix]
  clear();x=X;z=Z;level=ix===30?L:ix>=24?grade(X,Z):ix>=22?L:ix>=17?insideHeight(X,Z):ix===6?(Z-3)*U/3.15:ix>6?U:ix===5?.3:ix===4?.094:0;yaw=Math.atan2(a-X,Z-b);pitch=P;eye=H;aligning=true;info(ix<5?0:ix===5?1:ix===21?12:ix===12?5:ix===17?2:ix===20?2:locate());aligning=false
@@ -2740,7 +2771,7 @@ if(viewQuery.get('from')==='story'){
   }
   const l=Z<3?insideHeight(X,Z):Z>=6.15||X<-.8?U:U*(Z-3)/3.15
   if(X>-5.77&&X<5.77&&Z>-4.78&&Z<11.78&&Y-l>.79&&Y-l<1.95&&Math.abs(el)<60&&fov>35&&fov<90&&
-     !solids.some(([a,b,c,d,h])=>Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)){
+     !blocked(X,Z,l)){
     x=X;z=Z;level=l;eye=Y-l;yaw=az*Math.PI/180;pitch=el*Math.PI/180
     cam.userData.angle=fov;cam.fov=cam.aspect<.85?83:fov;cam.updateProjectionMatrix()
   }
@@ -2753,12 +2784,21 @@ reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
 const vanityGlass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:reflection.texture,color:0xe4e6e4}))
 vanityGlass.rotation.y=-Math.PI/2;vanityGlass.position.set(4.394,U+1.685,6.475);S.add(vanityGlass)
 const reflectionCam=new T.PerspectiveCamera()
-let mirrorLast=''
-function updateGlass(){
+const mirrorFrustum=new T.Frustum(),mirrorVP=new T.Matrix4()
+let mirrorLast='',mirrorAt=-Infinity
+function updateGlass(t){
  if(level<1.52||x<.95||z<4.9||z>9.6||x>=4.34)return
+ // From the bedroom a mirror ray has to pass the en suite doorway.
+ if(z>7.54){
+  const atDoor=Z=>x+(4.394-x)*(z-7.47)/(z-Z)
+  if(atDoor(5.568)>3.23||atDoor(7.382)<2.29)return
+ }
+ cam.updateMatrixWorld()
+ mirrorFrustum.setFromProjectionMatrix(mirrorVP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ if(!mirrorFrustum.intersectsObject(vanityGlass)||t-mirrorAt<66)return
  let key=[x,z,eye,night].join(',')
  if(key===mirrorLast)return
- mirrorLast=key
+ mirrorLast=key;mirrorAt=t
  const near=4.394-x
  reflectionCam.position.set(4.394+near,U+eye,z)
  reflectionCam.rotation.y=Math.PI/2
@@ -3758,11 +3798,12 @@ const updateSun=installDay()
 function tick(t){if(!web)return;updateSun(t);environment(t);turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
-if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}
+if(f||s){eye+=(1.44-eye)*dt*7;stride((f*Math.sin(yaw)+s*Math.cos(yaw))*v,(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}
+if(level===U&&x< -1.87&&z>6.17&&z<8.14&&((current===13)!==(locate()===13)))info(locate())
 patioDoor.rotation.y+=((Math.abs(x+6)<1.32&&Math.abs(z-1.69)<.62?1.56:0)-patioDoor.rotation.y)*(1-Math.exp(-dt*10))
 backDoor.position.x+=((Math.abs(x-2.06)<.91&&Math.abs(z+5.08)<2.32?1.204:2.098)-backDoor.position.x)*(1-Math.exp(-dt*9));greenDoor.rotation.y+=((walkIn||level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
 if(lit){ember.intensity=4+Math.sin(t*.017)*.66;fire.children.forEach((o,i)=>o.scale.y=.49+.23*Math.sin(t*.009+i*5))}
-life(t);flurry(t);marker();updateGlass();render.render(S,cam);requestAnimationFrame(tick)}
+life(t);flurry(t);marker();updateGlass(t);render.render(S,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 }
 </script></html>
