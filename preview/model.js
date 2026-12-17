@@ -1,7 +1,7 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms9',root))
+const file=await fetch(new URL('house.bin?v=rooms10',root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -255,6 +255,8 @@ function draw(){
   const pitchIn=elev*(1-entry)+.52*Math.sin(Math.PI*entry)-entry*pitch*rad
   const r=3.25*Math.pow(radius/3.25,1-entry)
   center.lerp(endPos.clone().addScaledVector(dir,3.25),smooth(entry*1.36))
+  // Keep depth precision on thin trim at the overview distance.
+  cam.near=Math.max(.04,(r-30)*.5)
   cam.position.setFromSphericalCoords(r,Math.PI/2-pitchIn,angle+smooth(entry)*delta).add(center)
   cam.lookAt(center);cam.fov=32+smooth(entry)*(vfov-32)
   const shift=(1-smooth(entry*1.6))
@@ -304,7 +306,7 @@ el('spin').onclick=()=>{stop();az-=Math.PI/4;queue()}
 el('spinR').onclick=()=>{stop();az+=Math.PI/4;queue()}
 el('reset').onclick=()=>{stop();target=1;az=-.83;tilt=.48;zoom=1;queue()}
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,tilt];queue()}
-canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt=Math.max(.13,Math.min(1.29,drag[3]+(e.clientY-drag[1])*.006));queue()}
+canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt=Math.max(.13,Math.min(1.29,drag[3]+(e.clientY-drag[1])*(e.pointerType==='touch'?-.006:.006)));queue()}
 canvas.onlostpointercapture=()=>{drag=null;queue()}
 new ResizeObserver(resize).observe(box)
 {

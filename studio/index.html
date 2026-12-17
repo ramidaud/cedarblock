@@ -740,7 +740,7 @@ disc(-3.63,2.739,-3.25,.009,.622,cream)
 E(-3.63,2.436,-3.25,.749,.319,.749,glow)
 for(let j=1;j<10;j++)E(-3.63,2.276+j*.032,-3.25,.753*Math.sqrt(1-((j-5)/5)**2),.004,.753*Math.sqrt(1-((j-5)/5)**2),'#d2b482')
 light(-3.63,2.309,-3.25,1.22,3.4)
-B(.08,1.53,-4.93,3.51,2.7,.2,cream);B(.08,1.952,-4.8,1.39,1.212,.04,TX.art)
+B(.08,1.59,-4.93,3.51,2.58,.2,cream);B(.08,1.952,-4.8,1.39,1.212,.04,TX.art)
 const sideboard=roomFinish('dining-console',1,2)
 B(.08,.825,-4.54,1.96,.532,.5,fronts)
 B(.08,1.098,-4.54,1.98,.021,.514,sideboard);legs(.08,-4.54,1.88,.45,.31,.3);block(.08,-4.54,2.62,.72,.3)
@@ -756,7 +756,7 @@ B(4.406,.15,.981,3.188,.3,4.038,oakTread)
 B(2.647,.075,.981,.33,.15,4.038,TX.maple)
 for(const [X,H] of [[2.482,.15],[2.812,.3]]){
  B(X,H-.083,.983,.036,.129,4.026,TX.maple)
- B(X-.009,H-.012,.983,.069,.024,4.027,TX.maple)
+ B(X-.009,H-.009,.983,.069,.024,4.027,TX.maple)
  B(X-.018,H-.032,.983,.014,.009,4.027,'#745743')
 }
 B(4.167,.148,-1.236,3.666,.296,.433,TX.maple)
@@ -1392,7 +1392,9 @@ hall(-.737,-.108,9.092,10.52,.216,5.887,tex('floor',11,7))
 wall(.61,9.055,.12,5.887,L,cream,3.192);wall(3.611,6.13,1.794,.128,L,white,3.192)
 wall(3.739,12,1.6,.143,L,grainwall,3.22);wall(-2.68,12,6.62,.14,L,grainwall,3.22)
 ;deck=2
-wall(-.74,12.1,10.52,.19,U,grainwall,2.65)
+// Exterior skin starts at the outer face of the upstairs wall.
+B(-.74,U+1.325,12.1275,10.52,2.65,.135,grainwall)
+B(-.74,U+.06,12.14,10.555,.12,.145,dark)
 ;deck=0
 hall(2.53,3.025,9.061,4.04,.145,5.807,white)
 hall(-2.485,1.19,12.15,5.26,2.38,.2,'#3b3939')
@@ -1455,9 +1457,11 @@ for(let i=0;i<pos.count;i++){
  v*=1-.37*Math.exp(-Math.abs(Z+5)*1.89)
  colors.push(v,v,v)}
 terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();const hill=new T.Mesh(terrain,turf);hill.receiveShadow=true;S.add(hill)
-B(-1,L-.056,16.34,8.32,.113,8.68,tex('asphalt',5,11))
-for(let z of [14.31,17.29,20.33])B(-1,L+.004,z,8.33,.009,.021,'#665c51')
-B(-.92,L+.006,16.34,.013,.009,8.68,'#796f65')
+// The entry apron ends before the maples. Only the garage lane continues.
+for(const [x,z,w,d] of [[-1,14.645,8.32,5.29],[-2.8,21.645,4.72,8.71]])
+ B(x,L-.056,z,w,.113,d,tex('asphalt',w*.6,d*1.25))
+for(const z of [14.31,17.29,20.33,23.37])B(z>18?-2.8:-1,L+.004,z,z>18?4.72:8.32,.009,.021,'#665c51')
+B(-.92,L+.006,14.645,.013,.009,5.29,'#796f65')
 
 for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]])B(-7.57,y-.166,z,3.162,.332,d,tex('pavers',2,3))
 for(let z of [1.72,.52,-2.172,-3.35,-4.558])B(-7.523,grade(-7.523,z)+.002,z,3.057,.008,.012,'#796d61')
@@ -1595,7 +1599,7 @@ for(let j=0;j<9;j++)bush(-5.761+j*.536,-5.492,.861,.51+j%3*.128)
 for(let j=0;j<76;j++){let X=random()*26-13,Z=random()*29-16
  if(Math.abs(X)<9.56&&Z> -12)continue
  bush(X,Z,.7+random()*1.55,.53+random()*1.12,j%3?evergreen:lime)}
-trees.push([-2.66,21.38,.57,6.85],[1.63,21.78,.71,7.1],[-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
+trees.push([.99,21.38,.57,6.85],[4.19,21.78,.71,7.1],[-6.76,16.92,.41,7.1],[-5.39,-13.93,.19,7.8],[6.47,14.91,.415,7.91],[-8.942,1.632,.144,2.79])
 for(let [x,z,w,h] of trees){
  let y=grade(x,z),near=Math.abs(x)<9.9&&z> -15.7
  let foliage=x===-8.942?scarlet:x===-9.18?lacy:x===-7.544?garnet:z>14?(x<0?rust:lime):[evergreen,evergreen,evergreen,lime,lime,rust,garnet][Math.floor(random()*7)]
@@ -1784,8 +1788,8 @@ for(let j=0;j<16;j++){
  for(let i=0;i<coords.length;i+=3)uv.push(.5+coords[i]*.53+coords[i+2]*.31,.53+coords[i+1]*1.5-coords[i+2]*.33)
  rockGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));rockGeo.computeVertexNormals()
  const rockMat=TX.lichen.clone();rockMat.side=T.DoubleSide
- obj(rockGeo,.23,L+.29,22.16,1,1,1,rockMat)
- for(let j=0;j<52;j++){let a=j*2.4; spray(.18+1.22*Math.sin(a),L+.07,21.7+.74*Math.cos(a),.32,j%2?wide:ivy,2)}
+ obj(rockGeo,1.78,L+.29,22.16,1,1,1,rockMat)
+ for(let j=0;j<52;j++){let a=j*2.4; spray(1.68+1.22*Math.sin(a),L+.07,21.7+.74*Math.cos(a),.32,j%2?wide:ivy,2)}
 }
 for(let j=0;j<72;j++){
  let X=-5.2+random()*10.46,Z=-8.28-random()*6.3
@@ -1823,6 +1827,20 @@ for(let [x,z,s] of [[-4.87,-8.4,1],[5.41,-10.64,1.12],[-8.76,.83,.8],[4.19,14.1,
    obj(twig,end.x+R*Math.sin(b),end.y+.29-R*.58+random()*.31,end.z+R*Math.cos(b),.136,.107,.132,[pink,creamFlower,pink,rose][k%4],b)
   }
  }
+}
+// Approximate street and distant verge beyond the walkable lot.
+{
+ const saved=seed, road=TX.asphalt.clone()
+ road.color.set('#686868')
+ B(0,L-.092,29.2,52,.124,6.4,road)
+ const verge=turf.clone();verge.vertexColors=false;B(0,L-.1,42.4,52,.144,20,verge)
+ for(let j=0;j<23;j++){
+  const x=-24+2.18*j,z=35+random()*6,h=5+random()*7,m=[rust,lime,evergreen][j%3]
+  woodLimb(V(x,L-.1,z),V(x+.38,L+h,z),.16+random()*.23)
+  for(let k=0;k<6;k++)spray(x+1.45*Math.cos(k*2.4),L+h*(.6+k*.08),z+Math.sin(k*2.4),3.9,m,3)
+  spray(x,L+.77,z-1.9,2.65,m,4)
+ }
+ seed=saved
 }
 // Preserve the seeded layout of later plantings.
 for(let i=0;i<390;i++)random()
@@ -2471,7 +2489,7 @@ if(x>1.04)return 9
 if(x< -1.9&&z<6.59)return 13
 return 5}
 function move(X,Z){let l=level
- if(Z>20.92&&Z<22.66&&Math.abs(X-.2)<1.93||Z>20.72&&Z<22.36&&Math.abs(X+2.66)<.52)return
+ if(Z>20.92&&Z<22.66&&Math.abs(X-1.68)<1.55||Math.hypot(X-4.19,Z-21.78)<.95)return
 if(Z<3){if(X< -8.788||X>5.769||Z< -18.93)return
 if(X< -6||Z< -5){
  if(X< -6&&Z< -5.19&&Z> -5.71&&Math.abs(X+7.19)>.346)return
@@ -2513,7 +2531,7 @@ cv.onpointermove=e=>{
  if(!drag||lookId!==e.pointerId||locked)return
  let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
  if(focusMode)shift(-dx/innerWidth,-dy/innerHeight)
- else aim(-dx*.005,dy*.004)
+ else aim(-dx*.005,dy*(e.pointerType==='touch'?-.004:.004))
  drag=[e.clientX,e.clientY]
 }
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(lookId===e.pointerId){drag=null;lookId=null}}
@@ -2759,8 +2777,10 @@ function makeLot(){
  lot.add(new T.Mesh(sideGeo,soil))
  let plinth=new T.Mesh(new T.BoxGeometry(20.23,.13,29.03),mat('#584436'))
  plinth.position.set(0,-2.63,4);lot.add(plinth)
- let path=new T.Mesh(new T.BoxGeometry(8.32,.115,6.5),TX.asphalt)
- path.position.set(-1,L-.056,15.25);lot.add(path)
+ for(const [x,z,w,d] of [[-1,14.645,8.32,5.29],[-2.8,17.895,4.72,1.21]]){
+  const path=new T.Mesh(new T.BoxGeometry(w,.115,d),TX.asphalt)
+  path.position.set(x,L-.056,z);lot.add(path)
+ }
  for(let [z,y,d] of [[1.215,0,3.57],[-.766,.15,.392],[-3.16,.3,4.4]]){
   const stone=new T.Mesh(new T.BoxGeometry(3.16,.32,d),TX.pavers);stone.position.set(-7.57,y-.16,z);lot.add(stone)
  }
@@ -2812,7 +2832,7 @@ let paperFans,caseFrame;function assemble(){
  }
  const matShadow=shade.clone();matShadow.opacity=.37
  for(let [x,z,w,d] of [[-.67,8.8,32,24],[0,.1,30,26]]){
- let shadowFlat=new T.Mesh(new T.PlaneGeometry(w,d),matShadow);shadowFlat.position.set(x,-2.77,z);shadowFlat.rotation.x=-Math.PI/2;lot.add(shadowFlat)}
+ let shadowFlat=new T.Mesh(new T.PlaneGeometry(w,d),matShadow);shadowFlat.position.set(x,-2.77-(z>1?.012:0),z);shadowFlat.rotation.x=-Math.PI/2;lot.add(shadowFlat)}
 }
 const introEl=$('#overture'),pauseButton=$('#pauseIntro')
 let intro=false,playTime=0,paused=false,lastTime=0,started=false
@@ -2829,7 +2849,7 @@ function releaseTarget(){
 function prepareTour(){
  if(!intro||!preparing)return
  const size=render.getSize(new T.Vector2())
- lensModel.position.set(-.87,L+1.52,19.51)
+ lensModel.near=.03;lensModel.position.set(-.87,L+1.52,19.51)
  lensModel.rotation.set(pitch,-yaw,0,'YXZ')
  lensModel.aspect=cam.aspect;lensModel.fov=cam.fov;lensModel.clearViewOffset()
  ensureTarget()
@@ -2898,6 +2918,7 @@ function introFrame(t){
  const sight=center.lerp(destination,zoom)
  const distance=1/((1-zoom)/radius+zoom/7.4)
  const heading=origin.sub(V(-.36,9.04-8.07*curve((s-.84)/4.07),3.64)).normalize().lerp(finish.sub(destination).normalize(),zoom).normalize()
+ lensModel.near=Math.max(.03,(distance-30)*.5)
  lensModel.position.copy(sight).addScaledVector(heading,distance);lensModel.lookAt(sight)
  lensModel.aspect=ar
  lensModel.fov=2*Math.atan((span*.5*(1-zoom)+7.4*Math.tan(cam.fov*Math.PI/360)*zoom)/distance)*180/Math.PI
@@ -3495,7 +3516,7 @@ function mountStudy(){
  for(const b of host.querySelectorAll('[data-m]'))b.onclick=()=>show(b.dataset.m)
  orbit.onpointerdown=e=>{grab=[e.clientX,e.clientY,az,tilt];orbit.setPointerCapture(e.pointerId)}
  orbit.onlostpointercapture=()=>grab=null
- orbit.onpointermove=e=>{if(grab){az=grab[2]-(e.clientX-grab[0])*.009;tilt=Math.min(1.23,Math.max(.18,grab[3]+(e.clientY-grab[1])*.006));dirty=true}}
+ orbit.onpointermove=e=>{if(grab){az=grab[2]-(e.clientX-grab[0])*.009;tilt=Math.min(1.23,Math.max(.18,grab[3]+(e.clientY-grab[1])*(e.pointerType==='touch'?-.006:.006)));dirty=true}}
  addEventListener('resize',()=>dirty=true)
  addEventListener('keydown',e=>{
   if(e.key==='Escape'){show('house');return}
@@ -3532,6 +3553,7 @@ function mountStudy(){
   lensModel.position.setFromSphericalCoords(span*1.76,Math.PI/2-tilt,az).add(center)
   lensModel.lookAt(center)
   if(anim){lensModel.position.lerp(cam.position,travel);lensModel.quaternion.slerp(cam.quaternion,travel);lensModel.fov+=(cam.fov-32)*travel}
+  lensModel.near=Math.max(.03,(lensModel.position.distanceTo(center)-30)*.5)
   lensModel.setViewOffset(ar*1000,1000,(wide?-.147:0)*ar*1000*(1-travel),(wide?52:6)*(1-travel),ar*1000,1000)
   lensModel.updateProjectionMatrix()
   if(travel>.89){
