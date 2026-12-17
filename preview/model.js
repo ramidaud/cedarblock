@@ -41,7 +41,7 @@ scene.add(...parts,sun,fill,new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89))
 const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['Entrance',1,1.9,-.6,12,'entry']].map(([title,j,x,y,z,route])=>{
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
-let w,h,angle=-.97,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=1
+let w,h,angle=-.97,elev=.51,k=1,target=1,az=-.97,tilt=.51,raf=0,drag=null,zoom=1
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const essay=document.body.classList.contains('essay')
 const shots=[
@@ -84,7 +84,7 @@ function track(keys,u){
  return b.map((v,i)=>v+(c[i]-v)*t*t*(3-2*t)+.5*t*(1-t)*((1-t)*(c[i]-a[i])-t*(d[i]-v)))
 }
 const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7],end=stops.at(-1)+.94
-let progress=0,requested=0,current=-1,last=0,start=performance.now(),manual=false,paused=reduced,unit=1
+let progress=0,requested=0,current=-1,last=0,start=Infinity,manual=false,paused=reduced,unit=1
 const panel=el('visit'),jump=el('walkNow'),back=el('resume'),page=el('page'),hold=el('revealModel')
 const images=shots.map(([id,route,name],i)=>{
  const img=new Image();img.alt=name+' photographed by Rami Daud in October 2022';img.decoding='async';img.onload=queue;el('prints').append(img)
@@ -248,6 +248,8 @@ function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1650000/Math.max(1,w*h))));renderer.setSize(w,h);queue()
 }
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
+// Let the resting frame paint before the roof lifts, even on slow GPUs.
+requestAnimationFrame(()=>{start=performance.now()+250;queue()})
 box.classList.add('ready');el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 

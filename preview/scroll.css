@@ -1,16 +1,28 @@
 html{--head:76px}
 body.essay{--g:#262622;--p:#f8f5ee;--accent:#b8401b;--s:5vw}
-.essay header{height:var(--head);padding:0 var(--s)}
+header{height:var(--head);box-sizing:border-box}
+.essay header{padding:0 var(--s)}
 .essay .logo{font:650 19px system-ui;letter-spacing:-.045em}
 .essay .logo span{font-weight:400;opacity:.62}
 #journey.active{height:calc(100svh - var(--head) + 1200svh)}
 .essay #journey.active{height:calc(100svh - var(--head) + 1710svh)}
-#journey.active #stage{top:var(--head);height:calc(100svh - var(--head));min-height:0}
+#journey #stage{position:sticky;top:var(--head);height:calc(100svh - var(--head));min-height:0}
 #journey #stage{background:radial-gradient(ellipse at 62% 44%,#fffdf6,#e5decd);isolation:isolate}
 #journey #stage:before{display:none}
 #journey #stage #space,#journey #stage #prints{position:absolute;inset:0;mask-image:none;border-radius:0;overflow:hidden}
 #journey #space canvas{inset:0;width:100%;height:100%}
-#journey #stage #space:not(.ready) #poster{object-fit:contain;width:100%;height:100%}
+/* Transparent square rendered at span 46.6. Match model.js startSpan
+   and setViewOffset before the renderer or model has loaded. */
+#journey #stage #space{container-type:size}
+#journey #stage #space #poster{
+ inset:auto;left:calc(var(--cx,50%) - var(--span) / 2);top:calc(var(--cy,54.6%) - var(--span) / 2);margin:0;
+ width:var(--span);--span:min(calc(100cqh * 46.6 / 45),calc(100cqw * 46.6 / 37));
+ height:auto;aspect-ratio:1;max-width:none;max-height:none;pointer-events:none;
+ mix-blend-mode:normal;mask-image:none;transition:opacity .14s ease-out
+}
+@media (min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape){
+ #journey #stage #space #poster{--cx:65.5%;--cy:45.8%;--span:min(100cqh,calc(100cqw * 46.6 / 43))}
+}
 #journey #stage #prints img{object-fit:contain;background:#141716;transform-origin:center}
 #journey #stage.travel #space{background:#111813}
 #stage.travel:after{content:"";position:absolute;inset:0;background:linear-gradient(#12100850,transparent 22%,transparent 53%,#101009de);pointer-events:none}
