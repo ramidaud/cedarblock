@@ -1,7 +1,7 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms5',root))
+const file=await fetch(new URL('house.bin?v=rooms7',root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -37,7 +37,8 @@ for(const [j,g,m,matrix,instances,colors] of data.objects){
 }
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
 sun.position.set(-5,10,4);fill.position.set(4,4,-6)
-scene.add(...parts,sun,fill,new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89))
+const skyFill=new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89),dayBlue=new T.Color(0xd2e7ff),groundBlue=new T.Color(0x898ca3)
+scene.add(...parts,sun,fill,skyFill)
 const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['Entrance',1,1.9,-.6,12,'entry']].map(([title,j,x,y,z,route])=>{
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
@@ -66,8 +67,8 @@ const rad=Math.PI/180
 const lenses=[
  [.657,1.356,2.353,-30.31,1.49,61,1.501],
  [1.502,1.42,2.202,41.825,.154,59.38,1.501],
- [2.038,1.51,-3.681,140.8,-7.56,55,1.501],
- [.27,1.65,-3.35,270,0,69,1.501],
+ [2.76,1.535,-3.855,147.72,-7.75,55,1.501],
+ [1.505,1.644,-3.774,273.55,2,60.5,1.501],
  [.45,3.124,8.94,137.6,-14.78,57,1.501],
  [2.907,3.034,7.116,41.1,-6.36,69,1.501],
  [-4.52,2.661,11.514,19.42,.86,48,2.061],
@@ -76,7 +77,7 @@ const lenses=[
 const paths=[
  [lenses[0],[.95,1.39,2.38,5,0,64,1.5],lenses[1]],
  [lenses[1],[1.52,1.43,.77,38,-4,66,1.5],[1.66,1.48,-1.04,57,-6,67,1.5],[1.72,1.73,-2.2,103,-8,65,1.5],lenses[2]],
- [lenses[2],[1.21,1.58,-3.38,192,-3,67,1.5],lenses[3]],
+ [lenses[2],[1.96,1.585,-3.454,206,-3,65,1.5],lenses[3]],
  [lenses[3],[.83,1.71,-2.15,236,-5,70,1.5],[.58,1.46,-.77,193,-3,69,1.5],[.18,1.48,1.91,176,8,68,1.5],[.1,1.57,3.15,180,14,69,1.5],[.1,2.34,4.7,180,12,67,1.5],[.12,3,6.27,179,1,66,1.5],[.12,3.04,7.52,174,-5,64,1.5],lenses[4]],
  [lenses[4],[1.19,3.05,8.93,101,-8,67,1.5],[2.61,3.05,8.6,46,-5,68,1.5],[2.75,3.05,7.57,9,-3,67,1.5],lenses[5]],
  [lenses[5],[2.73,3.05,7.92,14,-3,70,1.5],[2.39,3.05,8.7,-58,-5,68,1.5],[.55,3.08,8.64,-22,-3,70,1.5],[.12,3.05,7.52,-5,-6,69,1.5],[-.12,3.05,6.78,-70,-4,72,1.5],[-1.49,3.04,6.76,-104,-3,72,1.5],[-2.31,3.03,6.88,-149,-4,71,1.5],[-2.31,2.98,7.88,-181,-5,70,1.5],[-2.47,2.94,8.98,-145,-9,69,1.6],[-2.61,2.9,10.76,-85,-9,66,1.8],[-3.87,2.74,11.26,-25,-6,60,1.98],lenses[6]],
@@ -176,7 +177,7 @@ function draw(){
   el('name').textContent=essay?headline:name
   el('note').textContent=essay?note:guest
   el('step').textContent='0'+(i+1)+' / 08   ·   '+(essay?name:'CedarBlock')
-  el('frameNo').textContent='Oct 2022   /   '+String(id).padStart(5,'0')
+  if(essay)el('frameNo').textContent='Oct 2022   /   '+String(id).padStart(5,'0')
   el('go').href=jump.href=new URL('../studio/#'+route,root)
   ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
  }
@@ -192,14 +193,28 @@ function draw(){
  const reveal=peeking?0:dissolve
  image.style.opacity=reveal
  hold.hidden=dissolve<.95
- el('frameNo').hidden=reveal<.85
+ el('frameNo').hidden=(essay?reveal:dissolve)<.85
+ if(!essay && dissolve>=.85){
+  const label=peeking?'3D model':'House photo · Oct 2022'
+  if(el('frameNo').textContent!==label)el('frameNo').textContent=label
+ }
  el('restart').hidden=q<end-.32
  el('introCopy').style.opacity=smooth((t+.21)/.29)*(i===7?1:1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
  const ar=cam.aspect,wide=(!embedded||lead)&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
  const fit=Math.max(ar/aspect,aspect/ar)
- image.style.transform='scale('+(1+(fit-1)*(1-smooth((t-.43)/.36)*(i===7?1:1-smooth((t-.83)/.16))))+')'
+ // Keep the lens and the print registered while the frame opens to the full photograph.
+ const framing=1+(fit-1)*(1-smooth((t-.12)/.42)*(i===7?1:1-smooth((t-.91)/.22)))
+ image.style.transform='scale('+framing+')'
+ const inset=50*(1-framing/fit)
+ canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
+ const kitchen=smooth((q-3.38)/.45)*(1-smooth((q-7.04)/.68))
+ sun.color.set(0xffe2ae).lerp(dayBlue,kitchen)
+ skyFill.groundColor.set(0xc6aea1).lerp(groundBlue,kitchen)
+ skyFill.color.set(0xfff9ed).lerp(dayBlue,kitchen)
+ sun.intensity=2.06-.64*kitchen
+ fill.intensity=.65+.21*kitchen
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
  if(!manual){
@@ -222,7 +237,7 @@ function draw(){
  const radius=startSpan*1.76/zoom
  center.set(-.36,1.6+6.55*k,4)
  cam.clearViewOffset();cam.near=.04;cam.fov=32
- const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.min(1,aspect/ar))/rad
+ const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.max(1,aspect/ar)/framing)/rad
  endPos.set(x,y,z);dir.set(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
  if(entry<1&&!reduced||entry===0){
   const lift=smooth(entry*3)*(1-smooth((entry-.78)/.22))
