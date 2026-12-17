@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#16392d">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14251f">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ec">
 <link rel="icon" href="assembly.jpg"><title>CedarBlock • A mid-century stay in West Akron, Ohio</title>
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
@@ -14,7 +16,7 @@ if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
  root.style.scrollBehavior='auto'
  addEventListener('pageshow',()=>requestAnimationFrame(()=>root.style.removeProperty('scroll-behavior')),{once:true})
 }
-</script><link rel="stylesheet" href="scroll.css?v=14"></head>
+</script><link rel="stylesheet" href="scroll.css?v=15"></head>
 <body id="home">
 <header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
 <nav id="menu" aria-label="Main sections"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>

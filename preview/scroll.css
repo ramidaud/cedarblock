@@ -232,3 +232,41 @@ html.embedded,html.embedded body{--head:0px;overflow:hidden;margin:0;padding:0}
 }
 @media(max-height:710px) and (orientation:portrait){#floorRooms h2{display:none}#floorTabs{bottom:112px}}
 @media(max-height:580px) and (orientation:landscape){#floorRooms button{height:34px;font-size:14px}#floorRooms h2{font-size:28px;margin-bottom:4px}}
+
+/* Pair the opening copy with its background, even before WebGL starts.
+   Leave the portfolio embed and the scene's clock independent of device appearance. */
+:where(html:not(.embedded)) #home{--opening-ink:#163b32;--rail:#faf8efd9}
+:where(html:not(.embedded)) #home #lead p{text-wrap:balance}
+@media(max-width:880px) and (orientation:portrait){
+ :where(html:not(.embedded)) #home #dock:before{content:"";position:absolute;inset:-2px -12px;z-index:-1;background:var(--rail);border-radius:30px;pointer-events:none}
+}
+:where(html:not(.embedded)) #home #stage :is(#lead,#dock,#floorRooms){color:var(--opening-ink,#163b32)}
+:where(html:not(.embedded)) #home #lead :is(h1,p,.scroll),:where(html:not(.embedded)) #home #dock button{color:inherit}
+@media (prefers-color-scheme:dark){
+ html:not(.embedded):has(#home){color-scheme:dark;background:#14251f;color:#fff9ed}
+  :where(html:not(.embedded)) #home{
+  --opening-ink:#fff9ed;--rail:#14251fe6;--surface:#14251f;--panel:#22372e;--mint:#d7efde;
+  --accent:#ff946d;--rule:#d7efde40;
+  background:var(--surface);color:var(--opening-ink)
+ }
+ :where(html:not(.embedded)) #home :is(header,footer,header nav,#houseCard){background:var(--surface);color:var(--opening-ink)}
+ :where(html:not(.embedded)) #home #toggle span{background:var(--mint)}
+ :where(html:not(.embedded)) #home #journey #stage{background:radial-gradient(ellipse at 62% 45%,#38443a,#192b24 72%,#14251f)}
+ :where(html:not(.embedded)) #home #stage #lead p{color:#e1e9dc}
+ :where(html:not(.embedded)) #home #stage #lead .scroll{color:var(--mint)}
+ :where(html:not(.embedded)) #home #layers{accent-color:var(--accent)}
+ :where(html:not(.embedded)) #home :is(header .solid,#stage #lead #startStory,#walkNow,#floorTabs [aria-pressed=true],#storyHead #soundscape[aria-pressed=true],#spot .solid,#filters [aria-pressed=true],#places [aria-pressed=true] span){
+  background:var(--mint);color:#112d23
+ }
+ :where(html:not(.embedded)) #home #floorTabs,:where(html:not(.embedded)) #home #tools,:where(html:not(.embedded)) #home #storyHead :is(#stopMotion,#soundscape,#lightMode){
+  background:#192c25f5;color:var(--opening-ink);border:1px solid var(--rule)
+ }
+ :where(html:not(.embedded)) #home #floorTabs button[aria-pressed=false]{color:var(--opening-ink)}
+ :where(html:not(.embedded)) #home #floorTabs button[aria-pressed=false]:hover{background:#ffffff15}
+ :where(html:not(.embedded)) #home #floorRooms button{border-color:var(--rule)}
+ :where(html:not(.embedded)) #home #floorRooms button.hot{color:var(--accent)}
+ :where(html:not(.embedded)) #home :is(.facts,#reviews,#planner,#places span){background:var(--panel);color:var(--opening-ink)}
+ :where(html:not(.embedded)) #home #places button:not([aria-pressed=true]) span{background:#355245}
+ :where(html:not(.embedded)) #home :is(#map,#pins a){color:#163b32;color-scheme:light}
+ :where(html:not(.embedded)) #home #map .dot{color:white}
+}
