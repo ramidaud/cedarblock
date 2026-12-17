@@ -58,7 +58,8 @@ const shots=[
  [245,'queen','Main bedroom','Upstairs, the light changes','I matched the high windows to the headboard and rebuilt the folds at the foot of the bed. The light on the original fabric is still softer.','A queen bed sits below the high windows, opposite a writing desk.'],
  [257,'ensuite','En suite','A second viewpoint','The doorway in the bedroom photograph gave me a starting point. This reverse angle helped place the vanity and shower.','The wood vanity and striped shower curtain are just off the main bedroom.'],
  [296,'mountain','Mountain Room','The missing corner','An early model put the doorway right beside the bed. Looking through the adjoining frames, I found the mural continued past it. The exact recess is still an estimate.','A painted mountain range spans the twin beds. The desk is tucked around the corner.'],
- [287,'daybed','Daybed room','Back to the photographs','The photographs tell me what was in each frame. The model lets me test what might have been between them. Its dimensions remain estimates.','A white daybed, reading chair and high windows make this the quiet end of the upstairs hall.']
+ [287,'daybed','Daybed room','Back to the photographs','The photographs tell me what was in each frame. The model lets me test what might have been between them. Its dimensions remain estimates.','A white daybed, reading chair and high windows make this the quiet end of the upstairs hall.'],
+ [393,'dusk','Garden','Looking back at the house','From the wooded slope you can see how the house sits below the hill. Overlapping outdoor photographs were how the slope was estimated.','Look back from the wooded slope to see how the house sits below the hill.']
 ]
 const story=el('story'),journey=el('journey'),stage=el('stage'),header=document.querySelector('header'),brand=header.querySelector('.logo')
 const miniature=document.createElement('canvas')
@@ -73,7 +74,8 @@ const lenses=[
  [.45,3.124,8.94,137.6,-14.78,57,1.501],
  [2.907,3.034,7.116,41.1,-6.36,69,1.501],
  [-4.52,2.661,11.514,19.42,.86,48,2.061],
- [-3.254,2.622,4.401,216.5,-2.92,52,1.501]
+ [-3.254,2.622,4.401,216.5,-2.92,52,1.501],
+ [-.4,5.4,-15.6,181,-10,80,1.501]
 ]
 const paths=[
  [lenses[0],[.95,1.39,2.38,5,0,64,1.5],lenses[1]],
@@ -82,14 +84,17 @@ const paths=[
  [lenses[3],[.83,1.71,-2.15,236,-5,70,1.5],[.58,1.46,-.77,193,-3,69,1.5],[.18,1.48,1.91,176,8,68,1.5],[.1,1.57,3.15,180,14,69,1.5],[.1,2.34,4.7,180,12,67,1.5],[.12,3,6.27,179,1,66,1.5],[.12,3.04,7.52,174,-5,64,1.5],lenses[4]],
  [lenses[4],[1.19,3.05,8.93,101,-8,67,1.5],[2.61,3.05,8.6,46,-5,68,1.5],[2.75,3.05,7.57,9,-3,67,1.5],lenses[5]],
  [lenses[5],[2.73,3.05,7.92,14,-3,70,1.5],[2.39,3.05,8.7,-58,-5,68,1.5],[.55,3.08,8.64,-22,-3,70,1.5],[.12,3.05,7.52,-5,-6,69,1.5],[-.12,3.05,6.78,-70,-4,72,1.5],[-1.49,3.04,6.76,-104,-3,72,1.5],[-2.31,3.03,6.88,-149,-4,71,1.5],[-2.31,2.98,7.88,-181,-5,70,1.5],[-2.47,2.94,8.98,-145,-9,69,1.6],[-2.61,2.9,10.76,-85,-9,66,1.8],[-3.87,2.74,11.26,-25,-6,60,1.98],lenses[6]],
- [lenses[6],[-3.52,2.79,11.26,57,-4,65,1.55],[-2.61,2.94,10.83,31,-7,67,1.5],[-2.51,3,9.28,6,-5,69,1.5],[-2.31,3,8.05,-16,0,69,1.5],[-2.36,3,6.79,-85,-5,69,1.5],[-3.32,2.98,6.74,-82,-14,64,1.5],[-3.49,2.91,5.53,-112,-13,64,1.5],[...lenses[7].slice(0,3),-143.5,-2.92,52,1.501]]
+ [lenses[6],[-3.52,2.79,11.26,57,-4,65,1.55],[-2.61,2.94,10.83,31,-7,67,1.5],[-2.51,3,9.28,6,-5,69,1.5],[-2.31,3,8.05,-16,0,69,1.5],[-2.36,3,6.79,-85,-5,69,1.5],[-3.32,2.98,6.74,-82,-14,64,1.5],[-3.49,2.91,5.53,-112,-13,64,1.5],[...lenses[7].slice(0,3),-143.5,-2.92,52,1.501]],
+ [lenses[7],[-3,4.3,3.6,208,-14,60,1.5],[-2,9,-1,195,-38,58,1.5],[-.6,8.2,-9.5,184,-22,62,1.5],[-.2,5.7,-14.6,180,-12,72,1.5],lenses[8]]
 ]
 function track(keys,u){
  const n=keys.length-1,x=u*n,j=Math.min(n-1,Math.floor(x)),t=x-j
  const a=keys[Math.max(0,j-1)],b=keys[j],c=keys[j+1],d=keys[Math.min(n,j+2)]
  return b.map((v,i)=>v+(c[i]-v)*t*t*(3-2*t)+.5*t*(1-t)*((1-t)*(c[i]-a[i])-t*(d[i]-v)))
 }
-const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7],end=stops.at(-1)+.94
+const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7,22.3],lastStop=stops.length-1
+// After the garden the camera pulls back out and the house comes apart again, mirroring the opening.
+const outroA=stops[lastStop]+1.25,outroB=outroA+1.8,end=outroB+5.2
 let progress=0,requested=0,current=-1,last=0,start=Infinity,manual=false,paused=reduced,unit=1
 const panel=el('visit'),jump=el('walkNow'),back=el('resume'),page=el('page'),hold=el('revealModel')
 const images=shots.map(([id,route,name],i)=>{
@@ -148,7 +153,9 @@ document.addEventListener('click',e=>{
 let peeking=false
 function peek(value){peeking=value;hold.setAttribute('aria-pressed',value);hold.textContent=value?'Show photo':'Show model';queue()}
 hold.onclick=()=>peek(!peeking)
-el('startStory').onclick=()=>seek(stops[0]+.12)
+// After the pull-out the title is back on screen; its button then returns to the start, standing in for Back to the house.
+let ended=false
+el('startStory').onclick=()=>seek(ended?0:stops[0]+.12)
 el('restart').onclick=()=>seek(0)
 const pause=el('stopMotion')
 function halt(value){paused=value;fans.pause(value);pause.textContent=value?'▷':'Ⅱ';pause.setAttribute('aria-label',value?'Play motion':'Pause motion');queue()}
@@ -161,14 +168,15 @@ function draw(){
  const diff=requested-progress
  if(reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
  else {progress+=f*diff;queue()}
- const q=miniature.hidden?progress:0,entry=smooth((q-1.08)/.97)
- const on=q>1.16
+ const q=miniature.hidden?progress:0,out=smooth((q-outroA)/(outroB-outroA)),entry=q<outroA?smooth((q-1.08)/.97):1-out
+ const on=q>1.16&&q<outroA+.9
+ if((q>=outroA+.9)!==ended){ended=q>=outroA+.9;el('startStory').innerHTML=ended?'Back to the start &nbsp; ↑':'Scroll to assemble &nbsp; ↓'}
  el('walkNow').classList.toggle('visible',q<end||stage.getBoundingClientRect().bottom>header.offsetHeight+75);if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
- stage.style.setProperty('--travel',smooth((q-.78)/.44))
+ stage.style.setProperty('--travel',smooth((q-.78)/.44)*(1-smooth((q-outroA-.3)/.8)))
  stage.style.setProperty('--page',q/end)
- stage.style.setProperty('--inside',smooth((q-1.46)/.47))
+ stage.style.setProperty('--inside',smooth((q-1.46)/.47)*(1-smooth((q-outroA)/.6)))
  let i=0
- while(i<7&&q>(stops[i]+1.14+stops[i+1])*.5)i++
+ while(i<lastStop&&q>(stops[i]+1.14+stops[i+1])*.5)i++
  if(i!==current){
   if(current>=0)images[current].style.opacity=0
   current=i
@@ -177,19 +185,19 @@ function draw(){
   report('room',{route,name})
   el('name').textContent=essay?headline:name
   el('note').textContent=essay?note:guest
-  el('step').textContent='0'+(i+1)+' / 08   ·   '+(essay?name:'CedarBlock')
+  el('step').textContent='0'+(i+1)+' / 0'+shots.length+'   ·   '+(essay?name:'CedarBlock')
   if(essay)el('frameNo').textContent='Oct 2022   /   '+String(id).padStart(5,'0')
   el('go').href=jump.href=new URL('../studio/#'+route,root)
   ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
  }
  let pose=lenses[i]
- for(let j=0;j<7;j++){
+ for(let j=0;j<lastStop;j++){
   const a=stops[j]+1.13,b=stops[j+1]
   if(q>a&&q<b)pose=reduced?lenses[i]:track(paths[j],smooth((q-a)/(b-a)))
  }
  walkPose=pose!==lenses[i]?pose:null
  const t=q-stops[i],image=images[i]
- const dissolve=image.complete&&image.naturalWidth?smooth((t-.21)/.32)*(i===7?1:1-smooth((t-.91)/.22)):0
+ const dissolve=image.complete&&image.naturalWidth?smooth((t-.21)/.32)*(1-smooth((t-.91)/.22)):0
  if(dissolve===0&&peeking)peek(false)
  const reveal=peeking?0:dissolve
  image.style.opacity=reveal
@@ -200,13 +208,13 @@ function draw(){
   if(el('frameNo').textContent!==label)el('frameNo').textContent=label
  }
  el('restart').hidden=q<end-.32
- el('introCopy').style.opacity=smooth((t+.21)/.29)*(i===7?1:1-smooth((t-1.02)/.25))
+ el('introCopy').style.opacity=smooth((t+.21)/.29)*(1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
  const ar=cam.aspect,wide=(!embedded||lead)&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
  const fit=Math.max(ar/aspect,aspect/ar)
  // Keep the lens and the print registered while the frame opens to the full photograph.
- const framing=1+(fit-1)*(1-smooth((t-.12)/.42)*(i===7?1:1-smooth((t-.91)/.22)))
+ const framing=1+(fit-1)*(1-smooth((t-.12)/.42)*(1-smooth((t-.91)/.22)))
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
@@ -219,8 +227,8 @@ function draw(){
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
  if(!manual){
-  k=1-smooth((q-.025)/.87);target=k
-  az=-.97+.46*smooth(q/1.08);tilt=.51-.14*smooth(q/1.08)
+  k=Math.max(1-smooth((q-.025)/.87),smooth((q-outroA-.55)/1.1));target=k
+  az=-.97+.46*smooth(q/1.08)-.9*smooth((q-outroA)/(end-outroA));tilt=.51-.14*smooth(q/1.08)+.1*smooth((q-outroA)/1.8)
  }
  const u=reduced?1:1-Math.exp(-dt*.008)
  k+=(target-k)*u;angle+=(az-angle)*u;elev+=(tilt-elev)*u
@@ -283,7 +291,7 @@ if(embedded)window.addEventListener('message',e=>{
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
-box.classList.add('ready');report('ready',{paused,stops,end});el('dock').hidden=el('tools').hidden=false
+box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB]});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
 function stop(){manual=true}
