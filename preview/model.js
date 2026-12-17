@@ -75,7 +75,7 @@ const lenses=[
  [2.907,3.034,7.116,41.1,-6.36,69,1.501],
  [-4.52,2.661,11.514,19.42,.86,48,2.061],
  [-3.254,2.622,4.401,216.5,-2.92,52,1.501],
- [-.4,5.4,-15.6,181,-10,80,1.501]
+ [.06,4.616,-17.34,178.809,-11.115,69,1.5]
 ]
 const paths=[
  [lenses[0],[.95,1.39,2.38,5,0,64,1.5],lenses[1]],
@@ -102,7 +102,15 @@ const images=shots.map(([id,route,name],i)=>{
  const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name);button.title=name
  button.onclick=()=>seek(stops[i]+.75);el('chapters').append(button);return img
 })
+// The miniature lot ends at z=-10.5. Use a full Studio render from preset
+// 29 at the fixed garden stop, keeping the live camera for the fly-out.
+const garden=new Image()
+garden.alt='Autumn dusk render from the hillside in the 3D walkthrough'
+garden.decoding='async'
+garden.onload=queue
+el('prints').prepend(garden)
 function load(i){
+ if(i===lastStop&&!garden.src)garden.src=new URL('garden-dusk.webp',root)
  if(images[i]&&!images[i].src)images[i].src=new URL('../assets/'+shots[i][0]+'.jpg',root)
 }
 load(0)
@@ -218,6 +226,13 @@ function draw(){
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
+ const gardenIn=smooth((q-stops[lastStop]+.76)/.52)
+ const gardenOut=smooth((q-outroA)/.48)
+ const gardenMix=garden.naturalWidth?gardenIn*(1-gardenOut):0
+ garden.style.opacity=gardenMix
+ if(gardenMix){
+  garden.style.transform='scale('+framing*(1+.12*(1-gardenIn)-.12*gardenOut)+')'
+ }
  const kitchen=smooth((q-3.38)/.45)*(1-smooth((q-7.04)/.68))
  sun.color.set(0xffe2ae).lerp(dayBlue,kitchen)
  skyFill.groundColor.set(0xc6aea1).lerp(groundBlue,kitchen)
@@ -263,7 +278,7 @@ function draw(){
   cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
  cam.updateProjectionMatrix()
- fans(now);if(!miniature.hidden||reveal<1)renderer.render(scene,cam)
+ fans(now);if(!miniature.hidden||(reveal<1&&gardenMix<1))renderer.render(scene,cam)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
   ctx.clearRect(0,0,144,144);ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)
