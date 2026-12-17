@@ -192,7 +192,7 @@ function vanity(active){
  if(glass)glass.visible=active
  if(!active)return
  if(!mirror){
-  mirror=new T.WebGLRenderTarget(448,304)
+  mirror=new T.WebGLRenderTarget(touchScreen?288:448,touchScreen?192:304)
   mirror.texture.repeat.x=-1;mirror.texture.offset.x=1
   glass=new T.Mesh(new T.PlaneGeometry(1.814,1.208),new T.MeshBasicMaterial({map:mirror.texture,color:0xe4e6e4}))
   glass.rotation.y=-Math.PI/2;glass.position.set(4.394,3.305,6.475);parts[3].add(glass)
@@ -205,10 +205,19 @@ function vanity(active){
  reflectedCam.position.set(4.394+near,y,z);reflectedCam.rotation.y=Math.PI/2
  reflectedCam.projectionMatrix.makePerspective(z-7.382,z-5.568,3.909-y,2.701-y,near+.021,125)
  reflectedCam.projectionMatrixInverse.copy(reflectedCam.projectionMatrix).invert()
- if(yard){yard.visible=true;parts[0].visible=false;sky.position.copy(cam.position)}
- glass.visible=false;renderer.setRenderTarget(mirror);renderer.render(scene,reflectedCam)
- if(yard){yard.visible=false;parts[0].visible=true}
- renderer.setRenderTarget(null);glass.visible=true
+ // Match the garden blend pass. A different fog/light combination here
+ // would compile a second set of house shaders on entering the bathroom.
+ const previousFog=scene.fog
+ if(yard){yard.visible=true;parts[0].visible=false;sky.position.copy(cam.position);scene.fog=duskFog}
+ glass.visible=false
+ try{
+  renderer.setRenderTarget(mirror)
+  renderer.render(scene,reflectedCam)
+ }finally{
+  renderer.setRenderTarget(null);glass.visible=true
+  scene.fog=previousFog
+  if(yard){yard.visible=false;parts[0].visible=true}
+ }
 }
 
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
@@ -390,6 +399,7 @@ function yardMaterial(m,kind,index){
 }
 let litter
 async function grow(){
+ if(loading)return
  loading=true
  try{
   const loader=new T.TextureLoader()
@@ -405,6 +415,20 @@ async function grow(){
   const warm=new T.PointLight(0xffcf89,5,6,2)
   warm.position.set(-3.5,2.18,-3.85);yard.add(warm);porch.push(warm)
   scene.add(yard);yard.visible=false
+  // Prepare both screen and offscreen variants. A fast swipe can skip the
+  // driveway blend and make the mirror the first offscreen render.
+  if(touchScreen&&renderer.extensions.has('KHR_parallel_shader_compile')){
+   yard.visible=true;scene.fog=duskFog
+   const probe=new T.WebGLRenderTarget(1,1)
+   try{
+    renderer.compileAsync(scene,cam).catch(err=>console.warn('Garden shaders',err))
+    renderer.setRenderTarget(probe)
+    renderer.compileAsync(scene,cam).catch(err=>console.warn('Reflection shaders',err))
+   }finally{
+    renderer.setRenderTarget(null);probe.dispose()
+    scene.fog=null;yard.visible=false
+   }
+  }
   readyTime=performance.now();queue()
  }catch(err){console.warn('Garden unavailable',err)}
 }
@@ -719,7 +743,8 @@ function draw(){
   }else if(flight.p<1)queue()
  }
  const diff=requested-progress
- if(reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
+ // Native touch scrolling already supplies momentum. Track it in this frame.
+ if(touchScreen||reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
  else {progress+=f*diff;queue()}
  const raw=miniature.hidden?progress:0
  const arriving=front&&raw<stops[0]+approach
@@ -765,7 +790,12 @@ function draw(){
   const a=stops[j]+1.13,b=stops[j+1]
   if(q>a&&q<b)pose=reduced?lenses[i]:track(paths[j],smooth((q-a)/(b-a)))
  }
- if(arriving)pose=raw<=2.53||reduced?drive:track(approachPath,(raw-2.53)/2.77)
+ // Start moving as the orbit lands, then rejoin the timed door approach.
+ const landed=touchScreen?1.88:2.53
+ if(arriving){
+  const pathTime=raw<2.88?(raw-landed)*.35/(2.88-landed):raw-2.53
+  pose=raw<=landed||reduced?drive:track(approachPath,pathTime/2.77)
+ }
  hinge.rotation.y=arriving?1.56*smooth((raw-2.78)/.38)*(1-smooth((raw-3.69)/.35)):0
  walkPose=pose!==lenses[i]?pose:null
  const t=q-stops[i],image=images[i]
@@ -845,7 +875,8 @@ function draw(){
   az=-.97+.46*smooth(q/1.08)-.9*smooth((q-outroA)/(end-outroA));tilt=.51-.14*smooth(q/1.08)+.1*smooth((q-outroA)/1.8)
  }
  const u=reduced?1:1-Math.exp(-dt*.008)
- k+=(target-k)*u;angle+=(az-angle)*u;elev+=(tilt-elev)*u
+ const orbitStep=touchScreen&&!manual&&!flight?1:u
+ k+=(target-k)*orbitStep;angle+=(az-angle)*orbitStep;elev+=(tilt-elev)*orbitStep
  if(Math.abs(target-k)+Math.abs(az-angle)+Math.abs(tilt-elev)>.002)queue()
  if(!manual||document.activeElement!==slider)slider.value=Math.round(k*100)
  // The first crest retains the original 7.46 m separation. Rest at 5.72 m.
@@ -864,7 +895,7 @@ function draw(){
  const matchFov=2*Math.atan(Math.tan(fov*rad/2)*Math.max(1,aspect/ar)/framing)/rad
  const vfov=arriving?fov+(matchFov-fov)*smooth((raw-4.72)/.58):matchFov
  endPos.set(x,y,z);dir.set(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
- if(arriving&&raw<=2.53){
+ if(arriving&&raw<=landed){
   const u=reduced?Number(raw>1.24):smooth((raw-.93)/.95)
   const r=10*Math.pow(radius/10,1-u)
   center.lerp(endPos.clone().addScaledVector(dir,10),u)
@@ -931,7 +962,7 @@ function draw(){
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 function resize(){
  w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix()
- const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt((touchScreen?730000:1650000)/Math.max(1,w*h)))
+ const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt((touchScreen?540000:1650000)/Math.max(1,w*h)))
  if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio){
   renderer.setDrawingBufferSize(w,h,ratio)
  }
@@ -951,6 +982,7 @@ if(embedded)window.addEventListener('message',e=>{
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
+if(touchScreen&&front)setTimeout(grow,350)
 lightRooms().catch(err=>console.warn('Room lighting',err))
 el('modelWait')?.remove();box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB]});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
