@@ -266,6 +266,7 @@ window.cedarTime=value=>{if(panel.open)clock.value=value}
 window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
 const porchGlow={value:0},morning={value:0},breeze={value:0},twilight={value:0},porch=[]
 const foliage={value:2}
+cedarLounge(T,parts[2],interiorDay,foliage,queue)
 let drift,animateGarden=false
 const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(0x997c83)
 // The hill and the miniature share one camera. Stream the Studio landscape

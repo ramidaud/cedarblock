@@ -129,4 +129,135 @@ const cedarFloorFinish=`
    }
   }
  }
+ // West glazing and side patio. The window return lights the plaster
+ // and catches fibers facing the garden without lifting the shadow seams.
+ if(P.x<1.7&&P.x> -6.07&&P.y>-.025&&P.y<3.05&&P.z> -4.99&&P.z<2.98){
+  float west=exp(-.38*abs(P.z+4.9))*smoothstep(.9,3.,-P.x);
+  float side=exp(-.39*abs(P.x+5.94))*(1.-smoothstep(1.3,3.,abs(P.z)));
+  float indirect=side*(.38+.62*max(0.,-N.x))+west*(.42+.58*max(0.,-N.z));
+  vec3 blueSky=vec3(.61,.79,1.02)*interiorDay;
+  outgoingLight+=blueSky*indirect*(.37*diffuseColor.rgb+.069);
+  if(P.y>2.27){
+   // Broad specular return along the satin boards between beams.
+   float sheen=exp(-.8*abs(P.x+3.5))+.59*exp(-.61*abs(P.z+2.23));
+   outgoingLight+=interiorDay*vec3(.119,.112,.101)*sheen*max(0.,-N.y);
+  }
+  if(P.x< -1.76&&P.x> -4.98&&P.z> -1.02&&P.z<-.125&&P.y>.19&&P.y<.9){
+   float across=fract((P.x+4.9225)/1.035);
+   float gap=min(across,1.-across);
+   float seam=exp(-47.*gap)+.66*exp(-36.*abs(P.y-.354));
+   float front=smoothstep(-.55,-.14,P.z);
+   float roll=exp(-32.*abs(P.y-.328));
+   float yarn=dot(P,vec3(470.,938.,371.));
+   float grain=sin(yarn)*exp(-.35*fwidth(yarn));
+   outgoingLight*=vec3(1.03,.958,.94)*(.99-.36*min(seam,1.)+.045*grain);
+   outgoingLight+=vec3(.09,.061,.05)*roll*front;
+   outgoingLight+=vec3(.06,.078,.107)*interiorDay*smoothstep(1.96,5.2,-P.x)*(.46+.54*max(N.y,0.));
+  }
+  float chair=min(length(P.xz-vec2(-.993,-.387)),length(P.xz-vec2(-5.134,.705)));
+  if(chair<.66&&P.y>.295&&P.y<1.15){
+   float edge=pow(1.-clamp(abs(dot(N,inverseTransformDirection(normalize(vViewPosition),viewMatrix))),0.,1.),2.);
+   outgoingLight+=vec3(.065,.069,.078)*(.25+interiorDay)*(.31+.64*max(N.y,0.)+edge);
+  }
+  if(P.z> -1.55&&P.z< -1.07&&P.y>1.025&&P.y<2.12&&P.x< -1.45){
+   float joint=min(abs(P.x+4.435),abs(P.x+2.42));
+   float cabinet=step(P.x< -3.?1.38:1.683,P.y)*(1.-smoothstep(.478,.487,joint));
+   float gleam=exp(-3.9*abs(P.x+4.77));
+   outgoingLight*=1.-.35*exp(-56.*joint)*cabinet;
+   outgoingLight+=cabinet*max(N.z,0.)*vec3(.128,.111,.091)*(.28+gleam*interiorDay);
+  }
+  if(P.z> -4.83&&P.z< -4.7&&P.y>1.32&&P.y<2.58&&abs(P.x-.08)<.71)
+   outgoingLight*=vec3(1.37,1.26,1.16);
+  if(P.y<.025&&P.z> -1.12&&N.y>.86){
+   vec3 reflected=reflect(normalize(-vViewPosition),normal);
+   vec3 ray=inverseTransformDirection(reflected,viewMatrix);
+   vec3 hit=P+ray*((-5.94-P.x)/min(-.04,ray.x));
+   float glass=(1.-smoothstep(.93,1.52,abs(hit.z-.04)))*(1.-smoothstep(.6,1.22,abs(hit.y-1.26)));
+   float post=1.-.49*exp(-7.*abs(hit.z-.066));
+   outgoingLight+=blueSky*glass*post*.13*smoothstep(.1,.48,-ray.x);
+  }
+ }
 `
+// Detail from two clear areas of the actual window photographs. The view
+// angle shifts the foliage behind each pane. Keep the garden visible beneath.
+const cedarPhotoRoot=new URL('assets/',document.currentScript.src)
+function cedarLounge(T,room,light,season,redraw){
+ const loader=new T.TextureLoader()
+ const leaves=loader.load(new URL('../studio/windowFoliage.webp',cedarPhotoRoot).href,redraw)
+ leaves.colorSpace=T.SRGBColorSpace
+ leaves.wrapS=leaves.wrapT=T.MirroredRepeatWrapping
+ function glass(frame,x,z,w,h,angle,region){
+  const tex=loader.load(new URL(frame+'.jpg',cedarPhotoRoot).href,redraw)
+  tex.colorSpace=T.SRGBColorSpace
+  const mat=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,
+   uniforms:{leaves:{value:leaves},photo:{value:tex},light,season,area:{value:new T.Vector4(...region)}},
+   vertexShader:`varying vec2 st;varying vec3 look;
+    void main(){
+     st=uv;
+     vec4 world=modelMatrix*vec4(position,1.);
+     look=world.xyz-cameraPosition;
+     gl_Position=projectionMatrix*viewMatrix*world;
+    }`,
+   fragmentShader:`varying vec2 st;varying vec3 look;
+    uniform sampler2D photo,leaves;uniform vec4 area;uniform float light,season;
+    void main(){
+     vec3 d=normalize(look);
+     float side=${angle?'d.z':'d.x'};
+     float u=st.x*${angle?'1.38':'3.27'}+side*.59;
+     float v=clamp(.09+st.y*.78+d.y*.18,.01,.99);
+     vec2 p=vec2(1.-abs(mod(u+.15,2.)-1.),v);
+     vec3 sampleRGB=texture2D(photo,mix(area.xy,area.zw,p)).rgb;
+     vec2 branch=vec2(st.x*${angle?'1.0':'1.64'}+side*.18,st.y*.79+d.y*.14);
+     vec3 foliage=texture2D(leaves,branch).rgb;
+     if(season>1.5)foliage=vec3(dot(foliage,vec3(.25,.65,.1)))*vec3(.94,1.,1.13);
+     sampleRGB=mix(sampleRGB,foliage,.38+.3*smoothstep(.12,.45,st.y));
+     float y=dot(sampleRGB,vec3(.24,.66,.10));
+     vec3 cool=mix(sampleRGB,vec3(y*.84,y*1.04,y*1.2),.49);
+     if(season<1.5)cool*=vec3(.74,1.,.76);
+     if(season>2.5)cool=mix(cool,vec3(.68,.8,.99),.47);
+     float edge=1.-smoothstep(.0,.15,min(st.y,1.-st.y));
+     float alpha=(.39+.32*light)*(1.-edge*edge)*(1.-smoothstep(.39,.82,abs(d.y)));
+     gl_FragColor=vec4(cool*mix(vec3(.09,.16,.34),vec3(1.18),light),alpha);
+     #include <colorspace_fragment>
+    }`
+  })
+  const pane=new T.Mesh(new T.PlaneGeometry(w,h),mat)
+  pane.position.set(x,1.36,z);pane.rotation.y=angle;pane.renderOrder=6
+  room.add(pane)
+ }
+ glass(209,-3.748,-4.864,4.29,1.97,0,[366/818,1-260/545,414/818,1-199/545])
+ glass(156,-5.895,.054,2.29,1.97,Math.PI/2,[130/818,1-264/545,184/818,1-70/545])
+ // Frame 209: cream door inserts, center drawer, turned legs and brass pulls.
+ const pieces=[]
+ function box(x,y,z,w,h,d,color){pieces.push([x,y,z,w,h,d,color])}
+ for(const x of [-.553,.713]){
+  box(x,.826,-4.251,.578,.431,.013,0xd8c8ab)
+  box(x,.993,-4.239,.112,.008,.015,0xb29b6b)
+ }
+ box(.08,.771,-4.25,.574,.323,.014,0xb9a484)
+ box(.08,1.016,-4.243,.107,.009,.019,0xb99d61)
+ for(const x of [-1.08,1.24])box(x,.319,-4.51,.278,.034,.278,0x50453b)
+ for(const x of [-4.405,-3.37,-2.335]){
+  box(x,.351,-.161,.949,.006,.008,0x874d40)
+ }
+ const millwork=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),pieces.length)
+ pieces.forEach(([x,y,z,w,h,d,color],i)=>{
+  millwork.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
+  millwork.setColorAt(i,new T.Color(color))
+ })
+ room.add(millwork)
+ // Soft pools on the wall and a rim around the glass reading light.
+ const halo=new T.ShaderMaterial({
+  uniforms:{light},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 st;uniform float light;void main(){
+   float r=length(st-.5)*2.;
+   gl_FragColor=vec4(1.,.76,.44,pow(max(0.,1.-r),2.6)*(.59-.24*light));
+  }`
+ })
+ for(const x of [-1.08,1.24]){
+  const wash=new T.Mesh(new T.PlaneGeometry(1.17,2.34),halo)
+  wash.position.set(x,1.833,-4.818);room.add(wash)
+ }
+}
