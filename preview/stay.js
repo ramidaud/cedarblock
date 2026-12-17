@@ -82,13 +82,35 @@ swipe(large,photos.step)
 window.addEventListener('pageshow',()=>{if(viewer.open)photos.refresh()})
 cycle($('#reviews'),reviews,([q,name,m,note],i)=>{$('#words').innerHTML='<blockquote>“'+q+'”</blockquote><p>'+note+'</p><small style="margin:auto">'+name+' · '+m+' 2026 · Airbnb</small>';$('#count').textContent=(i+1)+' / '+reviews.length})
 
-if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{
-  if(e.isIntersecting){e.target.classList.remove('entering');reveal.unobserve(e.target)}
- }),{rootMargin:'0px 0px 5% 0px'})
- document.querySelectorAll('#house,#tour,#guide,#stay').forEach(section=>{
-  if(section.getBoundingClientRect().top>innerHeight){section.classList.add('entering');reveal.observe(section)}
- })
+// The card follows the sticky stage in normal flow. Read anchor positions
+// before writes so gallery changes, accordions and rotation stay aligned.
+{
+ const card=document.getElementById('houseCard')
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const blocks=[card,...document.querySelectorAll('main>section,footer')].filter(Boolean)
+ let raf=0
+ function settle(){
+  raf=0
+  const height=innerHeight,remaining=Math.max(0,document.documentElement.scrollHeight-height-scrollY),head=document.querySelector('header').offsetHeight
+  const positions=blocks.map(node=>node.getBoundingClientRect().top)
+  blocks.forEach((node,i)=>{
+   const top=positions[i]
+   const amount=motion.matches?0:Math.min(1,Math.max(0,Math.min(top-head,remaining)/(height-head)))
+   // Slow the last few pixels while a section meets the navigation.
+   const shift=amount*amount*(3-2*amount)
+   node.style.setProperty('--rise',shift.toFixed(4))
+   if(node===card)node.style.setProperty('--edge',Math.max(0,(shift-.12)/.88).toFixed(4))
+  })
+ }
+ function follow(){if(!raf)raf=requestAnimationFrame(settle)}
+ if(card){
+  addEventListener('scroll',follow,{passive:true})
+  addEventListener('resize',follow)
+  addEventListener('pageshow',follow)
+  motion.addEventListener('change',follow)
+  if(window.ResizeObserver)new ResizeObserver(follow).observe(document.querySelector('main'))
+  settle()
+ }
 }
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  document.addEventListener('click',e=>{

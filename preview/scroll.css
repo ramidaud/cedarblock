@@ -142,3 +142,48 @@ html.embedded,html.embedded body{--head:0px;overflow:hidden;margin:0;padding:0}
 @media(max-width:370px){#stage #storyHead #stopMotion{display:none}}
 #stage #arrivalNext{position:absolute;z-index:4;bottom:max(30px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:44px;padding:0 19px;white-space:nowrap;border-radius:24px;background:#fff9ee;color:#193027;font:550 14px system-ui;cursor:pointer}
 #stage #arrivalNext[hidden]{display:none}
+
+/* Hand the last roof lift to the guest information card. */
+#houseCard{position:relative;background:var(--p);z-index:2}
+#journey.active:has(+ #houseCard){height:calc(100svh - var(--head) + 1024svh)}
+#houseCard #house{padding-top:clamp(36px,5svh,82px);padding-bottom:clamp(44px,7svh,96px)}
+#stage.departing :is(#tools,#pins,#dock){visibility:hidden}
+#stage.departing #lead .scroll{visibility:hidden}
+@media(max-width:880px),(max-aspect-ratio:118/100){
+ #stage.departing #lead #startStory{visibility:hidden}
+}
+#stage.departing #space{transform-origin:60% 38%;transform:translateY(calc(-11svh * var(--depart))) scale(calc(1 - .24 * var(--depart)))}
+#stage.departing #lead{translate:0 calc(-7svh * var(--depart))}
+@media(prefers-reduced-motion:no-preference){
+ html:has(#houseCard){scroll-padding-top:var(--head);scroll-snap-type:y proximity}
+ #houseCard,main>section:is(#tour,#guide,#reviews,#stay,.end){scroll-snap-align:start}
+ #journey.active + #houseCard{
+  margin-top:-33svh;
+  clip-path:inset(0 calc(3.6vw * var(--edge,0)) 0 round calc(28px * var(--edge,0)) calc(28px * var(--edge,0)) 0 0)
+ }
+ #houseCard .facts{padding-inline:max(6vw,var(--s))}
+ #houseCard .facts>*{translate:0 calc(5px * var(--rise))}
+ #houseCard .copy,#tour .copy,#guide>h2,#reviews h2,#stay>div:first-child,.end>div{
+  translate:0 calc(24px * var(--rise));opacity:calc(1 - .23 * var(--rise))
+ }
+ #houseCard .gallery,#tour #outlook,#guide #planner,#stay>div+div{
+  transform-origin:50% 15%;scale:calc(1 - .036 * var(--rise));
+  translate:0 calc(13px * var(--rise));
+  clip-path:inset(0 round calc(18px * var(--rise)))
+ }
+ #tour .copy{translate:0 calc(18px * var(--rise))}
+ #guide>p,#guide #filters,#reviews #words,footer>*{translate:0 calc(14px * var(--rise))}
+ #reviews #words{scale:calc(1 - .045 * var(--rise))}
+ .end{overflow:hidden}
+ .end img{scale:calc(1 + .045 * var(--rise))}
+}
+@media(max-width:880px){
+ #stage.departing #lead{translate:0 0}
+ #stage.departing #space{transform-origin:50% 45%;transform:translateY(calc(-10svh * var(--depart))) scale(calc(1 - .22 * var(--depart)))}
+ #journey.active + #houseCard .facts{padding-inline:5vw}
+ #houseCard #house{padding-top:32px}
+}
+@media(prefers-reduced-motion:reduce){
+ #stage.departing #space{transform:none}
+ #stage.departing #lead{translate:none}
+}

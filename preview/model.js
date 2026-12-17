@@ -127,7 +127,7 @@ function track(keys,u){
 }
 const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7,22.3],lastStop=stops.length-1
 // After the garden the camera pulls back out and the house comes apart again, mirroring the opening.
-const outroA=stops[lastStop]+1.25,outroB=outroA+1.8,end=outroB+5.2
+const outroA=stops[lastStop]+1.25,outroB=outroA+1.8,end=outroB+(el("houseCard")&&!embedded ? .24 : 5.2)
 let progress=0,requested=0,current=-1,last=0,start=Infinity,manual=false,paused=reduced,unit=1
 // The embedded portfolio drives its own timeline. Extend the guest tour
 // before the first room without changing its existing chapter coordinates.
@@ -347,6 +347,9 @@ function draw(){
  if((q>=outroA+.9)!==ended){ended=q>=outroA+.9;el('startStory').innerHTML=ended?'Back to the start &nbsp; ↑':'Scroll to assemble &nbsp; ↓'}
  el('walkNow').classList.toggle('visible',q<end||stage.getBoundingClientRect().bottom>header.offsetHeight+75);if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
  stage.style.setProperty('--travel',smooth((q-.78)/.44)*(1-smooth((q-outroA-.3)/.8)))
+ const departing=front?smooth((q-outroA-.88)/.96):0
+ stage.style.setProperty('--depart',departing)
+ stage.classList.toggle('departing',departing>0)
  stage.style.setProperty('--page',raw/total)
  stage.style.setProperty('--inside',smooth((q-1.46)/.47)*(1-smooth((q-outroA)/.6)))
  let i=0
@@ -552,7 +555,7 @@ new ResizeObserver(resize).observe(box)
  const section=location.hash ? document.getElementById(location.hash.slice(1)) : null
  const top=section?.getBoundingClientRect().top
  journey.classList.add('active')
- if(section&&section.matches('main>section')&&Math.abs(top-76)<96){
+ if(section&&section.matches('main>section,#house')&&Math.abs(top-76)<96){
   window.scrollBy({top:section.getBoundingClientRect().top-top,behavior:'instant'})
  }
  window.addEventListener('scroll',sync,{passive:true})
