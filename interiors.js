@@ -277,20 +277,19 @@ const cedarOpenings={
 }
 // Split only wall boxes, leaving collision boundaries intact. One set of
 // measurements cuts the plaster, trim and exterior cladding in register.
-function cedarCut(a){
+function cedarCut(a,openings=cedarOpenings){
  const [x,y,z]=a.slice(12,15),w=a[0],h=a[5],d=a[10]
  if(a[1]||a[2]||a[4]||a[6]||a[8]||a[9])return
  let row,side=false
  if(x>=5.88&&x<6.14&&d>7&&h>2){row='sink';side=true}
  else if(x<=-5.99&&x> -6.14&&d>8&&h>2){row='west';side=true}
  else if(z>=11.92&&z<12.2&&w>4&&h>2)row=y>2?'front':'garage'
- else if(z>=3&&z<3.1&&y>2.8&&w>1.7&&h>1)row='rear'
- else if((z===4.85||z===4.78)&&w>1.7&&h>2)row='bath'
+ else if(z>=2.92&&z<3.1&&y>2.8&&w>1.7&&h>1)row='rear'
+ else if((z===4.85||z===4.78||z===4.71)&&w>1.7&&h>1)row='bath'
  else return
  const axis=side?2:0,c=a[12+axis],r=a[5*axis]/2
  let pieces=[[c-r,c+r,y-h/2,y+h/2]]
- // The bathroom is set back behind the low roof. Leave the roof recess open.
- const holes=row==='rear'&&w>10?[...cedarOpenings.rear,[2.95,3.79,3.12,1.08]]:cedarOpenings[row]
+ const holes=openings[row]
  for(const [u,v,width,height] of holes){
   const l=u-width/2,r=u+width/2,b=v-height/2,t=v+height/2
   pieces=pieces.flatMap(([L,R,B,T])=>{
@@ -303,15 +302,15 @@ function cedarCut(a){
   const m=a.slice();m[axis*5]=r-l;m[axis+12]=(r+l)/2;m[5]=t-b;m[13]=(t+b)/2;return m
  })
 }
-function cedarCasements(T,lower,main,upper){
+function cedarCasements(T,lower,main,upper,openings=cedarOpenings,{rearOuter=2.965,bathOuter=4.772}={}){
  const glass=new T.MeshBasicMaterial({color:0xaac5d5,transparent:true,opacity:.055,depthWrite:false,side:T.DoubleSide})
  glass.forceSinglePass=true
  const trim=new T.MeshLambertMaterial()
- for(const [row,holes] of Object.entries(cedarOpenings)){
+ for(const [row,holes] of Object.entries(openings)){
   const [room,side,outer,inner]={
    sink:[main,true,6.15,5.815],front:[upper,false,12.207,11.895],
-   west:[upper,true,-6.15,-5.91],rear:[upper,false,2.965,3.117],
-   bath:[upper,false,4.772,4.94],garage:[lower,false,12.16,11.91]
+   west:[upper,true,-6.15,-5.91],rear:[upper,false,rearOuter,3.117],
+   bath:[upper,false,bathOuter,4.94],garage:[lower,false,12.16,11.91]
   }[row]
   const frames=new T.InstancedMesh(new T.BoxGeometry(),trim,holes.length*8)
   const panes=new T.InstancedMesh(new T.PlaneGeometry(),glass,holes.length)

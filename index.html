@@ -8,7 +8,7 @@
 <meta name="description" content="Stay among the trees in West Akron. Tour CedarBlock, explore Cuyahoga Valley and plan your stay for up to six guests.">
 <meta property="og:image" content="https://ramidaud.github.io/cedarblock/assets/388.jpg">
 <link rel="preload" as="image" fetchpriority="high" href="preview/house-opening.webp?v=4">
-<link rel="stylesheet" href="preview/map/leaflet.css"><link rel="stylesheet" href="preview/stay.css"><link rel="stylesheet" href="preview/atlas.css?v=rooms2"><script defer src="./three.js"></script><script defer src="motion.js?v=5"></script><script defer src="atmosphere.js?v=2"></script><script defer src="studio/solar.js?v=2"></script><script defer src="dining.js?v=3"></script><script defer src="interiors.js?v=5"></script><script defer src="preview/model.js?v=story31"></script><script defer src="preview/map/leaflet.js"></script><script defer src="preview/places.js?v=rooms2"></script><script defer src="preview/stay.js?v=sections1"></script><style>#menu.open{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}</style>
+<link rel="stylesheet" href="preview/map/leaflet.css"><link rel="stylesheet" href="preview/stay.css"><link rel="stylesheet" href="preview/atlas.css?v=rooms2"><script defer src="./three.js"></script><script defer src="motion.js?v=5"></script><script defer src="atmosphere.js?v=2"></script><script defer src="studio/solar.js?v=2"></script><script defer src="dining.js?v=3"></script><script defer src="interiors.js?v=5"></script><script defer src="preview/model.js?v=story32"></script><script defer src="preview/map/leaflet.js"></script><script defer src="preview/places.js?v=rooms2"></script><script defer src="preview/stay.js?v=sections1"></script><style>#menu.open{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}</style>
 <script>
 // Land on a linked section without animating through the entire scroll tour.
 if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
@@ -16,17 +16,17 @@ if(/^#(house|tour|guide|reviews|stay)$/.test(location.hash)){
  root.style.scrollBehavior='auto'
  addEventListener('pageshow',()=>requestAnimationFrame(()=>root.style.removeProperty('scroll-behavior')),{once:true})
 }
-</script><link rel="stylesheet" href="preview/scroll.css?v=15"></head>
+</script><link rel="stylesheet" href="preview/scroll.css?v=16"></head>
 <body id="home">
 <header><a class="logo" href="#home"><svg width="31" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>CedarBlock</a>
 <nav id="menu" aria-label="Main sections"><a href="#house">The house</a><a href="#tour">3D tour</a><a href="#guide">Things to do</a><a href="#reviews">Guestbook</a><a href="#stay">Your stay</a></nav>
 <a class="solid" href="https://www.airbnb.com/rooms/674459827459814387">Dates on Airbnb ↗</a>
 <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button></header>
 <main>
-<dialog id="visit" aria-label="CedarBlock walkthrough"><button id="resume">← Back to story</button><span id="walkHelp">Drag to look · Move with W A S D or the arrow keys</span></dialog>
+<dialog id="visit" aria-label="CedarBlock walkthrough"><button id="resume">← Back to story</button><span id="visitWait" role="status">Opening the 3D tour…</span><span id="walkHelp">Drag to look · Move with W A S D or the arrow keys</span></dialog>
 <div id="journey"><section id="stage" aria-label="Interactive house model">
-<div id="page"></div><div id="space"><img fetchpriority="high" src="preview/house-opening.webp?v=4" alt="CedarBlock with the roof lifted and the split levels separated" id="poster"><div id="pins"></div><div id="prints"></div></div>
-<div id="storyHead"><button id="stopMotion" aria-label="Pause motion">Ⅱ</button><a id="walkNow" href="../studio/#living">Walk inside ↗</a></div><div id="lead"><span>West Akron, Ohio</span><h1>Life on <br>the hillside.</h1><p>A mid-century retreat for six in the woods of West Akron.</p>
+<div id="page"></div><div id="space"><span id="modelWait" role="status">Loading the house…</span><img fetchpriority="high" src="preview/house-opening.webp?v=4" alt="CedarBlock with the roof lifted and the split levels separated" id="poster"><div id="pins"></div><div id="prints"></div></div>
+<div id="storyHead"><button id="stopMotion" aria-label="Pause motion">Ⅱ</button><a id="walkNow" href="./studio/#living">Walk inside ↗</a></div><div id="lead"><span>West Akron, Ohio</span><h1>Life on <br>the hillside.</h1><p>A mid-century retreat for six in the woods of West Akron.</p>
 <button class="solid" id="startStory">Scroll to assemble &nbsp; ↓</button><a class="scroll" href="#house">Skip to photos</a></div>
 <div id="tools" hidden><button id="spin" aria-label="Rotate house left">↶</button><button id="spinR" aria-label="Rotate house right">↷</button><button id="reset" aria-label="Reset view">⌂</button></div>
 <div id="dock" hidden><div><button id="closeHouse">Assembled</button><input id="layers" type="range" min="0" max="100" value="100" aria-label="Separate floors"><button id="openHouse">Exploded</button></div><small>Drag to rotate &nbsp; · &nbsp; Scroll to assemble ↓</small></div>

@@ -1,8 +1,29 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><script>
+<!doctype html><html lang=en class=loading><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><script>
 const viewQuery=new URLSearchParams(location.search)
 if(viewQuery.get('case')==='1')location.replace('../story/')
 if(viewQuery.get('from')==='story')document.documentElement.classList.add('storyWalk')
-</script><style>.storyWalk body>:is(header,#match,#help,#look,#tray,#entry),.storyWalk footer #room{display:none!important}.storyWalk footer #pad{pointer-events:auto!important;opacity:.88!important}</style><script>const cedarPacks=['loft-0.bin','loft-1.bin'].map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))</script><link rel="icon" href="data:,"><link rel="stylesheet" href="case.css?v=5"><title>CedarBlock · Walk through the house</title>
+// Start the slow-load escape route before any external dependency.
+const bootTimer=setTimeout(()=>{
+ document.documentElement.classList.add('slowWalk')
+ const label=document.getElementById('bootStatus')
+ if(label)label.textContent='Still loading. You can retry or view photos.'
+},15000)
+function finishBoot(){
+ clearTimeout(bootTimer)
+ document.documentElement.classList.remove('loading','slowWalk')
+ if(parent!==window&&viewQuery.get('from')==='story')parent.postMessage('cedar-ready',location.origin)
+}
+</script>
+<script defer fetchpriority="high" src="solar.js?v=2"></script>
+<script defer fetchpriority="high" src="../atmosphere.js?v=2"></script>
+<script defer fetchpriority="high" src="../three.js"></script>
+<script defer fetchpriority="high" src="../motion.js?v=5"></script>
+<script defer fetchpriority="high" src="../dining.js?v=3"></script>
+<script defer fetchpriority="high" src="../interiors.js?v=6"></script>
+<style>.storyWalk body>:is(header,#match,#help,#look,#tray,#entry),.storyWalk footer #room{display:none!important}.storyWalk footer #pad{pointer-events:auto!important;opacity:.88!important}</style><script>const cedarPacks=['loft-0.bin','loft-1.bin'].map(url=>fetch(url,{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))</script><link rel="icon" href="data:,"><script>if(viewQuery.has('case')){
+ const sheet=document.createElement('link')
+ sheet.rel='stylesheet';sheet.href='case.css?v=5';document.head.append(sheet)
+}</script><title>CedarBlock · Walk through the house</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#172821;color:#fff9ee;font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;overscroll-behavior:none}canvas,#view,.veil{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}.veil{background:linear-gradient(#08170e80,transparent 19%,transparent 65%,#06120ddd);pointer-events:none}button,a{color:inherit;cursor:pointer;font:inherit;border:none;background:#142620d9;padding:12px 19px;border-radius:30px;text-decoration:none;backdrop-filter:blur(9px)}button:hover,a:hover,button:focus-visible{background:#f6cf90;color:#182820}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{position:fixed;left:4%;right:4%;pointer-events:none}header{top:max(20px,env(safe-area-inset-top))}footer{bottom:max(26px,env(safe-area-inset-bottom));align-items:end}button,footer section,header nav{pointer-events:auto}nav{display:flex;gap:8px;align-items:center}.name{font:bold 28px Georgia;letter-spacing:-1.4px;text-shadow:0 2px 12px #14221d}h1,h2,p{margin:0}h1,h2{font:normal clamp(36px,4.4vw,72px)/1.06 Georgia;letter-spacing:-.045em}p{max-width:490px;margin:8px 0 16px;text-wrap:balance}section{text-shadow:0 2px 8px #0009}.light{background:#fcf5e7;color:#14231c}#pad{width:118px;height:118px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;border-radius:50%;background:#0c1a16aa;pointer-events:auto;touch-action:none;user-select:none;border:1px solid #fff6}#pad button{font-size:23px;padding:0;background:none;backdrop-filter:none;color:white;width:100%;height:100%;touch-action:none}#pad button:active{color:#ffce73}#help{position:fixed;top:96px;left:50%;transform:translateX(-50%);border-radius:22px;background:#15241ed9;padding:10px 18px;max-width:95vw;text-align:center;width:max-content;font-size:14px;pointer-events:none}dialog{padding:0;border:0;border-radius:19px;background:#f8f3e8;color:#1a3027;width:min(900px,94vw);max-height:92dvh}dialog::backdrop{background:#07130ecd}dialog .row{padding:16px 22px;position:sticky;top:0;z-index:3;background:#f8f3e8}dialog button,dialog a{color:white}dialog h2{font-size:34px}.body{padding:0 22px 24px}.body p{max-width:720px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}#grid button{border-radius:12px;overflow:hidden;padding:0 0 9px;text-align:left}#grid img{width:100%;aspect-ratio:1.85;object-fit:cover;display:block;margin-bottom:8px}#grid span{padding-left:12px}#big{width:100%;max-height:62dvh;object-fit:contain;background:#142620;display:block}.body a{display:inline-block}small{display:block;margin:12px 0}#more{margin-top:14px}#room{pointer-events:none}#room nav{pointer-events:auto}button{touch-action:manipulation}#fallback{width:100%;height:100%;object-fit:cover}#fire{display:none}
 @media(max-width:700px){header{align-items:center}.name{font-size:22px}button,a{font-size:14px;padding:11px 14px}header nav{gap:5px}#help{top:80px;font-size:12px}footer{gap:4px}#room{width:calc(100% - 105px)}#room p{font-size:13px;max-width:290px;margin:6px 0 12px}#pad{width:104px;height:104px;flex-shrink:0}#grid{grid-template-columns:repeat(2,1fr)}h1{font-size:32px}#room nav{flex-wrap:wrap;gap:4px}#room button{padding:10px 12px}.body{padding:0 15px 18px}.veil{background:linear-gradient(#091c14aa,transparent 20%,transparent 52%,#081612ed)}}
@@ -153,6 +174,42 @@ body:not(.focus) #help{top:calc(173px + env(safe-area-inset-top));font-size:12px
 }
 </style>
 
+<style>
+html.loading,html.loading body{overflow:hidden}
+.loading body>:is(header,footer,#match,#help,#seasons,#look,#entry,#overture,#wash,#tray,#time){display:none!important}
+#boot{display:none}
+.loading #boot{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#21473c,#0c221e 85%);color:#fff9ee;text-align:center;font:500 15px system-ui}
+#boot strong{font:700 38px/1.15 Georgia,serif;letter-spacing:-2px}
+#boot svg{width:54px;height:50px;margin-bottom:10px;stroke:#ff996c;stroke-width:2;fill:none}
+#boot path{animation:stack 1.9s ease-in-out infinite}
+#boot path:nth-child(2){animation-delay:.16s}
+#boot path:last-child{animation-delay:.32s}
+@keyframes stack{0%,70%,100%{transform:translateY(0)}32%{transform:translateY(-5px)}}
+#bootTrack{margin:24px auto 14px;width:min(58vw,240px);height:4px;border-radius:4px;background:#fff9ee33;overflow:hidden}
+#bootTrack i{display:block;height:100%;background:#ff996c;transform-origin:left;transition:transform .2s ease}
+#bootTrack:not([aria-valuenow]) i{width:38%;animation:loadingSweep 1.3s ease-in-out infinite alternate}
+@keyframes loadingSweep{to{transform:translateX(164%)}}
+#boot nav{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+#boot a,#boot button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:24px;border:1px solid #fff9ee66;background:#10272166;color:#fff9ee;text-decoration:none;font:500 14px system-ui}
+#boot button{display:none;background:#fff9ee;color:#132821}
+.slowWalk #boot button{display:inline-flex}
+@media(prefers-reduced-motion:reduce){#boot path,#boot #bootTrack i{animation:none;transition:none}}
+@media(max-height:440px){#boot svg{display:none}#boot nav{position:static;margin-top:16px}#bootTrack{margin-top:14px}}
+</style>
+<div id=boot>
+ <svg viewBox="0 -5 48 52" aria-hidden="true"><path d="M4 29 24 39 44 29"/><path d="M4 21 24 31 44 21"/><path d="M4 13 24 23 44 13 24 3Z"/></svg>
+ <strong>CedarBlock</strong>
+ <div id=bootTrack role=progressbar aria-label="Loading the 3D tour"><i></i></div>
+ <div id=bootStatus role=status>Loading the 3D tour…</div>
+ <nav><button onclick="location.reload()">Retry</button><a href="../#house" target="_top">View photos ↗</a></nav>
+</div>
+<script>
+const bootStatus=document.getElementById('bootStatus'),bootTrack=document.getElementById('bootTrack')
+function bootStage(label){
+ if(!document.documentElement.classList.contains('slowWalk')&&bootStatus.textContent!==label)bootStatus.textContent=label
+}
+if(parent!==window&&viewQuery.get('from')==='story')parent.postMessage('cedar-loading',location.origin)
+</script>
 <button id=entry hidden><kbd>E</kbd>Enter house ↗</button>
 <button id=look hidden>Mouse look</button><div id=sight></div>
 <div id=overture hidden><div id=introTitle><small>West Akron, Ohio</small><h2>CedarBlock</h2></div><nav><button id=pauseIntro>Pause</button><button id=skipIntro>Skip to front door</button></nav><div id=track><div id=meter></div></div></div><div id=wash></div>
@@ -223,9 +280,8 @@ if(location.protocol==='file:'){
  <div class="line"><button id="runDay">▶ Play 24h</button><label><input id="tourDay" type="checkbox" checked> Tour rooms</label><button id="resetDay">Day</button><button id="evening">Dusk</button></div>
  <small class="note">Simulated daylight · Approximate shadows and tree cover</small>
 </section>
-<script src="solar.js?v=2"></script>
-<script src="../atmosphere.js?v=2"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=5"></script><script>
-const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
+<script>
+const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.47, 8.48, 2.14, 10.84], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.27, 7.82, -2.48, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
 function info(i){$("#match").hidden=i===13;if(window.angleUpdate)angleUpdate(i);if(current===i)return;current=i;let [name,desc]=stops[i];$('h1').textContent=name;$('#room p').textContent=desc;$('#fire').style.display=i===0&&web?'block':'none'}
@@ -278,19 +334,37 @@ function fallback(e){
  trigger.onclick=()=>showSite(panel.hidden)
  document.addEventListener('keydown',e=>{if(e.key==='Escape')showSite(false)})
  document.addEventListener('pointerdown',e=>{if(!trigger.contains(e.target)&&!panel.contains(e.target))showSite(false)})
- window.restoreLayout?.();$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;clearTimeout(watch);document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='Photo tour · Open in a WebGL browser to walk in 3D';$('#menu p').textContent='Choose a room to see its photographs.'}
-let watch=setTimeout(()=>fallback("Timed out"),15000);try{start()}catch(e){fallback(e)}
+ window.restoreLayout?.();$('#entry').hidden=true;$('#look').hidden=true;$('#pad').style.display='none';document.body.classList.remove('arriving');$('#overture').hidden=true;$('#wash').style.opacity=0;$('#replay').hidden=true;$('#match').style.display='none';help.hidden=false;$('#seasons').hidden=true;finishBoot();document.body.classList.remove("focus");focusMode=false;console.error(e);web=false;$('#view').innerHTML='<img id=fallback alt="">';jump(0);$('#mode').style.display=$('#pad').style.display=$('#time').style.display=$('#fire').style.display='none';help.textContent='3D unavailable · Browse photos or reload to retry';$('#menu p').textContent='Choose a room to see its photographs.'}
+let T
+document.addEventListener('DOMContentLoaded',()=>{
+ T=window.THREE
+ bootStage('Building the house…')
+ // Let the browser paint the status before synchronous scene construction.
+ requestAnimationFrame(()=>setTimeout(()=>{
+  try{start()}catch(e){fallback(e)}
+ },0))
+},{once:true})
 function start(){
 const seasonLabels=['spring','summer','autumn','winter']
 const season={value:Math.max(0,seasonLabels.indexOf(new URLSearchParams(location.search).get('season')||'autumn'))}
 const seasonal=[]
-let assetsLoaded=false
+let assetsLoaded=false,firstView=false,assetTimer
 const sceneAssets=new T.LoadingManager(()=>{
+ if(assetsLoaded)return
  assetsLoaded=true
+ clearTimeout(assetTimer)
+ requestAnimationFrame(drawFirstView)
  // Once decoded, texture sources retain their images for context restoration.
  cedarPacks.length=0
  decoded.clear()
 })
+sceneAssets.onProgress=(_,done,total)=>{
+  if(firstView)return
+  const percent=Math.floor(done*100/total)
+  bootTrack.setAttribute('aria-valuenow',percent)
+  bootTrack.firstElementChild.style.transform='scaleX('+done/total+')'
+  if(done===total)bootStage('Preparing your view…')
+ }
 const materialsLoader=new T.TextureLoader(sceneAssets)
 const handheld=matchMedia("(pointer: coarse)").matches
 const render=new T.WebGLRenderer({antialias:innerWidth>750&&!matchMedia("(pointer: coarse)").matches}),cv=render.domElement,S=new T.Scene(),cam=new T.PerspectiveCamera(72,1,.035,80)
@@ -1112,12 +1186,13 @@ for(let k of [-1,1])b(-1.51+k*.044,1.32,7.201,.012,.19,.034,metal)
 b(-1.113,1.53,5.742,.033,.389,.295,TX.floral)
 for(let x of [-2.62,-.12])disc(x,U+2.63,6.84,.164,.021,glow)
 fx(-.93,2.29,6.71,2.65,4.2)
-b(-.09,2.154,3.074,2.18,1.012,.072,white)
+// Frames 393 and 397 show a wider light beside the stair window.
+b(.50,2.154,3.025,3.36,1.012,.17,white)
 // Return the high stair wall along the recessed bathroom. The low roof
 // runs beneath the bathroom window and caps the entry flight.
-B(1.04,3.66,3.916,.12,1.22,1.852,'#bbb5a9')
+B(2.18,3.66,3.916,.12,1.22,1.852,'#bbb5a9')
 B(.79,2.919,3.166,3.94,.317,.161,beamFinish)
-B(2.8,3.13,4.012,3.54,.16,1.61,'#c4c1b8')
+B(3.37,3.13,4.012,2.4,.16,1.61,'#c4c1b8')
 B(2.71,2.302,3.913,.12,1.547,1.774,'#c5c0b5')
 B(3.66,2.232,3.915,1.78,1.68,1.774,cream)
 for(let [x,z,n,ht,c] of [[4.34,7.71,39,2.556,white],[-5.82,9.05,5,1.58,'#8d9594']]){
@@ -1804,7 +1879,11 @@ for(let j=0;j<24;j++){
  B(x,2.936,-5.179,.028,.405,.023,coal)}
 B(-6.115,2.402,2.11,.198,.533,1.78,ced)
 ;deck=2
-B(-.628,3.709,3.047,10.812,1.139,.117,grainwall)
+// Keep the cedar outside the plaster, including the recessed bath.
+B(-1.89,3.73,2.92,8.26,1.08,.04,grainwall)
+B(3.38,3.73,4.71,2.32,1.08,.056,grainwall)
+B(2.255,3.73,3.8,.03,1.08,1.8,grainwall)
+B(4.438,3.73,3.81,.044,1.08,1.82,grainwall)
 const glazing=new T.MeshBasicMaterial({opacity:.055,transparent:true,depthWrite:false,color:0x92a3af})
 ;deck=0
 B(4.47,-.154,9.053,.027,2.57,5.516,glazing)
@@ -2268,13 +2347,16 @@ function setGardenTime(){
 
 let chosenTime=viewQuery.get('time')
 lighting()
+// The static preview has its own pre-cut shell. Use these dimensions for
+// both layers and both faces of the walkthrough and its assembled model.
+const walkOpenings={...cedarOpenings,rear:[...cedarOpenings.rear.slice(0,2),[-.375,3.806,.91,.488],[.985,3.806,1.51,.596]]}
 for(const [material,items] of batches.get(boxGeo)){
  batches.get(boxGeo).set(material,items.flatMap(item=>{
-  const pieces=cedarCut(item[0].elements)
+  const pieces=cedarCut(item[0].elements,walkOpenings)
   return pieces?pieces.map(m=>[new T.Matrix4().fromArray(m),item[1],item[2]]):[item]
  }))
 }
-flush();cedarCasements(T,S,S,S);const turnFans=cedarMotion(T,S)
+flush();cedarCasements(T,S,S,S,walkOpenings,{rearOuter:2.889,bathOuter:4.67});const turnFans=cedarMotion(T,S)
 const atlas=TX.bake.map,daylight={value:1}
 atlas.flipY=false;atlas.colorSpace=T.NoColorSpace;atlas.minFilter=T.LinearFilter;atlas.anisotropy=1;atlas.generateMipmaps=false;atlas.needsUpdate=true
 const high=TX.upperlight.map
@@ -2761,7 +2843,7 @@ function stride(dx,dz){
   }
  }
 }
-setTimeout(()=>help.hidden=true,7200);let drag=null,hide=()=>help.hidden=true
+let drag=null,hide=()=>help.hidden=true
 const pad=$('#pad'),thumb=$('#thumb'),entry=$('#entry'),look=$('#look')
 let stickId=null,lookId=null,side=0,forward=0,walkIn=null,locked=false
 const tips=()=>help.textContent=matchMedia('(pointer:coarse),(max-width:760px)').matches?'Left stick to move · Swipe to look':'W A S D to move · Drag to look · Shift to run'
@@ -2905,7 +2987,7 @@ let map=new T.Texture(rgb);map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
 if(mesh){scenes.remove(mesh);mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()}
 mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}));scenes.add(mesh)
 tx=ty=tz=fx=fy=fz=0;dirty=true
-clearTimeout(watch);updateFocus(.01);cv.style.opacity=1
+updateFocus(.01);cv.style.opacity=1
 }
 function advance(d){let j=viewNo+d;if(j>=0&&j<stops[current][2].length)showFocus(current,j);else{let i=route[(route.indexOf(current)+d+route.length)%route.length];jump(i);if(d<0)showFocus(i,stops[i][2].length-1)}hide()}
 function shift(dx,dy){tx=clamp(tx+dx*2.1);ty=clamp(ty+dy*2.3);dirty=true}
@@ -3747,7 +3829,6 @@ function woodland(){
 const life=woodland()
 
 function mountStudy(){
- clearTimeout(watch)
  const body=document.body,host=document.createElement('main')
  body.classList.add('study');host.id='casefile'
  document.title='CedarBlock — A photographic reconstruction by Rami Daud'
@@ -4068,7 +4149,7 @@ function tick(t){if(!web)return
  if(handheld&&!intro&&!caseFrame&&!walkIn&&!focusMode&&t>activeUntil&&!turnX&&!turnY&&!stepOffset&&!forward&&!side&&!Object.values(keys).some(Boolean)&&!$('#almanac').classList.contains('playing')&&t-lastWalkFrame<46){
   requestAnimationFrame(tick);return
  }
- lastWalkFrame=t;updateSun(t);environment(t);turnFans(t);if(paperFans&&(intro||caseFrame))paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
+ lastWalkFrame=t;updateSun(t);environment(t);turnFans(t);if(paperFans&&(intro||caseFrame))paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}
 if(walkIn)approach(dt);else walkFrame(dt)
 if(level===U&&x< -1.87&&z>6.17&&z<8.14&&((current===13)!==(locate()===13)))info(locate())
@@ -4082,6 +4163,20 @@ if(lit){
  ember.intensity=3.18*pulse;firePulse.value=pulse;
  flameTime.value=seconds}
 life(t);flurry(t);marker();updateGlass(t);render.render(S,cam);requestAnimationFrame(tick)}
-requestAnimationFrame(tick)
+bootStage('Loading textures and lighting…')
+// Wait on the loading manager without running an idle render loop.
+assetTimer=setTimeout(()=>{
+ if(web&&!assetsLoaded)fallback('Tour assets timed out')
+},25000)
+function drawFirstView(t){
+ if(!web)return
+ firstView=true
+ try{
+  reveal()
+  tick(t)
+  finishBoot()
+  setTimeout(()=>{if(web)hide()},7200)
+ }catch(e){fallback(e)}
+}
 }
 </script></html>

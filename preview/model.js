@@ -103,6 +103,8 @@ async function lightRooms(){
  if(!res.ok)throw Error('Light field unavailable')
  const bytes=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
  if(bytes.length!==96*32*64*4)throw Error('Incomplete light field')
+ // Release the 1×1×1 placeholder before allocating the full light field.
+ volume.dispose()
  volume.image={data:bytes,width:96,height:32,depth:64};volume.needsUpdate=true
  queue()
 }
@@ -476,6 +478,14 @@ function sync(){
  requested=q;queue()
 }
 let restoreY=0,savedFocus,walkPose=null
+// Cover the iframe navigation itself, then hand off to the tour's loader.
+window.addEventListener('message',event=>{
+ if(!panel.open||event.origin!==location.origin||event.source!==panel.querySelector('iframe')?.contentWindow)return
+ if(event.data==='cedar-loading'||event.data==='cedar-ready'){
+  panel.classList.add('started')
+  panel.classList.toggle('loaded',event.data==='cedar-ready')
+ }
+})
 function walk(route,solar=false){
  if(panel.open)return
  savedFocus=document.activeElement;restoreY=scrollY
@@ -485,7 +495,7 @@ function walk(route,solar=false){
  const frame=document.createElement('iframe')
  frame.title='Walk through CedarBlock'
  frame.allow='fullscreen'
- const dest=new URL('../studio/?from=story#'+route,root)
+ const dest=new URL('../studio/?from=story&v=32#'+route,root)
  if(flight)dest.searchParams.set('eye',lenses[flight.i].join(','))
  else if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
  if(climate.season)dest.searchParams.set('season',climate.season)
@@ -504,6 +514,7 @@ function walk(route,solar=false){
  panel.append(frame)
 }
 panel.onclose=()=>{
+ panel.classList.remove('started','loaded')
  const snapshot=atlas&&panel.querySelector('iframe')?.contentWindow?.cedarSettings?.()
  if(snapshot){
   climate=snapshot
@@ -941,7 +952,7 @@ box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
 lightRooms().catch(err=>console.warn('Room lighting',err))
-box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB]});el('dock').hidden=el('tools').hidden=false
+el('modelWait')?.remove();box.classList.add('ready');report('ready',{paused,stops,end,outro:[outroA,outroB]});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
 function stop(){manual=true}
@@ -968,5 +979,5 @@ new ResizeObserver(resize).observe(box)
  window.addEventListener('resize',sync)
  sync()
 }
-}catch(e){console.warn('House preview',e)}
+}catch(e){el('modelWait')?.remove();console.warn('House preview',e)}
 })()
