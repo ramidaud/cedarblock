@@ -1,7 +1,7 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms7',root))
+const file=await fetch(new URL('house.bin?v=rooms8',root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -35,6 +35,7 @@ for(const [j,g,m,matrix,instances,colors] of data.objects){
  if(colors)o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(colors),3)
  o.matrix.fromArray(matrix);o.matrixAutoUpdate=false;parts[j].add(o)
 }
+cedarDining(T,parts[2],{value:1})
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
 sun.position.set(-5,10,4);fill.position.set(4,4,-6)
 const skyFill=new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89),dayBlue=new T.Color(0xd2e7ff),groundBlue=new T.Color(0x898ca3)

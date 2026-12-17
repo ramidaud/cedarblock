@@ -201,7 +201,7 @@ if(location.protocol==='file:'){
 <small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. The garden is based on October photographs. Other seasons are artistic previews. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small><small>Earlier wildlife models and the adapted butterfly are credited below. <a href="https://poly.pizza/m/64Yw0UoayhC">Squirrel</a> and <a href="https://poly.pizza/m/eZBvUobx7mb">Butterfly</a> by Poly by Google, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="https://poly.pizza/m/gYYC0gYMnw">Bird</a> by Quaternius, CC0.</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
-<script src="../three.js"></script><script src="../motion.js?v=5"></script><script>
+<script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=1"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -641,36 +641,63 @@ disc(-3.096,.334,2.11,.212,.023,iron);B(-3.089,1.005,2.086,.238,.022,.041,iron)
 // Dining, frame 176. Four side chairs and one at each end.
 {
  const top=roomFinish('oak',3,1)
- B(-3.62,1.072,-3.25,2.48,.051,1.04,top)
+ B(-3.62,1.072,-3.25,2.48,.038,1.04,top)
  for(const x of [-4.43,-2.81])for(const side of [-1,1]){
   rod(V(x,.32,-3.25+side*.407),V(x,1.05,-3.25-side*.376),.061,iron)
  }
  block(-3.62,-3.25,3.39,1.76,.3);shadow(-3.62,-3.25,3.78,2.48,.3)
- const shell=new RoundedBoxGeometry(.454,.426,.046,6,.022)
- const v=shell.attributes.position
- for(let i=0;i<v.count;i++){
-  const x=v.getX(i),y=v.getY(i)
-  v.setXYZ(i,x*(1-.56*y),y-.48*x*x,v.getZ(i)-1.65*x*x+.18*y)
+ // A continuous molded shell. Each transverse section specifies half-width,
+ // height, depth, side lift, wrap and rise along the center of the crown.
+ const sections=[
+  [.162,.746,-.236,.014,.048,0],[.222,.767,-.164,.021,.015,0],
+  [.237,.751,-.024,.033,0,0],[.226,.745,.093,.052,-.017,0],
+  [.196,.776,.152,.047,-.039,0],[.186,.836,.174,.019,-.051,0],
+  [.175,.959,.207,0,-.049,0],[.158,1.083,.237,0,-.043,0],
+  [.132,1.123,.242,0,-.037,.025],[.097,1.138,.246,0,-.026,.018]]
+ const shell=new T.BufferGeometry(),vertices=[],indices=[],colors=[]
+ const cols=32,rows=54,stride=cols+1
+ for(let r=0;r<=rows;r++){
+  const f=r/rows*(sections.length-1),i=Math.min(sections.length-2,Math.floor(f)),t=f-i
+  const [w,y,z,lift,wrap,rise]=sections[i].map((b,k)=>{
+   const a=sections[Math.max(0,i-1)][k],c=sections[i+1][k],d=sections[Math.min(i+2,sections.length-1)][k]
+   return b+(c-b)*t*t*(3-2*t)+.5*t*(1-t)*((1-t)*(c-a)-t*(d-b))
+  })
+  for(let col=0;col<=cols;col++){
+   const u=col*2/cols-1,h=u*u
+   vertices.push(u*w,y+h*lift+rise*(1-h*h),z+h*wrap)
+   const shade=.64+.24*smoothChair(y)+.09*h
+   colors.push(shade,shade*.973,shade*.92)
+   const n=r*stride+col
+   if(col&&r)indices.push(n-stride-1,n-1,n,n-stride-1,n,n-stride)
+  }
  }
- shell.computeVertexNormals()
+ function smoothChair(y){return Math.min(1,Math.max(0,(y-.75)/.4))}
+ shell.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ shell.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ shell.setIndex(indices);shell.computeVertexNormals()
+ const resin=new T.MeshLambertMaterial({color:0xf6f4ef,side:T.DoubleSide,vertexColors:true})
+ const dowel=new T.CylinderGeometry(.018,.011,1,12)
  function seat(x,z,angle){
   const c=Math.cos(angle),s=Math.sin(angle)
   const P=(u,y,w)=>V(x+c*u+s*w,y,z-s*u+c*w)
   for(const i of [-1,1])for(const j of [-1,1]){
-   rod(P(.207*i,.302,.212*j),P(.108*i,.737,.113*j),.029,oak)
-   rod(P(.175*i,.408,.18*j),P(-.124*i,.694,.126*j),.008,iron)
-   rod(P(.175*i,.408,.18*j),P(.124*i,.694,-.126*j),.008,iron)
+   const foot=P(.203*i,.302,.212*j),joint=P(.098*i,.744,.103*j)
+   const axis=joint.clone().sub(foot),mid=foot.clone().lerp(joint,.5)
+   const q=new T.Quaternion().setFromUnitVectors(V(0,1,0),axis.clone().normalize())
+   obj(dowel,0,0,0,1,1,1,'#a07b52').matrix.compose(mid,q,V(1,axis.length(),1))
+   rod(P(.177*i,.392,.19*j),P(-.124*i,.694,.126*j),.007,iron)
+   rod(P(.177*i,.392,.19*j),P(.124*i,.694,-.126*j),.007,iron)
+   disc(foot.x,.308,foot.z,.026,.014,iron)
   }
-  R(x,.742,z,.464,.075,.436,cream,.036,angle)
-  obj(shell,x+.198*s,.954,z+.198*c,1,1,1,cream,angle)
-  const place=P(0,1.102,-.445)
-  disc(place.x,place.y,place.z,.379,.008,'#bd846d')
+  obj(shell,x,0,z,1,1,1,resin,angle)
+  const place=P(0,1.096,-.445)
+  disc(place.x,place.y,place.z,.379,.008,'#b38c7e')
  }
  for(const x of [-4.072,-3.168])for(const j of [-1,1])seat(x,-3.25+j*.653,j===1?0:Math.PI)
  seat(-2.236,-3.25,Math.PI/2);seat(-5.004,-3.25,-Math.PI/2)
 }
 // Dark door fronts on the dining side of the room divider.
-for(let i=0;i<9;i++){
+for(let i=0;i<7;i++){
  const x=-5.66+i*.494
  B(x,.663,-1.511,.483,.679,.031,cabinet)
  B(x+.215,.747,-1.535,.009,.134,.013,brass)
@@ -701,7 +728,7 @@ light(-3.63,2.309,-3.25,1.22,3.4)
 B(.08,1.53,-4.93,3.51,2.7,.2,cream);B(.08,1.952,-4.8,1.39,1.212,.04,TX.art)
 B(.08,.831,-4.54,1.96,.55,.5,wood);legs(.08,-4.54,1.88,.45,.31,.3);block(.08,-4.54,2.62,.72,.3)
 for(let i of [-1,1]){B(.08+.633*i,.88,-4.273,.62,.453,.035,'#aa977a');B(.08+i*1.16,1.13,-4.51,.028,1.64,.028,brass);disc(.08+i*1.16,1.797,-4.51,.289,.65,glow);light(.08+i*1.24,1.8,-4.22,.91,2.6)}
-B(.08,.753,-4.273,.615,.245,.035,'#aa977a');E(-.803,1.227,-4.47,.2,.244,.2,'#70251b');disc(-.803,1.362,-4.47,.066,.124,wood);B(-.489,1.186,-4.446,.326,.158,.211,TX.spines);for(let j=0;j<13;j++)random()
+B(.08,.753,-4.273,.615,.245,.035,'#aa977a');E(-.803,1.227,-4.47,.2,.244,.2,'#70251b');disc(-.803,1.362,-4.47,.066,.124,wood);B(-.489,1.177,-4.446,.326,.137,.211,'#77795e');B(-.489,1.252,-4.446,.332,.017,.216,'#989373');for(let j=0;j<13;j++)random()
 ;
 {
 const face=TX.veneer,handle='#c2c4c3',slab=roomFinish('limestone',6,3),porcelain='#edeae4',darkmetal='#333538'
@@ -2415,6 +2442,7 @@ S.traverse(o=>{
  }
 })
 
+cedarDining(T,S,daylight)
 function locate(){
 if(z<3){if(z< -5)return x< -6&&z> -5.48?3:10;if(x< -6)return 3;if(z< -1.35)return x<1?1:12;return x>.87&&z<2.241?2:0}
 if(level<0)return z>12?11:4
