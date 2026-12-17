@@ -45,7 +45,7 @@ function cedarDining(T, parent, daylight) {
  // Inward-facing glass keeps the yard visible and leaves the exterior clear.
  const glass=`
   float edge=1.-smoothstep(.0,.22,min(st.x,1.-st.x));
-  float mist=mix(.69,.33,daylight)+.12*st.y+.045*edge;
+  float mist=mix(.08,.035,daylight)+.012*st.y+.012*edge;
   vec3 hue=mix(vec3(.13,.2,.34),vec3(.97,.951,.91),daylight);
   gl_FragColor=vec4(hue,mist*mix(.14,1.,daylight));`
  for(const z of [-2.44,-4.07])surface(1.555,1.91,-5.87,1.328,z,0,Math.PI/2,glass,4)

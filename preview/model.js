@@ -61,7 +61,7 @@ return parts
 }
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
 const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
-const parts=await decode('house.bin?v=rooms10',6)
+const parts=await decode('house.bin?v=clear11',6)
 // Keep the irradiance field in room coordinates while the floors separate.
 const interiorDay={value:1}
 const volume=new T.Data3DTexture(new Uint8Array([204,94,204,94]),1,1,1)
@@ -153,14 +153,16 @@ function vanity(active){
   glass.rotation.y=-Math.PI/2;glass.position.set(4.394,3.305,6.475);parts[3].add(glass)
  }
  const {x,y,z}=cam.position
- const key=[x,y,z,interiorDay.value,volume.version].join()
+ const key=[x,y,z,interiorDay.value,volume.version,!!yard,foliage.value,darkness.value].join()
  if(key===mirrorKey)return
  mirrorKey=key
  const near=4.394-x
  reflectedCam.position.set(4.394+near,y,z);reflectedCam.rotation.y=Math.PI/2
- reflectedCam.projectionMatrix.makePerspective(z-7.382,z-5.568,3.909-y,2.701-y,near+.021,18)
+ reflectedCam.projectionMatrix.makePerspective(z-7.382,z-5.568,3.909-y,2.701-y,near+.021,125)
  reflectedCam.projectionMatrixInverse.copy(reflectedCam.projectionMatrix).invert()
+ if(yard){yard.visible=true;parts[0].visible=false;sky.position.copy(cam.position)}
  glass.visible=false;renderer.setRenderTarget(mirror);renderer.render(scene,reflectedCam)
+ if(yard){yard.visible=false;parts[0].visible=true}
  renderer.setRenderTarget(null);glass.visible=true
 }
 
@@ -266,20 +268,23 @@ window.cedarTime=value=>{if(panel.open)clock.value=value}
 window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
 const porchGlow={value:0},morning={value:0},breeze={value:0},twilight={value:0},porch=[]
 const foliage={value:2}
-cedarLounge(T,parts[2],interiorDay,foliage,queue)
+cedarLounge(T,parts[2],interiorDay)
+cedarCasements(T,parts[1],parts[2],parts[3])
 let drift,animateGarden=false
 const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(0x997c83)
 // The hill and the miniature share one camera. Stream the Studio landscape
 // separately and only draw both grounds while the lot changes size.
 let yard,loading=false,readyTime=0,blendTarget
+const darkness={value:0},nightFog=new T.Color(0x263656)
 const duskFog=new T.FogExp2(0x95898b,.029)
 const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{twilight,morning},
+ side:T.BackSide,depthWrite:false,uniforms:{twilight,morning,darkness},
  vertexShader:`varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform float twilight,morning; varying vec3 v;void main(){
+ fragmentShader:`uniform float twilight,morning,darkness; varying vec3 v;void main(){
  float h=normalize(v).y;
  gl_FragColor=vec4(mix(mix(vec3(1.,.68,.28),vec3(.86,.35,.24),twilight),mix(vec3(.23,.43,.72),vec3(.036,.073,.19),twilight),smoothstep(-.11,.34,h)),1.);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.86,.89,.88),vec3(.23,.48,.78),smoothstep(-.1,.52,h)),morning);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.006,.012,.036),darkness);
  #include <colorspace_fragment>
  }`
 }))
@@ -287,7 +292,7 @@ function yardMaterial(m,kind){
  if(!kind)return
  m.customProgramCacheKey=()=> 'grove'+kind
  m.onBeforeCompile=s=>{
-  s.uniforms.foliage=foliage
+  s.uniforms.foliage=foliage;s.uniforms.darkness=darkness
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze; varying vec3 patchPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
    vec4 p=vec4(transformed,1.);
@@ -301,7 +306,7 @@ function yardMaterial(m,kind){
    patchPoint.xz+=vec2(.046,.024)*flex;
    vec4 mvPosition=viewMatrix*vec4(patchPoint,1.);
    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>'}`)
-  s.fragmentShader='uniform float breeze,foliage; varying vec3 patchPoint;\n'+s.fragmentShader
+  s.fragmentShader='uniform float breeze,foliage,darkness; varying vec3 patchPoint;\n'+s.fragmentShader
   if(kind===2){
    s.uniforms.litter={value:litter}
    s.fragmentShader='uniform sampler2D litter;\n'+s.fragmentShader.replace('#include <map_fragment>',`
@@ -324,7 +329,7 @@ function yardMaterial(m,kind){
     maple=mix(maple,vec3(2.45,1.29,.085),smoothstep(.51,.92,crown));
     if(foliage<1.5)maple=mix(vec3(.11,.33,.072),vec3(.75,1.24,.21),crown)*(foliage<.5?1.24:.83);
     if(foliage>2.5)maple=mix(vec3(.29,.31,.36),vec3(1.76,1.94,2.1),crown);
-    outgoingLight=clamp(value*1.36,.009,.39)*maple;
+    outgoingLight=clamp(value*1.36,.009,.39)*maple*(1.-.83*darkness);
     #include <opaque_fragment>`)
   }
  }
@@ -352,7 +357,7 @@ async function grow(){
 const composite=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const overlay=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false})
 composite.add(new T.Mesh(new T.PlaneGeometry(2,2),overlay))
-function renderGarden(mix,frontView){
+function renderGarden(mix,frontView,outside){
  if(!yard||!mix){renderer.render(scene,cam);return}
  const partial=mix<1
  if(partial){
@@ -367,7 +372,7 @@ function renderGarden(mix,frontView){
  scene.fog=duskFog
  const light=sun.intensity,ambient=skyFill.intensity
  const dusk=twilight.value
- if(!climate.day)sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk
+ if(!climate.day&&outside>.5){sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk}
  // Reuse the three warm lights on the visible side of the house.
  porch.forEach((lamp,i)=>{
   if(frontView){
@@ -380,6 +385,7 @@ function renderGarden(mix,frontView){
    lamp.intensity=(i===2?6:4.2)*(.16+.84*dusk)
   }
  })
+ duskFog.color.set(0x95898b).lerp(nightFog,darkness.value)
  duskFog.density=.019+.01*dusk
  skyFill.color.set(0xffe4bb).lerp(cool,dusk).lerp(dayBlue,morning.value);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
  renderer.render(scene,cam)
@@ -724,8 +730,8 @@ function draw(){
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
- if(!loading&&((front&&raw>.02&&raw<4)||(q>14&&q<outroB)))grow()
- const arrival=smooth((q-20.12)/.76)
+ if(!loading&&((front&&raw>.02&&raw<4)||(q>1&&q<outroB)))grow()
+ const arrival=arriving?smooth((raw-3.12)/.36):smooth((q-1.08)/.9)
  const loaded=yard?smooth((now-readyTime)/350):0
  if(yard&&loaded<1)queue()
  const frontMix=arriving?smooth((raw-1.27)/.51)*(1-smooth((raw-3.5)/.45)):0
@@ -749,9 +755,11 @@ function draw(){
  sun.position.set(-5,10-7.9*sunset,4-10*sunset)
  skyFill.color.lerp(cool,.26*sunset)
  sun.intensity+=.23*sunset
+ darkness.value=0
  if(climate.day){
   const pos=climate.live?cedarSun.position(Date.now()):climate.day.at(climate.minute)
   const light=smooth((pos.alt+7)/17)
+  darkness.value=1-smooth((pos.alt+13)/10)
   twilight.value=1-light;morning.value=light;porchGlow.value=frontMix*(1-.9*light)
   sun.position.set(pos.x,pos.y,pos.z).multiplyScalar(34)
   sun.intensity=2.15*smooth((pos.alt+.83)/12.83)
@@ -761,9 +769,9 @@ function draw(){
  }
  const outside=arriving?1-smooth((raw-3.27)/.48):1-smooth((q-.86)/1.24)+smooth((q-19.94)/1.28)
  sound.set(outside,twilight.value*(1-out),inView&&miniature.hidden&&q<end-.01)
- animateGarden=gardenMix===1&&reveal<1&&!paused&&!reduced
+ animateGarden=outside>.5&&gardenMix===1&&reveal<1&&!paused&&!reduced
  if(!paused&&!reduced&&gardenMix)breeze.value+=dt*.001
- if(drift&&gardenMix)drift(breeze.value,!reduced)
+ if(drift&&gardenMix)drift(breeze.value,!reduced&&foliage.value===2)
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
  if(!manual&&!flight){
@@ -843,7 +851,7 @@ function draw(){
  if(atlas){cam.updateMatrixWorld();projectRooms(raw<.75&&miniature.hidden)}
  interiorDay.value=1-twilight.value
  vanity(i===5&&Math.abs(t-.65)<.68&&(!flight||flight.p>.8)&&reveal<1&&cam.position.x<4.3)
- fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix,frontMix>0)
+ fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix,frontMix>0,outside)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
   ctx.clearRect(0,0,144,144);ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)

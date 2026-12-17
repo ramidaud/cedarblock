@@ -178,56 +178,81 @@ const cedarFloorFinish=`
   }
  }
 `
-// Detail from two clear areas of the actual window photographs. The view
-// angle shifts the foliage behind each pane. Keep the garden visible beneath.
-const cedarPhotoRoot=new URL('assets/',document.currentScript.src)
-function cedarLounge(T,room,light,season,redraw){
- const loader=new T.TextureLoader()
- const leaves=loader.load(new URL('../studio/windowFoliage.webp',cedarPhotoRoot).href,redraw)
- leaves.colorSpace=T.SRGBColorSpace
- leaves.wrapS=leaves.wrapT=T.MirroredRepeatWrapping
- function glass(frame,x,z,w,h,angle,region){
-  const tex=loader.load(new URL(frame+'.jpg',cedarPhotoRoot).href,redraw)
-  tex.colorSpace=T.SRGBColorSpace
-  const mat=new T.ShaderMaterial({
-   transparent:true,depthWrite:false,
-   uniforms:{leaves:{value:leaves},photo:{value:tex},light,season,area:{value:new T.Vector4(...region)}},
-   vertexShader:`varying vec2 st;varying vec3 look;
-    void main(){
-     st=uv;
-     vec4 world=modelMatrix*vec4(position,1.);
-     look=world.xyz-cameraPosition;
-     gl_Position=projectionMatrix*viewMatrix*world;
-    }`,
-   fragmentShader:`varying vec2 st;varying vec3 look;
-    uniform sampler2D photo,leaves;uniform vec4 area;uniform float light,season;
-    void main(){
-     vec3 d=normalize(look);
-     float side=${angle?'d.z':'d.x'};
-     float u=st.x*${angle?'1.38':'3.27'}+side*.59;
-     float v=clamp(.09+st.y*.78+d.y*.18,.01,.99);
-     vec2 p=vec2(1.-abs(mod(u+.15,2.)-1.),v);
-     vec3 sampleRGB=texture2D(photo,mix(area.xy,area.zw,p)).rgb;
-     vec2 branch=vec2(st.x*${angle?'1.0':'1.64'}+side*.18,st.y*.79+d.y*.14);
-     vec3 foliage=texture2D(leaves,branch).rgb;
-     if(season>1.5)foliage=vec3(dot(foliage,vec3(.25,.65,.1)))*vec3(.94,1.,1.13);
-     sampleRGB=mix(sampleRGB,foliage,.38+.3*smoothstep(.12,.45,st.y));
-     float y=dot(sampleRGB,vec3(.24,.66,.10));
-     vec3 cool=mix(sampleRGB,vec3(y*.84,y*1.04,y*1.2),.49);
-     if(season<1.5)cool*=vec3(.74,1.,.76);
-     if(season>2.5)cool=mix(cool,vec3(.68,.8,.99),.47);
-     float edge=1.-smoothstep(.0,.15,min(st.y,1.-st.y));
-     float alpha=(.39+.32*light)*(1.-edge*edge)*(1.-smoothstep(.39,.82,abs(d.y)));
-     gl_FragColor=vec4(cool*mix(vec3(.09,.16,.34),vec3(1.18),light),alpha);
-     #include <colorspace_fragment>
-    }`
+// Shared apertures for the walk and the packed cutaway. Coordinates along
+// the wall, height, clear width and clear height for each casement.
+const cedarOpenings={
+ sink:[-.084,.552,1.188,1.824].map(z=>[z,1.829,.568,.703]),
+ front:[-5.23,-4.11,-2.99,1.252,2.383,3.514].map(x=>[x,3.8425,1.035,.503]),
+ west:[[3.9545,3.8535,1.289,.513],[5.3255,3.8535,1.289,.513],
+       [10.1355,3.3915,.987,1.403],[11.2045,3.3915,.987,1.403]],
+ rear:[[-5.48,3.8425,.655,.503],[-4.748,3.8425,.655,.503],[.128,3.806,1.138,.488]],
+ bath:[[3.216,3.781,1.788,.544]],
+ garage:[[.364,-.048,.316,.486]]
+}
+// Split only wall boxes, leaving collision boundaries intact. One set of
+// measurements cuts the plaster, trim and exterior cladding in register.
+function cedarCut(a){
+ const [x,y,z]=a.slice(12,15),w=a[0],h=a[5],d=a[10]
+ if(a[1]||a[2]||a[4]||a[6]||a[8]||a[9])return
+ let row,side=false
+ if(x>=5.88&&x<6.14&&d>7&&h>2){row='sink';side=true}
+ else if(x<=-5.99&&x> -6.14&&d>8&&h>2){row='west';side=true}
+ else if(z>=11.92&&z<12.2&&w>4&&h>2)row=y>2?'front':'garage'
+ else if(z>=3&&z<3.1&&y>2.8&&w>1.7&&h>1)row='rear'
+ else if((z===4.85||z===4.78)&&w>1.7&&h>2)row='bath'
+ else return
+ const axis=side?2:0,c=a[12+axis],r=a[5*axis]/2
+ let pieces=[[c-r,c+r,y-h/2,y+h/2]]
+ // The bathroom is set back behind the low roof. Leave the roof recess open.
+ const holes=row==='rear'&&w>10?[...cedarOpenings.rear,[2.95,3.79,3.12,1.08]]:cedarOpenings[row]
+ for(const [u,v,width,height] of holes){
+  const l=u-width/2,r=u+width/2,b=v-height/2,t=v+height/2
+  pieces=pieces.flatMap(([L,R,B,T])=>{
+   if(l>=R||r<=L||b>=T||t<=B)return [[L,R,B,T]]
+   const low=Math.max(B,b),high=Math.min(T,t)
+   return [[L,R,B,low],[L,R,high,T],[L,l,low,high],[r,R,low,high]].filter(([i,j,k,l])=>j-i>.0001&&l-k>.0001)
   })
-  const pane=new T.Mesh(new T.PlaneGeometry(w,h),mat)
-  pane.position.set(x,1.36,z);pane.rotation.y=angle;pane.renderOrder=6
-  room.add(pane)
  }
- glass(209,-3.748,-4.864,4.29,1.97,0,[366/818,1-260/545,414/818,1-199/545])
- glass(156,-5.895,.054,2.29,1.97,Math.PI/2,[130/818,1-264/545,184/818,1-70/545])
+ return pieces.map(([l,r,b,t])=>{
+  const m=a.slice();m[axis*5]=r-l;m[axis+12]=(r+l)/2;m[5]=t-b;m[13]=(t+b)/2;return m
+ })
+}
+function cedarCasements(T,lower,main,upper){
+ const glass=new T.MeshBasicMaterial({color:0xaac5d5,transparent:true,opacity:.055,depthWrite:false,side:T.DoubleSide})
+ glass.forceSinglePass=true
+ const trim=new T.MeshLambertMaterial()
+ for(const [row,holes] of Object.entries(cedarOpenings)){
+  const [room,side,outer,inner]={
+   sink:[main,true,6.15,5.815],front:[upper,false,12.207,11.895],
+   west:[upper,true,-6.15,-5.91],rear:[upper,false,2.965,3.117],
+   bath:[upper,false,4.772,4.94],garage:[lower,false,12.16,11.91]
+  }[row]
+  const frames=new T.InstancedMesh(new T.BoxGeometry(),trim,holes.length*8)
+  const panes=new T.InstancedMesh(new T.PlaneGeometry(),glass,holes.length)
+  let index=0
+  holes.forEach(([u,v,w,h],i)=>{
+   const mid=(outer+inner)/2
+   const m=new T.Matrix4().makeRotationY(side?Math.PI/2:0).scale(new T.Vector3(w,h,1))
+   panes.setMatrixAt(i,m.setPosition(side?mid:u,v,side?u:mid))
+   for(const face of [outer,inner]){
+    const thick=.032
+    function rail(x,y,width,height){
+     const m=new T.Matrix4().makeScale(side?.035:width,height,side?width:.035)
+     frames.setMatrixAt(index,m.setPosition(side?face:x,y,side?x:face))
+     frames.setColorAt(index++,new T.Color(face===outer?0x302e28:0xf8f5ee))
+    }
+    for(const sign of [-1,1]){
+     rail(u+sign*(w+thick)/2,v,thick,h)
+     rail(u,v+sign*(h+thick)/2,w+2*thick,thick)
+    }
+   }
+  })
+  frames.castShadow=frames.receiveShadow=true
+  room.add(frames,panes)
+ }
+}
+
+function cedarLounge(T,room,light){
  // Frame 209: cream door inserts, center drawer, turned legs and brass pulls.
  const pieces=[]
  function box(x,y,z,w,h,d,color){pieces.push([x,y,z,w,h,d,color])}
