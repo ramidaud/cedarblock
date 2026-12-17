@@ -201,7 +201,7 @@ if(location.protocol==='file:'){
 <small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. The garden is based on October photographs. Other seasons are artistic previews. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small><small>Earlier wildlife models and the adapted butterfly are credited below. <a href="https://poly.pizza/m/64Yw0UoayhC">Squirrel</a> and <a href="https://poly.pizza/m/eZBvUobx7mb">Butterfly</a> by Poly by Google, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="https://poly.pizza/m/gYYC0gYMnw">Bird</a> by Quaternius, CC0.</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
-<script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=1"></script><script>
+<script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=2"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -345,11 +345,18 @@ function roomFinish(key,u=1,v=1){
  map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(u,v);map.anisotropy=6
  return new T.MeshLambertMaterial({map})
 }
-const roomOak=roomFinish('oak',3,10),ledgeStone=roomFinish('limestone',4,2)
+// Frame 176. Grain follows the run of each material, across the beams.
+for(const name of ['planks','beam','veneer','console'])surfaces['dining-'+name]='dining-'+name+'.webp'
+const roomOak=roomFinish('dining-planks',8.25,3.16),ledgeStone=roomFinish('limestone',4,2)
 
 let stone=tex('stone',7,4),board=tex('siding',5,6),aura=tex('forest',8,1),grainwall=tex('frontPlanks',3,3);tile=tex('floor',1,1);tile.color.set('#8a8177');aura.emissiveMap=aura.map;aura.emissive.set('#979f97')
 B(0,-.12,-1,12.2,.24,8.1,tile);deck=3;B(0,3.13,-1,12.4,.16,8.42,roomOak)
-for(let X=-5.98;X<6.1;X+=1.5)B(X,2.94,-1,.16,.27,8.32,timber)
+const beamFinish=roomFinish('dining-beam',1,2.8)
+for(let X=-5.98;X<6.1;X+=1.5){
+ B(X,2.925,-1,.167,.298,8.32,beamFinish)
+ B(X,2.776,-1,.143,.014,8.31,beamFinish)
+}
+for(let j=1;j<48;j++)B(0,3.047,-5.21+j*8.42/48,12.2,.006,.005,'#745339')
 B(0,2.74,-1.26,12.1,.289,.205,roomFinish('walnut',6,1))
 
 B(1.843,1.428,-4.849,1.04,2.281,.069,cream)
@@ -697,13 +704,21 @@ disc(-3.096,.334,2.11,.212,.023,iron);B(-3.089,1.005,2.086,.238,.022,.041,iron)
  seat(-2.236,-3.25,Math.PI/2);seat(-5.004,-3.25,-Math.PI/2)
 }
 // Dark door fronts on the dining side of the room divider.
+const fronts=roomFinish('dining-veneer')
 for(let i=0;i<7;i++){
  const x=-5.66+i*.494
- B(x,.663,-1.511,.483,.679,.031,cabinet)
- B(x+.215,.747,-1.535,.009,.134,.013,brass)
+ B(x,.669,-1.511,.482,.669,.031,fronts)
+ B(x+.214,.741,-1.533,.007,.101,.011,'#796147')
+ B(x+.244,.665,-1.501,.009,.679,.01,'#332b26')
 }
-for(const y of [1.29,1.829])for(const x of [-2.648,-2.168])B(x,y,-1.535,.469,.522,.018,cabinet)
-B(-3.706,.315,-1.514,4.453,.032,.067,milk)
+for(const x of [-2.648,-2.168]){
+ B(x,1.828,-1.535,.462,.507,.018,fronts)
+ B(x,x< -2.5?1.283:1.102,-1.535,.462,x< -2.5?.528:.89,.018,fronts)
+}
+B(-2.648,.826,-1.531,.462,.36,.026,cream)
+B(-2.409,.828,-1.531,.009,1.492,.034,milk)
+B(-2.41,1.561,-1.531,.963,.019,.035,milk)
+B(-3.706,.315,-1.514,4.453,.032,.067,cream)
 // Bright frame, roller shades and sill on the far pair of windows.
 for(const z of [-1.624,-3.258,-4.888])B(-5.879,1.344,z,.121,2.09,.079,milk)
 for(const y of [.338,2.343])B(-5.881,y,-3.26,.134,.089,3.34,cream)
@@ -726,9 +741,11 @@ E(-3.63,2.436,-3.25,.749,.319,.749,glow)
 for(let j=1;j<10;j++)E(-3.63,2.276+j*.032,-3.25,.753*Math.sqrt(1-((j-5)/5)**2),.004,.753*Math.sqrt(1-((j-5)/5)**2),'#d2b482')
 light(-3.63,2.309,-3.25,1.22,3.4)
 B(.08,1.53,-4.93,3.51,2.7,.2,cream);B(.08,1.952,-4.8,1.39,1.212,.04,TX.art)
-B(.08,.831,-4.54,1.96,.55,.5,wood);legs(.08,-4.54,1.88,.45,.31,.3);block(.08,-4.54,2.62,.72,.3)
-for(let i of [-1,1]){B(.08+.633*i,.88,-4.273,.62,.453,.035,'#aa977a');B(.08+i*1.16,1.13,-4.51,.028,1.64,.028,brass);disc(.08+i*1.16,1.797,-4.51,.289,.65,glow);light(.08+i*1.24,1.8,-4.22,.91,2.6)}
-B(.08,.753,-4.273,.615,.245,.035,'#aa977a');E(-.803,1.227,-4.47,.2,.244,.2,'#70251b');disc(-.803,1.362,-4.47,.066,.124,wood);B(-.489,1.177,-4.446,.326,.137,.211,'#77795e');B(-.489,1.252,-4.446,.332,.017,.216,'#989373');for(let j=0;j<13;j++)random()
+const sideboard=roomFinish('dining-console',1,2)
+B(.08,.825,-4.54,1.96,.532,.5,fronts)
+B(.08,1.098,-4.54,1.98,.021,.514,sideboard);legs(.08,-4.54,1.88,.45,.31,.3);block(.08,-4.54,2.62,.72,.3)
+for(let i of [-1,1]){B(.08+.633*i,.83,-4.273,.62,.477,.035,fronts);B(.08+i*1.16,1.13,-4.51,.028,1.64,.028,brass);disc(.08+i*1.16,1.797,-4.51,.289,.65,glow);light(.08+i*1.24,1.8,-4.22,.91,2.6)}
+B(.08,.83,-4.273,.615,.477,.035,fronts);E(-.803,1.227,-4.47,.2,.244,.2,'#70251b');disc(-.803,1.362,-4.47,.066,.124,wood);B(-.489,1.177,-4.446,.326,.137,.211,'#77795e');B(-.489,1.252,-4.446,.332,.017,.216,'#989373');for(let j=0;j<13;j++)random()
 ;
 {
 const face=TX.veneer,handle='#c2c4c3',slab=roomFinish('limestone',6,3),porcelain='#edeae4',darkmetal='#333538'
@@ -1498,10 +1515,11 @@ for(const X of [-9.312,8.159]){
  let last
  for(let j=0;j<=7;j++){
   const z=3.04-j*1.916,y=grade(X,z)
-  B(X,y+.56,z,.146,2.019,.136,TX.fenceOak)
+  const diningScreen=X<0&&z>=-4.7
+  B(X,y+(diningScreen ? .824:.56),z,.146,diningScreen?2.54:2.019,.136,TX.fenceOak)
   if(last){
    const dz=last.z-z,dy=last.y-y
-   for(let k=0;k<8;k++)B(X,(last.y+y)/2+.182+.176*k,(last.z+z)/2,.066,.131,Math.hypot(dz,dy)-.08,TX.fenceOak,0,0,-Math.atan2(dy,dz))
+   for(let k=0;k<(diningScreen?11:8);k++)B(X,(last.y+y)/2+.182+.176*k,(last.z+z)/2,.066,.131,Math.hypot(dz,dy)-.08,TX.fenceOak,0,0,-Math.atan2(dy,dz))
   }
   last={y,z}
  }
@@ -2056,7 +2074,7 @@ for(const [x,z,w,a] of [[-5.983,.054,2.32,Math.PI/2],[-3.76,-4.928,4.30,0]]){
 }
 const stageLights=S.children.filter(o=>o.isPointLight&&o!==ember).map(l=>[l,l.intensity])
 function setGardenTime(){
- windowHaze.color.set(night?0x7ba9ec:0xddecfe);windowHaze.opacity=night?.55:.398
+ windowHaze.color.set(night?0x7ba9ec:0xddecfe);windowHaze.opacity=night?.55:.23
  warmWindows.opacity=night?.183:.012;atmosphere.material.uniforms.twilight.value=night?1:0;bloom.opacity=night?.922:.453
  for(let [l,i] of stageLights)l.intensity=i*(night?(l.position.z< -4.8||l.position.x< -6?2.32:1.363):1)
  S.fog.color.set(night?0x777786:0xeae5cc)
@@ -2747,10 +2765,10 @@ function makeLot(){
   const stone=new T.Mesh(new T.BoxGeometry(3.16,.32,d),TX.pavers);stone.position.set(-7.57,y-.16,z);lot.add(stone)
  }
  for(let [g,byMat] of batches)for(let [m,items] of byMat){
-  if(!m.userData?.plant&&m!==TX.ivyLow&&m!==TX.lichen&&m!==TX.stoneWall&&m!==TX.flagstone)continue
+  if(!m.userData?.plant&&m!==TX.ivyLow&&m!==TX.lichen&&m!==TX.stoneWall&&m!==TX.flagstone&&m!==TX.fenceOak)continue
   let within=items.filter(([mx,,j])=>{
    const a=mx.elements
-   return j<0&&Math.abs(a[12])<9.46&&a[14]>-9.87&&a[14]<18.07&&a[13]<grade(a[12],a[14])+1.04&&!(a[14]<12&&a[14]>-5.2&&a[12]>-6&&a[12]<(a[14]>3?4.49:6.08))
+   return j<0&&Math.abs(a[12])<9.46&&a[14]>-9.87&&a[14]<18.07&&(m===TX.fenceOak||a[13]<grade(a[12],a[14])+1.04)&&!(a[14]<12&&a[14]>-5.2&&a[12]>-6&&a[12]<(a[14]>3?4.49:6.08))
   })
   if(!within.length)continue
   const mesh=new T.InstancedMesh(g,m,within.length)

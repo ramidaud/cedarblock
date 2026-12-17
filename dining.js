@@ -45,7 +45,7 @@ function cedarDining(T, parent, daylight) {
  // Inward-facing glass keeps the yard visible and leaves the exterior clear.
  const glass=`
   float edge=1.-smoothstep(.0,.22,min(st.x,1.-st.x));
-  float mist=.57+.23*st.y+.08*edge;
+  float mist=mix(.69,.33,daylight)+.12*st.y+.045*edge;
   vec3 hue=mix(vec3(.13,.2,.34),vec3(.97,.951,.91),daylight);
   gl_FragColor=vec4(hue,mist*mix(.14,1.,daylight));`
  for(const z of [-2.44,-4.07])surface(1.555,1.91,-5.87,1.328,z,0,Math.PI/2,glass,4)
@@ -90,4 +90,31 @@ function cedarDining(T, parent, daylight) {
   float fade=smoothstep(.0,.09,st.y)*smoothstep(.0,.24,st.x)*(1.-smoothstep(.67,1.,st.x));
   gl_FragColor=vec4(mix(vec3(.023,.021,.021),sky,clamp(reflection,0.,1.)),fade*min(.96,.56+.11*shade+.21*streak)*daylight);
  `,1)
+ // Satin lacquer on the dining side of the divider. The highlight follows
+ // the window as the visitor turns. Keep it off the cream shelf edges.
+ surface(3.459,.669,-4.178,.669,-1.528,0,Math.PI,`
+  vec3 ray=reflect(normalize(eye),vec3(0.,0.,-1.));
+  vec3 p=cameraPosition+eye;
+  vec3 hit=p+ray*(-5.88-p.x)/min(-.01,ray.x);
+  float strip=exp(-2.7*abs(hit.y-1.31))*(1.-smoothstep(1.4,3.1,abs(hit.z+3.25)));
+  float grain=smoothstep(.015,.052,abs(fract(st.x*7.)-.5));
+  float rim=pow(1.-abs(ray.z),2.);
+  gl_FragColor=vec4(.76,.84,.98,daylight*(.035+.16*strip+.075*rim)*(.97+.03*grain));
+ `,2)
+ // Reflected shades and the small keepsake box on the sideboard.
+ surface(1.975,.51,.08,1.1095,-4.54,-Math.PI/2,0,`
+  vec3 p=cameraPosition+eye;
+  vec3 ray=reflect(normalize(eye),vec3(0.,1.,0.));
+  vec2 reflected=p.xz+ray.xz*.685/max(.04,ray.y);
+  vec2 d=vec2(abs(reflected.x-.08)-1.16,reflected.y+4.51);
+  float lamp=exp(-dot(d,d)*4.);
+  float pool=exp(-3.4*abs(abs(p.x-.08)-1.16));
+  float shine=exp(-6.*abs(p.z+4.53))*smoothstep(.25,.92,st.x);
+  vec2 box=abs(p.xz+ray.xz*.066/max(.04,ray.y)-vec2(-.489,-4.446));
+  float shadow=1.-smoothstep(.0,.105,max(box.x-.156,box.y-.105));
+  float seam=1.-smoothstep(.001,.005,abs(abs(p.x-.08)-.314));
+  vec3 tint=mix(vec3(1.,.59,.19),vec3(.38,.55,.84),shine*.6);
+  float occlusion=max(shadow*.51,seam*.51);
+  gl_FragColor=vec4(mix(tint,vec3(.034,.019,.009),min(1.,occlusion*1.96)),clamp(.38*lamp+.22*pool+.16*shine*daylight+occlusion,0.,.77));
+ `,2)
 }
