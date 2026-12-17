@@ -42,6 +42,10 @@ const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
 let w,h,angle=-.97,elev=.51,k=1,target=1,az=-.97,tilt=.51,raf=0,drag=null,zoom=1
+const embedded=document.documentElement.classList.contains('embedded')
+const host='https://ramidaud.com'
+const report=(event,detail={})=>{if(embedded)parent.postMessage({cedar:event,...detail},host)}
+let inView=true
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const essay=document.body.classList.contains('essay')
 const shots=[
@@ -100,6 +104,7 @@ function seek(q){
  scrollTo({top,behavior:reduced?'instant':'smooth'})
 }
 function sync(){
+ if(embedded)return
  const top=journey.getBoundingClientRect().top
  unit=(journey.offsetHeight-stage.offsetHeight)/end
  const q=clamp((header.offsetHeight-top)/(unit*end))*end
@@ -167,6 +172,7 @@ function draw(){
   current=i
   for(const n of [i,i+1,i-1])load(n)
   const [id,route,name,headline,note,guest]=shots[i]
+  report('room',{route,name})
   el('name').textContent=essay?headline:name
   el('note').textContent=essay?note:guest
   el('step').textContent='0'+(i+1)+' / 08   ·   '+(essay?name:'CedarBlock')
@@ -190,7 +196,7 @@ function draw(){
  el('restart').hidden=q<end-.32
  el('introCopy').style.opacity=smooth((t+.21)/.29)*(i===7?1:1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
- const ar=cam.aspect,wide=matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
+ const ar=cam.aspect,wide=!embedded&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
  const fit=Math.max(ar/aspect,aspect/ar)
  image.style.transform='scale('+(1+(fit-1)*(1-smooth((t-.43)/.36)*(i===7?1:1-smooth((t-.83)/.16))))+')'
@@ -228,7 +234,7 @@ function draw(){
   cam.position.setFromSphericalCoords(r,Math.PI/2-pitchIn,angle+smooth(entry)*delta).add(center)
   cam.lookAt(center);cam.fov=32+smooth(entry)*(vfov-32)
   const shift=(1-smooth(entry*1.6))
-  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(wide?42:-46)*shift,ar*1000,1000)
+  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
  cam.updateProjectionMatrix()
  fans(now);if(!miniature.hidden||reveal<1)renderer.render(scene,cam)
@@ -247,14 +253,25 @@ function resize(){
  w=box.clientWidth;h=box.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix()
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1650000/Math.max(1,w*h))));renderer.setSize(w,h);queue()
 }
+if(embedded)window.addEventListener('message',e=>{
+ if(e.origin!==host||e.source!==parent||!e.data)return
+ const {cedar,value,visible}=e.data
+ if(cedar==='pause')halt(Boolean(value))
+ if(cedar==='scroll'&&Number.isFinite(value)){
+  inView=visible===true
+  requested=clamp(value)*end
+  if(reduced)requested=requested<1?0:stops.reduce((a,b)=>Math.abs(b-requested)<Math.abs(a-requested)?b:a)+.7
+  queue()
+ }
+})
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
-box.classList.add('ready');el('dock').hidden=el('tools').hidden=false
+box.classList.add('ready');report('ready',{paused});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
 function stop(){manual=true}
-setInterval(()=>{if(!paused&&!document.hidden&&!panel.open&&progress<1.12&&stage.getBoundingClientRect().bottom>0)queue()},55)
+setInterval(()=>{if(inView&&!paused&&!document.hidden&&!panel.open&&progress<1.12&&stage.getBoundingClientRect().bottom>0)queue()},55)
 addEventListener('visibilitychange',sync)
 slider.oninput=()=>{stop();target=Number(slider.value)/100;k=target;queue()}
 el('openHouse').onclick=()=>{stop();target=1;queue()}
