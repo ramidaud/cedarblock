@@ -1,5 +1,5 @@
 // Details shared by the cutaway and the walk. Heights are in house coordinates.
-function cedarDetails(T,main,upper){
+function cedarDetails(T,main,upper,textiles){
  const U=1.62
  function add(parent,g,m,x,y,z){
   const mesh=new T.Mesh(g,m)
@@ -19,33 +19,49 @@ function cedarDetails(T,main,upper){
    const s=sin(side*PI/2),f=sin(foot*PI/2),edge=max(s,f)
    const wav=sin(23*v+seed)+.52*sin(46*v+3*side)+.22*cos(96*v)
    const ripple=sin(16*u+v*2)+.53*sin(34*u+4*v)
-   const rib=quilt?(.5+.5*cos(a*PI*32))**3:0
+   const rib=quilt?(.5+.5*cos((a+.008*wav)*PI*24))**3:0
+   const pull=.56*sin(u*18+v*3+seed)*Math.exp(-v*6)+.38*wav*Math.exp(-5*(1-abs(u)))
+   const fold=quilt?.01*Math.exp(-40*v):.006*Math.exp(-28*(1-v))
    const corner=side*foot
    const hem=min(1-abs(a),b,1-b)
    const X=u*width/2+Math.sign(a)*s*(.041+corner*.028+.012*wav)
    const Z=(v-.5)*depth-f*(.046+.012*ripple+.057*corner)+.005*ripple
    const length=quilt||daybed?drop:drop*(.51+.49*Math.min(1,side*2.4))
-   const Y=.016*(1-u*u)*sin(v*PI)+.004*(wav+ripple)-.005*rib
-    -length*(max(side,foot)**2+.025*corner)-.009*edge+.008*edge*wav+(daybed?.005*sin(85*u+7*v)*f:0)-.009*Math.exp(-hem*65)
-   const shade=1-.14*edge-.12*rib-.16*Math.exp(-hem*90)+.023*(ripple+wav)
+   const Y=.016*(1-u*u)*sin(v*PI)+.002*(wav+ripple)-.004*rib+.008*pull+fold
+    -length*(max(side,foot)**2+.025*corner)-.009*edge+.004*edge*wav+(daybed?.005*sin(85*u+7*v)*f:0)-.009*Math.exp(-hem*65)
+   const shade=1-.14*edge-.075*rib-.16*Math.exp(-hem*90)+.015*(ripple+wav)
    p.setXYZ(j,X,Y,Z);colors.push(shade,shade,shade)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
   const material=new T.MeshLambertMaterial({color,vertexColors:true,side:T.DoubleSide})
+  const swatch=quilt?textiles.quilt:textiles.waffle
   material.onBeforeCompile=s=>{
+   s.uniforms.swatch={value:swatch}
+   s.uniforms.isQuilt={value:quilt?1:0}
    s.vertexShader='varying vec2 threadUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nthreadUV=uv;')
-   s.fragmentShader='varying vec2 threadUV;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='uniform sampler2D swatch;uniform float isQuilt;varying vec2 threadUV;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    // Preserve photographed rib spacing through the drape and filter distant threads.
+    vec2 clothUV=vec2(threadUV.x,1.-threadUV.y);
+    vec2 grainUV=mix(clothUV*vec2(2.55,2.75),clothUV*vec2(1.65,1.17),isQuilt);
+    vec3 weave=texture2D(swatch,grainUV).rgb;
+    float luma=dot(weave,vec3(.3,.59,.11));
+    float relief=clamp((luma-mix(.61,.17,isQuilt))*mix(.52,2.75,isQuilt),-.24,.24);
+    float binding=min(min(threadUV.x,1.-threadUV.x),min(threadUV.y,1.-threadUV.y));
+    float stitch=exp(-530.*abs(binding-.018))*(1.-smoothstep(.002,.012,fwidth(binding)));
+    float rim=1.-abs(dot(normal,normalize(vViewPosition)));
+    outgoingLight*=1.+relief-.17*stitch;
+    outgoingLight+=vec3(.044,.052,.073)*rim*rim;
     vec2 yarn=threadUV*vec2(1340.,1650.);
     vec2 wave=cos(yarn)*exp(-.21*fwidth(yarn));
-    outgoingLight*=vec3(.68,.76,.89)*(.92+.054*wave.x+.046*wave.y+.05*wave.x*wave.y);
+    outgoingLight*=vec3(.72,.81,.98)*(.92+.054*wave.x+.046*wave.y+.05*wave.x*wave.y);
     outgoingLight=outgoingLight/(1.+.38*outgoingLight);
     #include <opaque_fragment>`)
   }
   add(upper,g,material,x,U+y,z)
  }
  cloth(-4.78,.828,6.74,1.954,.994,.154,0xfff9ef,4,false)
- cloth(2.44,.79,10.362,1.646,1.42,.505,0xd8d4d2,2,false)
- for(const x of [-5.361,-3.359])cloth(x,.699,10.026,.88,.868,.063,0x858ac6,x,true)
+ cloth(2.44,.79,10.254,1.592,1.22,.458,0xd8d7df,2,false)
+ for(const x of [-5.361,-3.359])cloth(x,.699,10.026,.88,.868,.063,0x888ac7,x,true)
  // A soft contact edge around the textiles, cabinets and feet. Reuse one
  // draw call per floor, with feathered corners rather than dark ellipses.
  function contacts(parent,rows){
@@ -123,6 +139,41 @@ const cedarSpill=`
  }
 `
 const cedarFloorFinish=`
+ // Satin millwork and the stone facing. Keep room-specific work off landscape fragments.
+ if(P.y>.28&&P.y<3.11&&P.z> -5.&&P.z<3.&&abs(P.x)<6.){
+  if(P.y>2.57&&N.y<-.75){
+   vec3 ray=reflect(normalize(P-cameraPosition),N);
+   float skim=1.-abs(ray.y);
+   float highlight=exp(-1.3*abs(P.x+2.35)-.45*abs(P.z+3.));
+   float along=exp(-2.1*abs(P.x-4.85)-.48*abs(P.z-.34));
+   outgoingLight+=vec3(.32,.25,.146)*(.32+skim*skim)*(highlight+along);
+  }
+  if(P.x>2.5&&P.x<5.39&&P.z> -1.04&&P.z<2.63&&P.y>.43&&P.y<1.2){
+   bool front=abs(P.z+.981)<.014&&N.z>.9;
+   bool side=abs(P.x-5.275)<.014&&N.x<-.9&&P.z>-.26;
+   if(front||side){
+    float across=front?P.x-2.613:P.z+.263;
+    float width=front?.668:.702;
+    float joint=abs(fract(across/width+.5)-.5)*width;
+    float drawer=front&&across>.668&&across<2.004?min(abs(P.y-.741),abs(P.y-.991)):1.;
+    float gap=min(joint,drawer);
+    float under=exp(-16.*abs(P.y-1.19));
+    outgoingLight*=vec3(1.04,1.01,.98)*(1.-.47*exp(-93.*gap)-.24*under);
+    vec3 ray=reflect(normalize(P-cameraPosition),N);
+    float glint=exp(-2.55*abs(ray.y-.12)-1.35*abs((front?ray.x:ray.z)+.45));
+    outgoingLight+=vec3(.093,.104,.13)*glint*interiorDay;
+   }
+  }
+  if(P.z< -1.874&&P.z> -1.9&&P.x>3.08&&P.y<1.32&&N.z<-.89){
+   float groove=abs(fract((P.y-.3065)/.111+.5)-.5);
+   outgoingLight*=1.-.44*exp(-13.*groove)-.23*exp(-7.*abs(P.y-1.32));
+   outgoingLight+=vec3(.066,.059,.045);
+  }
+  if(P.x< -2.45&&P.z>2.43&&P.z<2.81&&P.y<2.78&&N.z<-.36){
+   float grit=dot(diffuseColor.rgb,vec3(.28,.6,.12));
+   outgoingLight*=vec3(1.01,1.06,1.08)*(.77+.36*smoothstep(.075,.48,grit));
+  }
+ }
  // Soft window bounce and a grazing reflection on the satin wood.
  if(P.x> -6.05&&P.x<5.33&&P.z> -5.02&&P.z<3.&&P.y>-.02&&P.y<3.05){
   float edge=min(abs(P.x+6.),abs(P.z+5.));
@@ -148,7 +199,7 @@ const cedarFloorFinish=`
   bool tile=abs(P.y)<.004&&P.x<2.4&&P.x> -5.96&&P.z> -1.1&&P.z<3.;
   bool oak=abs(P.y-1.62)<.003&&P.z>3.&&P.z<11.96&&P.x> -6.&&P.x<4.52;
   if(tile||oak){
-   vec2 pitch=tile?vec2(.854,.893):vec2(.117,1.42);
+   vec2 pitch=tile?vec2(.82,.82):vec2(.115,1.52);
    vec2 cell=(P.xz+vec2(6.,5.))/pitch;
    if(oak)cell.y+=fract(floor(cell.x)*.38197);
    vec2 width=max(fwidth(P.xz)/pitch,vec2(.0001));
@@ -156,7 +207,7 @@ const cedarFloorFinish=`
    vec2 seam=1.-smoothstep(vec2(0.),vec2(.003)/pitch+width,dist);
    seam*=1.-smoothstep(vec2(.06),vec2(.42),width);
    float tone=fract(dot(floor(cell),vec2(.371,.623)));
-   outgoingLight*=mix(.88,.98,tone)*(1.-(tile?.27:.19)*max(seam.x,seam.y));
+   outgoingLight*=mix(.9,.994,tone)*(1.-(tile?.27:.137)*max(seam.x,seam.y*(tile?1.:.35)));
    if(tile){
     outgoingLight*=vec3(.72,.78,.84);
     float reflection=exp(-.63*abs(P.z-1.21))*(1.-smoothstep(-5.9,-1.,P.x));
@@ -185,7 +236,7 @@ const cedarFloorFinish=`
    float roll=exp(-32.*abs(P.y-.328));
    float yarn=dot(P,vec3(470.,938.,371.));
    float grain=sin(yarn)*exp(-.35*fwidth(yarn));
-   outgoingLight*=vec3(1.03,.958,.94)*(.99-.36*min(seam,1.)+.045*grain);
+   outgoingLight*=vec3(.99,.923,.87)*(.92-.39*min(seam,1.)+.084*grain);
    outgoingLight+=vec3(.09,.061,.05)*roll*front;
    outgoingLight+=vec3(.06,.078,.107)*interiorDay*smoothstep(1.96,5.2,-P.x)*(.46+.54*max(N.y,0.));
   }
@@ -321,3 +372,11 @@ function cedarLounge(T,room,light){
   wash.position.set(x,1.833,-4.818);room.add(wash)
  }
 }
+
+// Continuous cabinet fronts in both the assembled and exploded views.
+const cedarVeneer=`
+   vec2 grainUV=vec2((cabinetPoint.x+cabinetPoint.z)*1.13,cabinetPoint.y*1.08);
+   vec3 wood=texture2D(map,grainUV).rgb;
+   float neutral=dot(wood,vec3(.3,.59,.11));
+   diffuseColor.rgb*=mix(wood,neutral*vec3(1.62,.81,.46),.49);
+`

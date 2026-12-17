@@ -48,6 +48,23 @@ if(count===6)for(const m of mats){
 if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10],i))
 const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
+ // In house.bin clear11 the old straight binding sits above the new drape.
+ if(count===6&&j===3&&instances){
+  if(instances.length===16&&Math.abs(instances[13]-2.394)<.001&&Math.abs(instances[14]-11.048)<.001)continue
+  // Align upper-floor boards with the long axis and tuck the fitted sheet over the frame.
+  if(m===28&&mats[m].map){
+   mats[m].map.center.set(.5,.5);mats[m].map.rotation=Math.PI/2;mats[m].map.repeat.set(5,8)
+  }
+  if(g===137&&m===111&&Math.abs(instances[13]-2.36)<.001){
+   instances[0]=1.007;instances[5]=1.225
+  }
+  if(m===20)for(let i=0;i<instances.length;i+=16){
+   if(Math.abs(instances[i+12]-2.44)<.001&&Math.abs(instances[i+13]-1.88)<.001&&Math.abs(instances[i+14]-10.79)<.001){
+    instances[i]=1.502;instances[i+5]=.36;instances[i+10]=2.014;instances[i+13]=1.868
+   }
+  }
+ }
+ if(count===6&&j===2&&m===26)mats[m].userData.veneer=true
  // Superseded surface skins in rooms10. Keep the fitted sheets and folded cores.
  if(count===6&&j===3&&instances&&(
   (geo[g].attributes.position.count===2067&&(Math.abs(instances[13]-2.398)<.001||Math.abs(instances[13]-2.429)<.001&&Math.abs(instances[12]+4.78)<.001))||
@@ -83,8 +100,11 @@ function finishFloor(group,upper){
   if(cache.has(source)){o.material=cache.get(source);return}
   const m=source.clone()
   cache.set(source,m);o.material=m
-  m.customProgramCacheKey=()=> 'room-light-'+upper
+  m.customProgramCacheKey=()=> 'room-light-'+upper+'-'+!!m.userData.veneer
   m.onBeforeCompile=s=>{
+   if(m.userData.veneer)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+    vec3 cabinetPoint=roomPos;
+    ${cedarVeneer}`)
    s.uniforms.roomOffset={value:group.position}
    s.uniforms.illumination={value:volume}
    s.uniforms.interiorDay=interiorDay;s.uniforms.deepNight=darkness
@@ -140,7 +160,15 @@ function finishFloor(group,upper){
 }
 finishFloor(parts[2],false);finishFloor(parts[3],true)
 cedarDining(T,parts[2],interiorDay)
-cedarDetails(T,parts[2],parts[3])
+// Frames 248 and 296, also packed in the walking tour.
+const textiles={}
+for(const key of ['waffle','quilt']){
+ const tex=new T.TextureLoader().load(new URL('../studio/'+key+'.jpg',root).href,()=>requestAnimationFrame(()=>queue()))
+ tex.colorSpace=T.SRGBColorSpace
+ tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping
+ textiles[key]=tex
+}
+cedarDetails(T,parts[2],parts[3],textiles)
 // Reflect the en suite only when the camera is inside it, never during the orbit.
 let glass,mirror,mirrorKey=''
 const reflectedCam=new T.PerspectiveCamera()

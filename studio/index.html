@@ -224,7 +224,7 @@ if(location.protocol==='file:'){
  <small class="note">Simulated daylight · Approximate shadows and tree cover</small>
 </section>
 <script src="solar.js?v=2"></script>
-<script src="../atmosphere.js?v=2"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=4"></script><script>
+<script src="../atmosphere.js?v=2"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=5"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.47, 8.48, 2.14, 10.84], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.27, 7.82, -2.48, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -653,7 +653,7 @@ block(-1.96,2.4,1.62,.548)
     let span=.143+.324*r()
     if(b-x<span+.105)span=b-x
     const depth=.099+.097*r()
-    obj(stones[Math.floor(12*r())],x+span*.5,y0+(j+.5)*dy,2.698-depth*.5,span-.001,dy*.979,depth,rock,0,.026*(r()-.5))
+    obj(stones[Math.floor(12*r())],x+span*.5,y0+(j+.5)*dy,2.698-depth*.5,span-.004,dy*.949,depth,rock,0,.026*(r()-.5))
     x+=span
    }
   }
@@ -678,7 +678,7 @@ block(-1.96,2.4,1.62,.548)
  for(let j=0;j<3;j++)rod(V(-4.732,.413+.055*j,2.29+.058*j),V(-3.76,.438+.051*j,2.384-.046*j),.09,'#38291f')
 }
 for(let j=0;j<26;j++){let xx=-5.933;while(xx<-.812){xx+=Math.min(.149+random()*.444,-.80-xx);random()}}
-B(-4.32,2.001,2.464,3.248,.302,.279,roomFinish('walnut',3,1))
+B(-4.32,2.001,2.464,3.248,.302,.279,roomFinish('dining-beam',2,1))
 for(const x of [-5.7,-5.55,-4.332,-3.04,-2.933])for(const y of [1.95,2.104])E(x,y,2.321,.038,.038,.014,steel)
 B(-4.534,1.531,2.382,1.066,.072,.312,TX.rock2)
 for(let j=0;j<2;j++){
@@ -793,7 +793,7 @@ B(.08,.83,-4.273,.615,.477,.035,fronts);E(-.803,1.227,-4.47,.2,.244,.2,'#70251b'
 ;
 {
 const face=TX.veneer,handle='#c2c4c3',slab=roomFinish('limestone',6,3),porcelain='#edeae4',darkmetal='#333538'
-slab.color.set('#8a8582');face.color.set('#dacfd0')
+slab.color.set('#8a8582');face.color.set('#e5dcd0');face.userData.sheet='drawer'
 // Two oak risers meet the tile stair at the cabinet plinth (frame 200).
 const oakTread=tex('boards',2,4)
 B(4.406,.15,.981,3.188,.3,4.038,oakTread)
@@ -842,7 +842,7 @@ for(let j=0;j<4;j++){
  }
 }
 // Reverse face of the peninsula, October frames 171 and 200.
-for(let i=0;i<9;i++)B(4.475,.362+.111*i,-1.879,2.78,.106,.025,'#bbaa93')
+for(let i=0;i<9;i++)B(4.475,.362+.111*i,-1.879,2.78,.105,.025,TX.maple)
 B(2.693,.822,-1.946,.761,1.015,.045,'#352519')
 for(const X of [2.325,3.065])B(X,.815,-2.039,.043,1.025,.234,face)
 for(let j=0;j<4;j++)B(2.695,.321+j*.333,-2.042,.722,.026,.221,j===3?face:'#aaa69e')
@@ -1054,7 +1054,9 @@ const o=(x,y,z,w,h,d,c)=>E(x,U+y,z,w,h,d,c)
 const stop=(x,z,w,d)=>block(x,z,w,d,U)
 const panel=(x,z,w,d,c=white)=>{b(x,H/2,z,w,H,d,c);b(x,.052,z,w+.024,.104,d+.024,white);stop(x,z,w,d)}
 const fx=(x,y,z,p=2.5,range=4.9)=>light(x,U+y,z,p*.67,range)
-const plank=tex('boards',11,7),nightstand=tex('walnut',2,2)
+const plank=tex('boards',5,8),nightstand=tex('walnut',2,2)
+// Align the photographed grain with the length of the oak strips.
+plank.map.center.set(.5,.5);plank.map.rotation=Math.PI/2
 b(-.74,-.102,9.075,10.52,.204,5.85,plank);b(-3.4,-.102,4.575,5.2,.204,3.15,plank)
 b(2.78,-.1,5.48,3.48,.2,1.34,plank)
 ;deck=4
@@ -1198,13 +1200,13 @@ function softPillow(x,y,z,w,d){
 }
 b(2.439,.019,10.529,2.535,.025,2.698,tex('rugbed',4,4))
 shadow(2.44,10.741,2.706,2.713,U+.031)
-b(2.44,.26,10.79,1.56,.385,2.073,ink);stop(2.44,10.79,1.59,2.087)
+b(2.44,.248,10.79,1.502,.36,2.014,ink);stop(2.44,10.79,1.59,2.087)
 shadow(4.01,11.44,.87,.89,U+.003)
 for(let j=0;j<6;j++)b(2.44,.366+j*.209,11.798,2.478,.208,.107,'#423634')
 r(2.44,.55,10.76,1.539,.357,2.051,linen,.103)
-spread(2.44,.74,10.75,1.513,2.026,.275,linen,1,'day')
+spread(2.44,.74,10.75,1.524,2.026,.337,linen,1,'day')
 // The hanging cover and quilt skins are shared with the cutaway.
-r(2.44,.774,11.048,1.585,.036,.071,cover,.017)
+// The binding follows the coverlet rather than a separate rail.
 for(let j of [-1,1]){
  let X=2.44+j*1.017
  softPillow(2.44+j*.385,.805,11.418,.724,.412)
@@ -1786,6 +1788,18 @@ function windowReturn(s){
  s.fragmentShader='varying vec3 glassView; varying vec3 glassNormal; uniform float glassDark;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
  float edge=1.-abs(dot(normalize(glassView),normalize(glassNormal)));
  diffuseColor.a+=.23*edge*edge*(1.-.8*glassDark);
+ // On the inside, catch the track lights in the glass without obscuring the landscape.
+ vec3 eyeRay=inverseTransformDirection(-normalize(glassView),viewMatrix);
+ vec3 pos=cameraPosition+eyeRay*length(glassView);
+ if(cameraPosition.x> -6.&&cameraPosition.z> -5.&&pos.y<2.65&&pos.z<2.){
+  vec3 reflected=reflect(eyeRay,inverseTransformDirection(normalize(glassNormal),viewMatrix));
+  vec3 lampHit=pos+reflected*(2.43-pos.y)/max(.04,reflected.y);
+  vec2 track=vec2(lampHit.x-5.09,mod(lampHit.z+1.17,.83)-.415);
+  float spot=(1.-smoothstep(.03,.19,length(track)))*smoothstep(.08,.24,reflected.y)
+   *(1.-smoothstep(1.55,1.91,abs(lampHit.z-.52)));
+  outgoingLight=mix(outgoingLight,vec3(1.,.81,.53),spot);
+  diffuseColor.a+=.32*spot;
+ }
  #include <opaque_fragment>`)
 }
 glazing.onBeforeCompile=windowReturn
@@ -2278,7 +2292,14 @@ S.traverse(o=>{
    diffuseColor.rgb*=bed;
   `)
  }
- if(sheet==='cedar'){
+ if(sheet==='drawer'){
+  // Use one run of veneer across the three drawers. A different part of the
+  // original board falls on each door, even on the return under the sink.
+  q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
+   vec3 cabinetPoint=wp;
+   ${cedarVeneer}
+  `)
+ }else if(sheet==='cedar'){
   q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',cedarAtmosphere.siding('wp'))
  }else if(sheet){
   const scale={clad:'vec2(.58,.49)',fence:'vec2(.79,.51)',stone:'vec2(.67,.94)'}[sheet]
@@ -2394,7 +2415,7 @@ S.traverse(o=>{
     if(kn.x<-.9)outgoingLight*=.66;
     float pool=smoothstep(-.6,-.32,wp.z+.18*(wp.x-3.)) * smoothstep(2.43,2.66,wp.x);
     float lip=exp(-27.*min(abs(wp.x-2.812),abs(wp.x-2.482)));
-    outgoingLight+=diffuseColor.rgb*dayL*vec3(.98,1.02,1.06)*(.25+pool)*max(0.,kn.y);
+    outgoingLight+=diffuseColor.rgb*dayL*vec3(.98,1.02,1.06)*(.21+.71*pool)*max(0.,kn.y);
     outgoingLight*=1.-.43*lip-.32*exp(-11.*abs(wp.z+.966));
     outgoingLight+=vec3(.72,.82,1.)*panes*sheen*dayL*(.56+.44*frame);
   }
@@ -2405,7 +2426,7 @@ S.traverse(o=>{
     float bulbs=exp(-8.*length(vec2(abs(spotHit.x-5.09),mod(spotHit.z+1.17,.83)-.415)));
     float sideWindow=exp(-.52*abs(kr.x-.51)-1.65*abs(kr.y-.19));
     outgoingLight+=diffuseColor.rgb*(.22+.42*dayL*sideWindow);
-    outgoingLight+=vec3(.66,.79,1.)*dayL*(panes*(.57+.43*frame)*sheen+sideWindow*.067*varnish);
+    outgoingLight+=vec3(.66,.79,1.)*dayL*(panes*(.57+.43*frame)*sheen+sideWindow*.033*varnish);
     outgoingLight+=vec3(1.,.82,.52)*bulbs*(counterTop+.22);
     outgoingLight*=1.-.33*exp(-18.*abs(wp.y-1.19))*varnish-.29*exp(-9.*abs(wp.y-.39));
   }
@@ -2476,7 +2497,8 @@ S.traverse(o=>{
    vec3 ray=reflect(viewDir,vec3(0.,1.,0.));
    float gloss=.68+.31*pow(1.-abs(viewDir.y),3.);
    float grain=fract(52.982*fract(dot(floor(wp.xz*378.),vec2(.06711,.00584))));
-   vec2 seam=abs(fract((wp.xz+vec2(.067,.166))/.735)-.5);
+   // The shared finish draws the joints on the lower level.
+    vec2 seam=highFloor?abs(fract((wp.xz+vec2(.067,.166))/.735)-.5):vec2(.5);
    float tileEdge=smoothstep(.001,.004,min(seam.x,seam.y));
    outgoingLight*=mix(.59,1.,tileEdge)*(.975+.076*grain);
    if(ray.x<-.08&&lowFloor){
@@ -2572,7 +2594,7 @@ S.traverse(o=>{
 })
 
 cedarDining(T,S,daylight)
-cedarDetails(T,S,S)
+cedarDetails(T,S,S,{waffle:TX.waffle.map,quilt:TX.quilt.map})
 cedarLounge(T,S,daylight)
 function locate(){
 if(z<3){if(z< -5)return x< -6&&z> -5.48?3:10;if(x< -6)return 3;if(z< -1.35)return x<1?1:12;return x>.87&&z<2.241?2:0}
