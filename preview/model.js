@@ -153,7 +153,9 @@ document.addEventListener('click',e=>{
 let peeking=false
 function peek(value){peeking=value;hold.setAttribute('aria-pressed',value);hold.textContent=value?'Show photo':'Show model';queue()}
 hold.onclick=()=>peek(!peeking)
-el('startStory').onclick=()=>seek(stops[0]+.12)
+// After the pull-out the title is back on screen; its button then returns to the start, standing in for Back to the house.
+let ended=false
+el('startStory').onclick=()=>seek(ended?0:stops[0]+.12)
 el('restart').onclick=()=>seek(0)
 const pause=el('stopMotion')
 function halt(value){paused=value;fans.pause(value);pause.textContent=value?'▷':'Ⅱ';pause.setAttribute('aria-label',value?'Play motion':'Pause motion');queue()}
@@ -168,6 +170,7 @@ function draw(){
  else {progress+=f*diff;queue()}
  const q=miniature.hidden?progress:0,out=smooth((q-outroA)/(outroB-outroA)),entry=q<outroA?smooth((q-1.08)/.97):1-out
  const on=q>1.16&&q<outroA+.9
+ if((q>=outroA+.9)!==ended){ended=q>=outroA+.9;el('startStory').innerHTML=ended?'Back to the start &nbsp; ↑':'Scroll to assemble &nbsp; ↓'}
  el('walkNow').classList.toggle('visible',q<end||stage.getBoundingClientRect().bottom>header.offsetHeight+75);if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
  stage.style.setProperty('--travel',smooth((q-.78)/.44)*(1-smooth((q-outroA-.3)/.8)))
  stage.style.setProperty('--page',q/end)
