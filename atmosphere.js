@@ -120,5 +120,43 @@ window.cedarAtmosphere=(()=>{
     (1.+(.105*lip-.48*gap)*(1.-smoothstep(.18,.53,aa)));
   `
  }
- return {sound,leaves,siding}
+ // Same photographed cutouts in both renderers. Vary pigment across branches
+ // in the vertex stage so leaf edges retain the original high-frequency detail.
+ const branchTint=`
+  leafTone=clamp(.48+.24*sin(wp.x*.84+wp.z*.46)+.22*cos(wp.y*1.17-wp.z*.66)
+    +.12*sin(wp.x*4.2+wp.y*2.3),0.,1.);
+ `
+ const groundCover=species=>['ivyLeaf','wideLeaf','juniper','ivyLow','seedheads'].includes(species)
+ function foliage(species,shader){
+  const low=groundCover(species)
+  const bias=({redLeaf:-.27,redShrub:-.34,lemonLeaf:.24,amberLeaf:.09,patioLeaf:-.09})[species]||0
+  shader.uniforms.leafBias={value:bias}
+  shader.fragmentShader='uniform float leafBias;\n'+shader.fragmentShader
+  return `{
+   vec3 rawLeaf=diffuseColor.rgb;
+   float density=dot(rawLeaf,vec3(.29,.6,.11));
+   float value=dot(outgoingLight,vec3(.29,.6,.11));
+   float pigment=clamp(leafTone+leafBias+.36*(density-.18),0.,1.);
+   vec3 tone;
+   if(season<1.5){
+    tone=mix(vec3(.39,.87,.32),vec3(.96,1.29,.51),pigment);
+    if(season>.5)tone*=vec3(.77,.88,.86);
+   }else if(season<2.5){
+    ${low?`
+     tone=mix(vec3(.49,.61,.43),vec3(.99,1.03,.65),pigment);
+    `:`
+     tone=mix(vec3(1.21,.115,.075),vec3(1.94,.59,.123),smoothstep(.04,.58,pigment));
+     tone=mix(tone,vec3(2.11,1.42,.34),smoothstep(.55,.99,pigment));
+    `}
+   }else{
+    tone=mix(vec3(.43,.63,.59),vec3(1.24,1.39,1.54),pigment);
+   }
+   // Soft shoulder for pale leaf edges, diffuse skylight in the shaded crown.
+   float energy=value+.165*density*dayL;
+   vec3 painted=tone*energy/(1.+.72*energy);
+   ${low?'painted=mix(painted,outgoingLight,.29);':'if(season<1.5)painted=mix(painted,outgoingLight,.12);'}
+   outgoingLight=painted*(.84+.31*leafTone);
+  }`
+ }
+ return {sound,leaves,siding,groundCover,branchTint,foliage}
 })()

@@ -224,7 +224,7 @@ if(location.protocol==='file:'){
  <small class="note">Simulated daylight · Approximate shadows and tree cover</small>
 </section>
 <script src="solar.js?v=2"></script>
-<script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=4"></script><script>
+<script src="../atmosphere.js?v=2"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=4"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.47, 8.48, 2.14, 10.84], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.27, 7.82, -2.48, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -1603,7 +1603,8 @@ const leafSheet=new T.PlaneGeometry(1,1,2,2)
 }
 function sprig(id,cut=.29){
  const map=TX[id].map;map.anisotropy=2
- const leaf=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:cut,emissiveMap:map,emissive:0x494846})
+ const leaf=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:cut,emissive:0x000000})
+ leaf.userData.species=id
  leaf.userData.plant=['oakLeaf','lemonLeaf','amberLeaf','redLeaf','redShrub','patioLeaf'].includes(id)?2:1
  leaf.userData.hue=['redLeaf','redShrub','amberLeaf','lemonLeaf'].includes(id)?1:0
  return leaf}
@@ -2218,7 +2219,7 @@ function chooseSeason(i,update=true){
   if(!data)return
   if(m===TX.ivyLow)o.visible=i!==3;if(data.only!==undefined)o.visible=data.only===i
   if(data.plant)o.visible=i!==3||m.map===TX.juniper.map
-  if(data.plant)m.emissiveIntensity=i===2?1:.28
+
  })
  snowfall.visible=i===3
  document.querySelectorAll('#seasons button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
@@ -2251,24 +2252,15 @@ S.traverse(o=>{
  const sheet=o.material.userData.sheet
  if(sheet)o.material.customProgramCacheKey=()=> 'sheet-'+sheet
  if(o.material.userData.isGround)o.material.customProgramCacheKey=()=> 'cedar-litter'
- const plant=o.material.userData.plant||0,hue=o.material.userData.hue||0
- const outdoorOnly=handheld&&(plant||o.material===TX.ivyLow||o.material.userData.isGround)
- if(plant)o.material.customProgramCacheKey=()=> 'season-'+plant+'-'+hue
+ const plant=o.material.userData.plant||0
+ const outdoorOnly=plant||o.material===TX.ivyLow||o.material.userData.isGround
+ const species=o.material.userData.species||(o.material===TX.ivyLow?'ivyLow':null)
+ if(plant)o.material.customProgramCacheKey=()=> 'season-'+cedarAtmosphere.groundCover(species)
 
  if(o.material===TX.ivyLow)o.material.customProgramCacheKey=()=> 'snowbush'
  o.material.onBeforeCompile=q=>{
  q.uniforms.windClock=windClock;q.uniforms.cbCrown={value:TX.oakLeaf.map};q.uniforms.season=season
  q.fragmentShader='uniform float windClock;uniform sampler2D cbCrown;uniform float season;\n'+q.fragmentShader
- if(plant)q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
-  #include <map_fragment>
-  float l=dot(diffuseColor.rgb,vec3(.31,.59,.1));
-  if(season<.5)diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.78,1.47,.29),.76);
-  else if(season<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.34,1.07,.24),.81);
-  else if(season>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.73,.84),.53);
-  else diffuseColor.rgb=vec3(l);
- `)
-
-
  if(o.material.userData.isGround){
   q.uniforms.litter={value:TX.hillLitter.map}
   q.uniforms.lawn={value:TX.driveGrass.map}
@@ -2282,7 +2274,7 @@ S.traverse(o=>{
    vec3 bed=mix(soil,texture2D(lawn,skew*.46).rgb,smoothstep(3.,11.,g.y+drift));
    if(season>2.5)bed=vec3(.77,.86,.98)*(.91+.048*drift+.21*bed.g);
    else if(season<1.5)bed=mix(bed,bed.g*(season<.5?vec3(.92,1.48,.46):vec3(.42,1.19,.36)),.83);
-   else if(g.y<2.)bed=mix(bed,soil*vec3(1.42,.76,.41),.64);
+   else if(g.y<2.)bed=mix(bed,soil*vec3(1.06,.97,.87),.55);
    diffuseColor.rgb*=bed;
   `)
  }
@@ -2311,7 +2303,7 @@ S.traverse(o=>{
   `)
  }
  q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight;q.uniforms.deepNight=atmosphere.material.uniforms.dark;q.uniforms.firePulse=firePulse
- q.vertexShader='uniform float windClock; varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
+ q.vertexShader='varying float leafTone; uniform float windClock; varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
  #ifdef USE_INSTANCING
  wp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
@@ -2323,8 +2315,11 @@ S.traverse(o=>{
  #else
  wp=(modelMatrix*vec4(transformed,1.)).xyz;
  #endif
+ ${species?cedarAtmosphere.branchTint:''}
  `)
+ const leafFinish=species?cedarAtmosphere.foliage(species,q):''
  q.fragmentShader=`
+ varying float leafTone;
  uniform sampler2D upperTex;uniform sampler2D atlasTex;
  uniform float dayL,deepNight,firePulse;
  varying vec3 wp;
@@ -2547,15 +2542,8 @@ S.traverse(o=>{
   outgoingLight+=diffuseColor.rgb*vec3(.12,.137,.165)*dayL*smoothstep(.9,4.21,wp.x);
  }
  `}
- ${plant||o.material===TX.ivyLow?`
- if(season>1.5&&season<2.5){
-  float value=dot(outgoingLight,vec3(.33,.55,.12));
-  float crown=.46+.21*sin(wp.x*.84+wp.z*.46)+.23*cos(wp.y*1.17-wp.z*.66)+.1*sin(wp.x*4.2+wp.y*2.3)+.065*sin(wp.z*6.7-wp.y*5.3);
-  vec3 maple=mix(vec3(1.56,.064,.023),vec3(2.6,.46,.041),smoothstep(.09,.51,crown));
-  maple=mix(maple,vec3(2.45,1.29,.085),smoothstep(.51,.92,crown));
-  outgoingLight=clamp(value*1.36,.009,.39)*maple;
- }
- `:''}
+ ${leafFinish}
+ ${plant?'':`
  // Sun filtered through the photographed canopy. Project in world space so detail stays fixed as the camera moves.
  if((wp.z< -5.23||wp.x< -6.2||wp.x>6.2||wp.z>12.43)&&wp.y<9.){
   vec2 branch=wp.xz+wp.y*vec2(.69,.74)+vec2(.09*sin(.84*windClock+wp.z*.48),.06*cos(windClock*.73+wp.x*.27));
@@ -2565,8 +2553,8 @@ S.traverse(o=>{
   float amount=dayL*(season>2.5?.29:.81);
   vec3 sunlit=mix(vec3(1.42,1.29,1.1),vec3(.52,.61,.72),shafts);
   outgoingLight*=mix(vec3(1.),sunlit,amount);
-  if(season>1.5&&season<2.5&&outgoingLight.r>outgoingLight.g)outgoingLight.g=min(outgoingLight.g,outgoingLight.r*.72);
  }
+ `}
  {
   vec3 P=wp,N=inverseTransformDirection(normal,viewMatrix);
   float interiorDay=dayL;
@@ -3458,7 +3446,7 @@ function woodland(){
  }
  for(let n=0;n<510;n++){
   const x=-8.93+rand()*2.65,z=-5.2+rand()*7.7
-  dot(2,x,grade(x,z)+.019+rand()*.008,z,.037,.005,.061,[0xd58a26,0xa63916,0xcc6220,0xe4ad45][n%4],rand()*6,rand()*.18)
+  dot(2,x,grade(x,z)+.019+rand()*.008,z,.029,.004,.051,[0xb68848,0x813b28,0x9f5a30,0xc79e53][n%4],rand()*6,rand()*.18)
  }
  for(let j=0;j<18;j++){
   let x=-8.81+rand()*2.59,z=-5.65-rand()*.53

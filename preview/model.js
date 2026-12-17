@@ -45,7 +45,7 @@ if(count===6)for(const m of mats){
     #include <opaque_fragment>`)
  }
 }
-if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10]))
+if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10],i))
 const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
  // Superseded surface skins in rooms10. Keep the fitted sheets and folded cores.
@@ -289,9 +289,11 @@ const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
  #include <colorspace_fragment>
  }`
 }))
-function yardMaterial(m,kind){
+function yardMaterial(m,kind,index){
  if(!kind)return
- m.customProgramCacheKey=()=> 'grove'+kind
+ // garden v2 and grove-mobile v1 share the material table, slots 18–27.
+ const species=['ivyLeaf','oakLeaf','lemonLeaf','wideLeaf','patioLeaf','redLeaf','amberLeaf','redShrub','juniper','seedheads'][index-18]
+ m.customProgramCacheKey=()=> 'grove'+kind+cedarAtmosphere.groundCover(species)
  m.onBeforeCompile=s=>{
   s.uniforms.foliage=foliage;s.uniforms.darkness=darkness
   s.uniforms.breeze=breeze
@@ -323,20 +325,21 @@ function yardMaterial(m,kind){
     vec3 bed=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
     vec2 shadeUV=skew+vec2(.085*sin(breeze*.71+g.x),.14*cos(.48*breeze+g.y*.67));
     float shade=sin(shadeUV.x*4.)+sin(shadeUV.y*2.8)+cos(dot(shadeUV,vec2(6.3,3.)));
-    diffuseColor.rgb*=(foliage>2.5?mix(vec3(.88,.92,1.),bed,.1):bed*(foliage<1.5?vec3(.78,1.,.7):vec3(1.15,.86,.59)))*mix(.66,1.27,smoothstep(-1.2,1.4,shade));`)
+    diffuseColor.rgb*=(foliage>2.5?mix(vec3(.88,.92,1.),bed,.1):bed*(foliage<1.5?vec3(.78,1.,.7):vec3(1.06,.97,.87)))*mix(.66,1.27,smoothstep(-1.2,1.4,shade));`)
   }else{
+   s.uniforms.twilight=twilight
+   s.vertexShader='varying float leafTone;\n'+s.vertexShader.replace('patchPoint.xz+=',`vec3 wp=patchPoint;
+    ${cedarAtmosphere.branchTint}
+    patchPoint.xz+=`)
+   s.fragmentShader='uniform float twilight; varying float leafTone;\n'+s.fragmentShader
+   const leafFinish=cedarAtmosphere.foliage(species,s)
    // Feather the alpha cutout on leaves close enough to cross the lens.
    s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`
     diffuseColor.a*=smoothstep(1.6,4.0,distance(cameraPosition,patchPoint));
     #include <alphatest_fragment>`).replace('#include <opaque_fragment>',`
-    vec3 wp=patchPoint;
-    float value=dot(outgoingLight,vec3(.33,.55,.12));
-    float crown=.46+.21*sin(wp.x*.84+wp.z*.46)+.23*cos(wp.y*1.17-wp.z*.66)+.1*sin(wp.x*4.2+wp.y*2.3)+.065*sin(wp.z*6.7-wp.y*5.3);
-    vec3 maple=mix(vec3(1.56,.064,.023),vec3(2.6,.46,.041),smoothstep(.09,.51,crown));
-    maple=mix(maple,vec3(2.45,1.29,.085),smoothstep(.51,.92,crown));
-    if(foliage<1.5)maple=mix(vec3(.11,.33,.072),vec3(.75,1.24,.21),crown)*(foliage<.5?1.24:.83);
-    if(foliage>2.5)maple=mix(vec3(.29,.31,.36),vec3(1.76,1.94,2.1),crown);
-    outgoingLight=clamp(value*1.36,.009,.39)*maple*(1.-.83*darkness);
+    float dayL=1.-twilight,season=foliage;
+    ${leafFinish}
+    outgoingLight*=1.-.83*darkness;
     #include <opaque_fragment>`)
   }
  }
