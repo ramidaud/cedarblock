@@ -147,8 +147,12 @@ const clock=document.createElement('select')
 clock.id='lightMode';clock.setAttribute('aria-label','Time of day');clock.title='Time of day'
 for(const [label,value] of [['◷ Auto','auto'],['☀ Day','day'],['☾ Dusk','dusk'],...front?[['◷ 24 hours','solar']]:[]])clock.add(new Option(label,value))
 clock.onchange=()=>{
+ if(clock.value!=='solar'){
+  climate={season:climate.season}
+  clock.querySelector('[value=custom]')?.remove()
+ }
  if(clock.value==='solar'){
-  clock.value='auto'
+  clock.value=climate.date?'custom':'auto'
   walk(jump.hash.slice(1)||'drive',true)
  }else queue()
 }
@@ -156,6 +160,7 @@ el('storyHead').prepend(clock)
 window.cedarTime=value=>{if(panel.open)clock.value=value}
 window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
 const porchGlow={value:0},morning={value:0},breeze={value:0},twilight={value:0},porch=[]
+const foliage={value:2}
 let drift,animateGarden=false
 const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(0x997c83)
 // The hill and the miniature share one camera. Stream the Studio landscape
@@ -176,6 +181,7 @@ function yardMaterial(m,kind){
  if(!kind)return
  m.customProgramCacheKey=()=> 'grove'+kind
  m.onBeforeCompile=s=>{
+  s.uniforms.foliage=foliage
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze; varying vec3 patchPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
    vec4 p=vec4(transformed,1.);
@@ -189,7 +195,7 @@ function yardMaterial(m,kind){
    patchPoint.xz+=vec2(.046,.024)*flex;
    vec4 mvPosition=viewMatrix*vec4(patchPoint,1.);
    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>'}`)
-  s.fragmentShader='uniform float breeze; varying vec3 patchPoint;\n'+s.fragmentShader
+  s.fragmentShader='uniform float breeze,foliage; varying vec3 patchPoint;\n'+s.fragmentShader
   if(kind===2){
    s.uniforms.litter={value:litter}
    s.fragmentShader='uniform sampler2D litter;\n'+s.fragmentShader.replace('#include <map_fragment>',`
@@ -199,7 +205,7 @@ function yardMaterial(m,kind){
     vec3 bed=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
     vec2 shadeUV=skew+vec2(.085*sin(breeze*.71+g.x),.14*cos(.48*breeze+g.y*.67));
     float shade=sin(shadeUV.x*4.)+sin(shadeUV.y*2.8)+cos(dot(shadeUV,vec2(6.3,3.)));
-    diffuseColor.rgb*=bed*vec3(1.15,.86,.59)*mix(.66,1.27,smoothstep(-1.2,1.4,shade));`)
+    diffuseColor.rgb*=(foliage>2.5?mix(vec3(.88,.92,1.),bed,.1):bed*(foliage<1.5?vec3(.78,1.,.7):vec3(1.15,.86,.59)))*mix(.66,1.27,smoothstep(-1.2,1.4,shade));`)
   }else{
    // Feather the alpha cutout on leaves close enough to cross the lens.
    s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`
@@ -210,6 +216,8 @@ function yardMaterial(m,kind){
     float crown=.46+.21*sin(wp.x*.84+wp.z*.46)+.23*cos(wp.y*1.17-wp.z*.66)+.1*sin(wp.x*4.2+wp.y*2.3)+.065*sin(wp.z*6.7-wp.y*5.3);
     vec3 maple=mix(vec3(1.56,.064,.023),vec3(2.6,.46,.041),smoothstep(.09,.51,crown));
     maple=mix(maple,vec3(2.45,1.29,.085),smoothstep(.51,.92,crown));
+    if(foliage<1.5)maple=mix(vec3(.11,.33,.072),vec3(.75,1.24,.21),crown)*(foliage<.5?1.24:.83);
+    if(foliage>2.5)maple=mix(vec3(.29,.31,.36),vec3(1.76,1.94,2.1),crown);
     outgoingLight=clamp(value*1.36,.009,.39)*maple;
     #include <opaque_fragment>`)
   }
@@ -253,7 +261,7 @@ function renderGarden(mix,frontView){
  scene.fog=duskFog
  const light=sun.intensity,ambient=skyFill.intensity
  const dusk=twilight.value
- sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk
+ if(!climate.day)sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk
  // Reuse the three warm lights on the visible side of the house.
  porch.forEach((lamp,i)=>{
   if(frontView){
@@ -293,7 +301,11 @@ function sync(){
  const q=clamp((header.offsetHeight-top)/(unit*total))*total
  const compact=top+journey.offsetHeight<=header.offsetHeight
  miniature.hidden=!compact;brand.classList.toggle('compact',compact)
- if(Math.abs(q-requested)>.0001){manual=false;drag=null}
+ if(flight&&Math.abs(scrollY-flight.anchor)>2){flight=null;spread=0;pickFloor(0);manual=false}
+ if(Math.abs(q-requested)>.0001){
+  manual=false;drag=null
+  if(floor&&!flight){pickFloor(0);manual=false}
+ }
  requested=q;queue()
 }
 let restoreY=0,savedFocus,walkPose=null
@@ -307,9 +319,16 @@ function walk(route,solar=false){
  frame.title='Walk through CedarBlock'
  frame.allow='fullscreen'
  const dest=new URL('../studio/?from=story#'+route,root)
- if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
+ if(flight)dest.searchParams.set('eye',lenses[flight.i].join(','))
+ else if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
+ if(climate.season)dest.searchParams.set('season',climate.season)
+ if(climate.date){
+  dest.searchParams.set('date',climate.date)
+  dest.searchParams.set('minute',climate.minute)
+  if(climate.live)dest.searchParams.set('live','1')
+ }
  if(solar)dest.searchParams.set('time','solar')
- else if(clock.value!=='auto')dest.searchParams.set('time',clock.value)
+ else if(!climate.date&&clock.value!=='auto')dest.searchParams.set('time',clock.value)
  frame.src=dest
  frame.onload=()=>{
   frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')panel.close()})
@@ -318,6 +337,17 @@ function walk(route,solar=false){
  panel.append(frame)
 }
 panel.onclose=()=>{
+ const snapshot=atlas&&panel.querySelector('iframe')?.contentWindow?.cedarSettings?.()
+ if(snapshot){
+  climate=snapshot
+  clock.querySelector('[value=custom]')?.remove()
+  if(climate.date){
+   climate.day=cedarSun.day(climate.date)
+   const custom=new Option(climate.live?'◷ Live':'◷ Custom','custom')
+   custom.disabled=true;clock.add(custom);clock.value='custom'
+  }
+  foliage.value=['spring','summer','autumn','winter'].indexOf(climate.season)
+ }
  el('storyHead').prepend(sound.button);panel.querySelector('iframe')?.remove()
  document.documentElement.classList.remove('exploring')
  scrollTo({top:restoreY,behavior:'instant'});savedFocus?.focus({preventScroll:true});sync()
@@ -334,15 +364,182 @@ hold.onclick=()=>peek(!peeking)
 // After the pull-out the title is back on screen; its button then returns to the start, standing in for Back to the house.
 let ended=false
 el('startStory').onclick=()=>seek(ended?0:front?1.99:stops[0]+.12)
-el('restart').onclick=()=>seek(0)
+el('restart').onclick=()=>returnPlan()
 const pause=el('stopMotion')
 function halt(value){paused=value;fans.pause(value);pause.textContent=value?'▷':'Ⅱ';pause.setAttribute('aria-label',value?'Play motion':'Pause motion');queue()}
 pause.onclick=()=>halt(!paused);halt(paused)
+// Floor picker uses the same coordinates and lens indices as the story.
+const atlas=front&&el('houseCard')
+let floor=0,activeLevel=1,spread=0,flight=null,litRoom=-1,idleTimer,climate={}
+const mapUI=document.createElement('div'),tabs=document.createElement('div')
+const directory=document.createElement('div')
+const spot=new T.PointLight(0xffc276,0,5,1.5)
+const anchors=[[-3.85,1,.8],[4.45,1.4,1],[3.6,1.45,-3.6],[-3,.95,-3.75],
+ [1.8,2.95,10],[4.55,2.85,6.6],[-3.65,2.9,9.95],[-3.75,2.85,4.7]]
+const plane=i=>i<4?2:3
+function wake(){
+ mapUI.classList.remove('idle')
+ clearTimeout(idleTimer)
+ if(touchScreen)idleTimer=setTimeout(()=>{mapUI.classList.add('idle');highlight(-1)},4300)
+}
+function highlight(i){
+ litRoom=i
+ for(const b of mapUI.children)b.classList.toggle('hot',Number(b.dataset.index)===i)
+ for(const b of directory.querySelectorAll('button'))b.classList.toggle('hot',Number(b.dataset.index)===i)
+ if(i>=0)load(i)
+ queue()
+}
+function pickFloor(n){
+ floor=n
+ stage.classList.toggle('browsing',!!floor)
+ directory.replaceChildren()
+ if(n){
+  const title=document.createElement('h2')
+  title.textContent=n===1?'Main floor':'Upstairs'
+  directory.append(title)
+  for(let i=(n-1)*4;i<n*4;i++){
+   const b=document.createElement('button');b.dataset.index=i;b.textContent=shots[i][2]
+   b.onfocus=b.onmouseenter=()=>highlight(i)
+   b.onblur=b.onmouseleave=()=>highlight(-1)
+   b.onclick=()=>launch(i);directory.append(b)
+  }
+ }
+ manual=true;target=1;zoom=1
+ az=n?-.27:-.97;tilt=n?1.17:.51
+ highlight(-1);wake()
+ for(const [j,b] of [...tabs.children].entries())b.setAttribute('aria-pressed',String(n===j))
+}
+function launch(i){
+ load(i);peek(false);highlight(-1)
+ const y=scrollY
+ flight={i,y,base:progress,k,angle,elev,spread,p:0,sign:1}
+ const top=scrollY+journey.getBoundingClientRect().top-header.offsetHeight+(stops[i]+approach+.65)*unit
+ scrollTo({top,behavior:'instant'})
+ requested=progress=stops[i]+approach+.65
+ flight.anchor=scrollY
+ queue()
+}
+function returnPlan(){
+ if(!flight){seek(0);return}
+ peek(false);flight.sign=-1;queue()
+}
+if(atlas){
+ mapUI.id='roomPoints';tabs.id='floorTabs'
+ tabs.role='group';tabs.setAttribute('aria-label','Choose a floor')
+ directory.id='floorRooms'
+ stage.append(mapUI,tabs,directory);scene.add(spot)
+ ;['House','Main floor','Upstairs'].forEach((label,n)=>{
+  const b=document.createElement('button')
+  b.textContent=label;b.setAttribute('aria-pressed',String(n===0))
+  b.onclick=()=>pickFloor(n);tabs.append(b)
+ })
+ anchors.forEach((_,i)=>{
+  const b=document.createElement('button')
+  b.dataset.index=i;b.setAttribute('aria-label',shots[i][2])
+  const label=document.createElement('span');label.textContent=shots[i][2]+' ↗';b.append(label)
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(i)}
+  b.onpointerleave=e=>{if(e.pointerType==='mouse')highlight(-1)}
+  b.onfocus=()=>{if(b.matches(':focus-visible'))highlight(i)}
+  b.onblur=()=>highlight(-1)
+  b.onclick=e=>{
+   if((e.pointerType==='touch'||touchScreen&&e.detail)&&litRoom!==i){wake();highlight(i);return}
+   launch(i);el('restart').focus({preventScroll:true})
+  }
+  mapUI.append(b)
+ })
+ stage.addEventListener('pointerdown',wake,{passive:true})
+ wake()
+}
+const stairCut=new T.Plane(new T.Vector3(0,0,-1),0)
+function planView(wide,ar,vfov){
+ const point=flight,level=activeLevel
+ const s=point?point.spread:spread
+ const a=point?point.angle:angle,b=point?point.elev:elev
+ const lift=point?smooth(point.p/.72):0
+ const d=point?point.k*(1-lift):k
+ const cut=s*(1-lift)
+ // Trim the stair partition at the main-floor cutaway.
+ if(level===1&&cut>.4){
+  stairCut.constant=3.15-2.56*d+16*(1-smooth((cut-.4)/.53))
+  renderer.clippingPlanes=[stairCut]
+ }
+ // Pull the other slabs out along the view's vertical, even at a steep pitch.
+ const shift=80*cut*Math.sin(b)
+ for(const [j,part] of parts.entries()){
+  const move=j<2||j===2&&level===2?shift:j===2||j===3&&level===2?0:-shift
+  part.position.x=move*Math.sin(a)
+  part.position.z=move*Math.cos(a)
+ }
+ // Move the roof away before descending to the eye point.
+ const open=point?smooth(point.p/.23)*(1-smooth((point.p-.62)/.16)):0
+ const upstairs=point?point.i>=4:level===2
+ parts[0].position.y=-2.32*d-36*cut
+ parts[1].position.y=-36*cut
+ parts[2].position.y=3.19*d-(upstairs?36*cut:0);parts[2].position.z-=2.56*d
+ parts[3].position.y=11.33*d+(upstairs?0:40*(cut+open))
+ parts[4].position.y=8.91*d+43*(cut+open);parts[4].position.z-=2.56*d
+ parts[5].position.y=17.05*d+43*(cut+open)
+ const scale=point?point.k:k
+ const span=Math.max(35+(wide?11.6:10)*scale,(wide?43:37)/ar)
+ const r0=(span+(Math.max(23,19/ar)-span)*s)*1.76/zoom
+ const c=new T.Vector3(-.36,1.6+6.55*scale,4).lerp(new T.Vector3(0,level===2?14.2:4.3,level===2?7.9:-3.5),s)
+ const t=point?smooth(point.p/.78):0
+ const radius=3.1*Math.pow(r0/3.1,1-t)
+ let bearing=a,pitch=b
+ if(point){
+  const yaw=-lenses[point.i][3]*rad
+  bearing+=Math.atan2(Math.sin(yaw-a),Math.cos(yaw-a))*smooth(t)
+  const overhead=smooth(t/.57),levelOut=smooth((t-.51)/.49)
+  pitch=(b+(1.46-b)*overhead)*(1-levelOut)-lenses[point.i][4]*rad*levelOut
+  c.lerp(endPos.clone().addScaledVector(dir,3.1),smooth(t*1.36))
+ }
+ cam.position.setFromSphericalCoords(radius,Math.PI/2-pitch,bearing).add(c)
+ if(point){
+  // Descend over the lens, then tilt to the photographed sightline.
+  // Orbiting the focus alone can carry the eye through the exterior wall.
+  const view=c.clone().sub(cam.position)
+  const drop=endPos.clone().add(parts[plane(point.i)].position)
+  drop.y+=Math.max(0,radius-3.1)
+  cam.position.lerp(drop,smooth((t-.27)/.33))
+  c.copy(cam.position).add(view)
+ }
+ cam.lookAt(c);cam.fov=32+(vfov-32)*t;cam.near=Math.max(.04,(radius-30)*.5)
+ const offset=1-smooth(t*1.6)
+ cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*offset,(wide?42:-46)*offset,ar*1000,1000)
+}
+function projectRooms(visible){
+ tabs.hidden=!visible||!!flight
+ mapUI.hidden=tabs.hidden||k<.76||!!drag||floor&&activeLevel!==floor
+ spot.intensity=0
+ if(mapUI.hidden)return
+ const used=[]
+ for(const [i,b] of [...mapUI.children].entries()){
+  const pos=new T.Vector3(...anchors[i]).add(parts[plane(i)].position)
+  const v=pos.clone().project(cam),x=(1+v.x)*w/2,y=(1-v.y)*h/2
+  const skip=floor?plane(i)!==floor+1:![0,1,4,6].includes(i)
+  b.hidden=skip||x<18||x>w-18||y<55||y>h-68||used.some(([u,v])=>Math.hypot(u-x,v-y)<38)
+  if(b.hidden)continue
+  used.push([x,y]);b.style.left=x+'px';b.style.top=y+'px'
+  b.style.setProperty('--nudge',Math.min(w-85-x,Math.max(85-x,0))+'px')
+  if(litRoom===i){spot.position.copy(pos);spot.intensity=7}
+ }
+}
+
 const center=new T.Vector3(),endPos=new T.Vector3(),dir=new T.Vector3()
 function draw(){
  raf=0
  if(panel.open||document.hidden)return
  const now=performance.now(),dt=Math.min(90,now-last),f=reduced?1:1-Math.exp(-.011*dt);last=now
+ if(flight){
+  flight.p=clamp(flight.p+flight.sign*(reduced?1:dt/1480))
+  if(flight.p===0&&flight.sign<0){
+   const f=flight;flight=null
+   scrollTo({top:f.y,behavior:'instant'})
+   requested=progress=f.base;manual=true;k=target=f.k;angle=az=f.angle;elev=tilt=f.elev
+   spread=f.spread;wake()
+   requestAnimationFrame(()=>mapUI.children[f.i].focus({preventScroll:true}))
+  }else if(flight.p<1)queue()
+ }
  const diff=requested-progress
  if(reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
  else {progress+=f*diff;queue()}
@@ -394,7 +591,7 @@ function draw(){
  hinge.rotation.y=arriving?1.56*smooth((raw-2.78)/.38)*(1-smooth((raw-3.69)/.35)):0
  walkPose=pose!==lenses[i]?pose:null
  const t=q-stops[i],image=images[i]
- const dissolve=image.complete&&image.naturalWidth?smooth((t-.21)/.32)*(1-smooth((t-.91)/.22)):0
+ const dissolve=image.complete&&image.naturalWidth?(flight?smooth((flight.p-.77)/.23):smooth((t-.21)/.32))*(1-smooth((t-.91)/.22)):0
  if(dissolve===0&&peeking)peek(false)
  const reveal=peeking?0:dissolve
  clock.hidden=reveal>.5
@@ -405,14 +602,19 @@ function draw(){
   const label=peeking?'3D model':'House photo · Oct 2022'
   if(el('frameNo').textContent!==label)el('frameNo').textContent=label
  }
- el('restart').hidden=q<end-.32
+ el('restart').hidden=!flight&&q<end-.32
+ stage.classList.toggle('flying',!!flight)
+ if(flight){
+  stage.style.setProperty('--travel',smooth(flight.p/.34))
+  stage.style.setProperty('--land',smooth((flight.p-.36)/.35))
+ }
  el('introCopy').style.opacity=arriving?0:smooth((t+.21)/.29)*(1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
  const ar=cam.aspect,wide=(!embedded||lead)&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
  const fit=Math.max(ar/aspect,aspect/ar)
  // Keep the lens and the print registered while the frame opens to the full photograph.
- const framing=1+(fit-1)*(1-smooth((t-.12)/.42)*(1-smooth((t-.91)/.22)))
+ const framing=1+(fit-1)*(flight?1-smooth((flight.p-.58)/.34):1-smooth((t-.12)/.42)*(1-smooth((t-.91)/.22)))
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
@@ -441,6 +643,16 @@ function draw(){
  sun.position.set(-5,10-7.9*sunset,4-10*sunset)
  skyFill.color.lerp(cool,.26*sunset)
  sun.intensity+=.23*sunset
+ if(climate.day){
+  const pos=climate.live?cedarSun.position(Date.now()):climate.day.at(climate.minute)
+  const light=smooth((pos.alt+7)/17)
+  twilight.value=1-light;morning.value=light;porchGlow.value=frontMix*(1-.9*light)
+  sun.position.set(pos.x,pos.y,pos.z).multiplyScalar(34)
+  sun.intensity=2.15*smooth((pos.alt+.83)/12.83)
+  sun.color.set(0xffa05e).lerp(dayBlue,smooth((pos.alt-2)/30))
+  skyFill.intensity=.96+.93*light;skyFill.color.set(0x94a8d5).lerp(dayBlue,light)
+  fill.intensity=.34+.31*light
+ }
  const outside=arriving?1-smooth((raw-3.27)/.48):1-smooth((q-.86)/1.24)+smooth((q-19.94)/1.28)
  sound.set(outside,twilight.value*(1-out),inView&&miniature.hidden&&q<end-.01)
  animateGarden=gardenMix===1&&reveal<1&&!paused&&!reduced
@@ -448,7 +660,7 @@ function draw(){
  if(drift&&gardenMix)drift(breeze.value,!reduced)
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
- if(!manual){
+ if(!manual&&!flight){
   k=Math.max(1-smooth((q-.025)/.87),smooth((q-outroA-1.02)/.78));target=k
   az=-.97+.46*smooth(q/1.08)-.9*smooth((q-outroA)/(end-outroA));tilt=.51-.14*smooth(q/1.08)+.1*smooth((q-outroA)/1.8)
  }
@@ -459,6 +671,7 @@ function draw(){
  // The first crest retains the original 7.46 m separation. Rest at 5.72 m.
  const crest=smooth((now-start)/340)
  const roof=k*(5.72+1.74*(paused||manual?0:crest*(1-smooth((now-start-340)/760))))
+ if(atlas)for(const group of parts)group.position.set(0,0,0)
  parts[0].position.y=-2.32*k
  parts[2].position.set(0,3.19*k,-2.56*k)
  parts[3].position.y=11.33*k
@@ -510,7 +723,18 @@ function draw(){
   const shift=(1-smooth(entry*1.6))
   cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
+ if(atlas){
+  if(!flight){
+   if(floor&&(spread<.02||reduced))activeLevel=floor
+   const delta=Number(floor===activeLevel)-spread
+   spread+=Math.abs(delta)<.001?delta:delta*u
+   if(Math.abs(delta)>.001)queue()
+  }
+  if(renderer.clippingPlanes.length)renderer.clippingPlanes=[]
+  if(flight||spread>0&&!on)planView(wide,ar,vfov)
+ }
  cam.updateProjectionMatrix()
+ if(atlas){cam.updateMatrixWorld();projectRooms(raw<.75&&miniature.hidden)}
  fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix,frontMix>0)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
@@ -547,12 +771,12 @@ canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el
 function stop(){manual=true}
 setInterval(()=>{if(inView&&!paused&&!document.hidden&&!panel.open&&(progress<1.12||animateGarden)&&stage.getBoundingClientRect().bottom>0)queue()},touchScreen?75:55)
 addEventListener('visibilitychange',sync)
-slider.oninput=()=>{stop();target=Number(slider.value)/100;k=target;queue()}
+slider.oninput=()=>{if(floor)pickFloor(0);stop();target=Number(slider.value)/100;k=target;queue()}
 el('openHouse').onclick=()=>{stop();target=1;queue()}
-el('closeHouse').onclick=()=>{stop();target=0;queue()}
+el('closeHouse').onclick=()=>{if(floor)pickFloor(0);stop();target=0;queue()}
 el('spin').onclick=()=>{stop();az-=Math.PI/4;queue()}
 el('spinR').onclick=()=>{stop();az+=Math.PI/4;queue()}
-el('reset').onclick=()=>{stop();target=1;az=-.83;tilt=.48;zoom=1;queue()}
+el('reset').onclick=()=>{if(floor)pickFloor(0);stop();target=1;az=-.83;tilt=.48;zoom=1;queue()}
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,tilt];queue()}
 canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt=Math.max(.13,Math.min(1.29,drag[3]+(e.clientY-drag[1])*(e.pointerType==='touch'?-.006:.006)));queue()}
 canvas.onlostpointercapture=()=>{drag=null;queue()}

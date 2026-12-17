@@ -40,5 +40,5 @@ const cedarSun=(()=>{
   }
   return {date,start,length,at,rise:cross(true),set:cross(false)}
  }
- return {day,local}
+ return {day,local,position}
 })()
