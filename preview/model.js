@@ -48,6 +48,20 @@ if(count===6)for(const m of mats){
 if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10],i))
 const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
+ // Both packed gardens include the multi-stem shrub at the old stair center.
+ // Move the 16 stems and their three leaf sprays each with the walkthrough.
+ if(count===1&&instances&&(m===19||m===28)){
+  const stems=m===28
+  for(let i=0;i<instances.length;i+=16){
+   if(Math.abs(instances[i+12]+4.87)>.1||Math.abs(instances[i+14]+8.4)>.1)continue
+   const end=i+16*(stems?16:48)
+   if(end>=instances.length||Math.abs(instances[end+12]-5.5)>.25)continue
+   for(let k=i;k<end;k+=16){
+    instances[k+12]+=.69;instances[k+13]-=.101;instances[k+14]+=.92
+   }
+   break
+  }
+ }
  // In house.bin clear11 the old straight binding sits above the new drape.
  if(count===6&&j===3&&instances){
   if(instances.length===16&&Math.abs(instances[13]-2.394)<.001&&Math.abs(instances[14]-11.048)<.001)continue
