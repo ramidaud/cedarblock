@@ -1,4 +1,8 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><script>const cedarPacks=['loft-0.bin','loft-1.bin'].map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))</script><link rel="icon" href="data:,"><link rel="stylesheet" href="case.css?v=5"><title>CedarBlock · Walk through the house</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><script>
+const viewQuery=new URLSearchParams(location.search)
+if(viewQuery.get('case')==='1')location.replace('../story/')
+if(viewQuery.get('from')==='story')document.documentElement.classList.add('storyWalk')
+</script><style>.storyWalk body>:is(header,#match,#help,#look,#tray,#entry),.storyWalk footer #room{display:none!important}.storyWalk footer #pad{pointer-events:auto!important;opacity:.88!important}</style><script>const cedarPacks=['loft-0.bin','loft-1.bin'].map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))</script><link rel="icon" href="data:,"><link rel="stylesheet" href="case.css?v=5"><title>CedarBlock · Walk through the house</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#172821;color:#fff9ee;font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;overscroll-behavior:none}canvas,#view,.veil{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}.veil{background:linear-gradient(#08170e80,transparent 19%,transparent 65%,#06120ddd);pointer-events:none}button,a{color:inherit;cursor:pointer;font:inherit;border:none;background:#142620d9;padding:12px 19px;border-radius:30px;text-decoration:none;backdrop-filter:blur(9px)}button:hover,a:hover,button:focus-visible{background:#f6cf90;color:#182820}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{position:fixed;left:4%;right:4%;pointer-events:none}header{top:max(20px,env(safe-area-inset-top))}footer{bottom:max(26px,env(safe-area-inset-bottom));align-items:end}button,footer section,header nav{pointer-events:auto}nav{display:flex;gap:8px;align-items:center}.name{font:bold 28px Georgia;letter-spacing:-1.4px;text-shadow:0 2px 12px #14221d}h1,h2,p{margin:0}h1,h2{font:normal clamp(36px,4.4vw,72px)/1.06 Georgia;letter-spacing:-.045em}p{max-width:490px;margin:8px 0 16px;text-wrap:balance}section{text-shadow:0 2px 8px #0009}.light{background:#fcf5e7;color:#14231c}#pad{width:118px;height:118px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;border-radius:50%;background:#0c1a16aa;pointer-events:auto;touch-action:none;user-select:none;border:1px solid #fff6}#pad button{font-size:23px;padding:0;background:none;backdrop-filter:none;color:white;width:100%;height:100%;touch-action:none}#pad button:active{color:#ffce73}#help{position:fixed;top:96px;left:50%;transform:translateX(-50%);border-radius:22px;background:#15241ed9;padding:10px 18px;max-width:95vw;text-align:center;width:max-content;font-size:14px;pointer-events:none}dialog{padding:0;border:0;border-radius:19px;background:#f8f3e8;color:#1a3027;width:min(900px,94vw);max-height:92dvh}dialog::backdrop{background:#07130ecd}dialog .row{padding:16px 22px;position:sticky;top:0;z-index:3;background:#f8f3e8}dialog button,dialog a{color:white}dialog h2{font-size:34px}.body{padding:0 22px 24px}.body p{max-width:720px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}#grid button{border-radius:12px;overflow:hidden;padding:0 0 9px;text-align:left}#grid img{width:100%;aspect-ratio:1.85;object-fit:cover;display:block;margin-bottom:8px}#grid span{padding-left:12px}#big{width:100%;max-height:62dvh;object-fit:contain;background:#142620;display:block}.body a{display:inline-block}small{display:block;margin:12px 0}#more{margin-top:14px}#room{pointer-events:none}#room nav{pointer-events:auto}button{touch-action:manipulation}#fallback{width:100%;height:100%;object-fit:cover}#fire{display:none}
 @media(max-width:700px){header{align-items:center}.name{font-size:22px}button,a{font-size:14px;padding:11px 14px}header nav{gap:5px}#help{top:80px;font-size:12px}footer{gap:4px}#room{width:calc(100% - 105px)}#room p{font-size:13px;max-width:290px;margin:6px 0 12px}#pad{width:104px;height:104px;flex-shrink:0}#grid{grid-template-columns:repeat(2,1fr)}h1{font-size:32px}#room nav{flex-wrap:wrap;gap:4px}#room button{padding:10px 12px}.body{padding:0 15px 18px}.veil{background:linear-gradient(#091c14aa,transparent 20%,transparent 52%,#081612ed)}}
@@ -2550,7 +2554,22 @@ $('#critter').onclick=()=>{menu.close();wildlifeView()}
 function uphillView(){
  preset(26);x=1.77;z=-8.16;level=grade(x,z);eye=1.36;yaw=-1.12;pitch=-.194
 }
-const openAngle=()=>location.hash==='#uphill'?uphillView():location.hash==='#wildlife'?wildlifeView():preset(({kitchen:17,bar:20,nook:21,maple:30,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,main:7,desk:9,ensuite:11,hall:12,mountain:13,daybed:15,dining:5,work:21,terrace:25,hearth:3,sofa:1,reading:2,fireplace:4,living:0})[location.hash.slice(1)]??22);openAngle();window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
+const openAngle=()=>location.hash==='#uphill'?uphillView():location.hash==='#wildlife'?wildlifeView():preset(({kitchen:17,queen:8,bar:20,nook:21,maple:30,drive:22,entry:23,patio:24,hillside:28,dusk:29,garden:28,upstairs:6,main:7,desk:9,ensuite:11,hall:12,mountain:13,daybed:15,dining:5,work:21,terrace:25,hearth:3,sofa:1,reading:2,fireplace:4,living:0})[location.hash.slice(1)]??22);openAngle()
+if(viewQuery.get('from')==='story'){
+ const v=(viewQuery.get('eye')||'').split(',').map(Number)
+ if(v.length===7&&v.every(Number.isFinite)){
+  const [X,Y,Z,az,el,fov]=v
+  // A camera on a handrail or inside a doorway may not have walking clearance.
+  // In that case leave the visitor at the nearest room preset.
+  const l=Z<3?insideHeight(X,Z):Z>=6.15||X<-.8?U:U*(Z-3)/3.15
+  if(X>-5.77&&X<5.77&&Z>-4.78&&Z<11.78&&Y-l>.79&&Y-l<1.95&&Math.abs(el)<60&&fov>35&&fov<90&&
+     !solids.some(([a,b,c,d,h])=>Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)){
+    x=X;z=Z;level=l;eye=Y-l;yaw=az*Math.PI/180;pitch=el*Math.PI/180
+    cam.userData.angle=fov;cam.fov=cam.aspect<.85?83:fov;cam.updateProjectionMatrix()
+  }
+ }
+}
+window.addEventListener("hashchange",()=>{if(focusMode)mode(false);menu.close();gal.close();openAngle()});help.hidden=false;let then=performance.now()
 chooseSeason(season.value,false)
 const reflection=new T.WebGLRenderTarget(512,352,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 reflection.texture.repeat.x=-1;reflection.texture.offset.x=1
@@ -2746,8 +2765,8 @@ function introFrame(t){
  levels[0].position.set(0,0,0)
  levels[1].position.set(0,(1-ground)*3.19,-(1-ground)*2.56)
  levels[2].position.set(0,(1-loft)*11.33,0)
- levels[3].position.set(0,(1-ground)*3.19+(1-roof)*7.46,-(1-ground)*2.56)
- levels[4].position.set(0,(1-loft)*11.33+(1-roof)*7.46,0)
+ levels[3].position.set(0,(1-ground)*3.19+(1-roof)*(7.46-1.74*curve(s/1.1)),-(1-ground)*2.56)
+ levels[4].position.set(0,(1-loft)*11.33+(1-roof)*(7.46-1.74*curve(s/1.1)),0)
  const az=-1.016+.893*turn,el=.524+.087*Math.sin(turn*Math.PI)-.226*turn
  const center=V(-.36,9.04-8.07*curve((s-.84)/4.07),3.64)
  const span=Math.max(46-13.8*turn,(40.3-6.3*turn)/ar)
@@ -3387,7 +3406,7 @@ function mountStudy(){
   levels[3].position.set(0,10.65*v,-2.56*v)
   levels[4].position.y=18.79*v
   const center=V(-.36,1.6+6.55*v,4)
-  const span=Math.max(35+10*v,(wide?43:35)/ar)
+  levels[3].position.y-=1.74*v;levels[4].position.y-=1.74*v;const span=Math.max(35+10*v,(wide?43:35)/ar)
   lensModel.aspect=ar;lensModel.fov=32
   lensModel.position.setFromSphericalCoords(span*1.76,Math.PI/2-tilt,az).add(center)
   lensModel.lookAt(center)

@@ -41,158 +41,206 @@ scene.add(...parts,sun,fill,new T.HemisphereLight(0xfff9ed,0xc6aea1,1.89))
 const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,'upstairs'],['Living room',2,0,1,1,'living'],['Entrance',1,1.9,-.6,12,'entry']].map(([title,j,x,y,z,route])=>{
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
-let w,h,angle=-1.22,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=1
+let w,h,angle=-.97,elev=.48,k=1,target=1,az=-.83,tilt=.48,raf=0,drag=null,zoom=1
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
-// Reference image, studio route, model layer, eye and viewing direction in studio coordinates.
+const essay=document.body.classList.contains('essay')
 const shots=[
- [209,'living',2,[.657,1.356,2.353],[-1.389,-1.147,.026],'Living room','A built-in sofa faces the stone fireplace. The dining table sits just beyond the beams.'],
- [200,'kitchen',2,[1.044,1.54,1.671],[4.868,-.43,-.068],'Kitchen','A few steps above the sofa, four stools line the breakfast bar.'],
- [245,'main',3,[.564,3.035,9.153],[2.718,11.46,-.247],'Main bedroom','Upstairs, a queen bed and a writing desk share the corner of the house.'],
- [296,'mountain',3,[-4.573,2.578,11.243],[-2.743,7.552,.021],'Mountain Room','Two single beds sit beneath the mountain mural. There’s a place to work together by the window.']
+ [209,'living','Living room','The original shoot','In October 2022 I photographed a friend’s rental in West Akron. Four years later, I wanted to see if I could walk through those pictures.','A built-in sofa faces the stone fireplace, two steps below the kitchen.'],
+ [200,'kitchen','Kitchen','Two steps up','I used the edge of the oven and the corner of the counter to check the scale. My first clue that the floor was wrong was where the steps met the bar.','Two oak steps meet the tiled landing at the end of the breakfast bar.'],
+ [171,'bar','Breakfast bar','The reverse angle','From the other side, four stools show how far the counter projects. The post appears in both photographs and ties the views together.','Four stools face the kitchen. A writing desk looks out on the hill behind you.'],
+ [176,'dining','Dining room','Reading the beams','The ceiling beams continue into the dining space. Following them from frame to frame helped me check which way the table should face.','Follow the windows to the dining table at the far end of the room.'],
+ [245,'queen','Main bedroom','Upstairs, the light changes','I matched the high windows to the headboard and rebuilt the folds at the foot of the bed. The light on the original fabric is still softer.','A queen bed sits below the high windows, opposite a writing desk.'],
+ [257,'ensuite','En suite','A second viewpoint','The doorway in the bedroom photograph gave me a starting point. This reverse angle helped place the vanity and shower.','The wood vanity and striped shower curtain are just off the main bedroom.'],
+ [296,'mountain','Mountain Room','The missing corner','An early model put the doorway right beside the bed. Looking through the adjoining frames, I found the mural continued past it. The exact recess is still an estimate.','A painted mountain range spans the twin beds. The desk is tucked around the corner.'],
+ [287,'daybed','Daybed room','Back to the photographs','The photographs tell me what was in each frame. The model lets me test what might have been between them. Its dimensions remain estimates.','A white daybed, reading chair and high windows make this the quiet end of the upstairs hall.']
 ]
-const story=el('story'),journey=el('journey'),stage=el('stage')
-const brand=document.querySelector('header .logo')
+const story=el('story'),journey=el('journey'),stage=el('stage'),header=document.querySelector('header'),brand=header.querySelector('.logo')
 const miniature=document.createElement('canvas')
-miniature.width=144;miniature.height=144;miniature.hidden=true
-brand.prepend(miniature)
-let progress=0,current=-1,unit=1
-const smooth=n=>{n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
-const images=shots.map(([id,,,,,name],i)=>{
- const img=new Image();img.alt=name+' at CedarBlock';img.decoding='async';el('prints').append(img)
- const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name)
- button.onclick=()=>scrollTo({top:scrollY+journey.getBoundingClientRect().top-document.querySelector('header').offsetHeight+unit*(i+.71),behavior:'smooth'})
- el('chapters').append(button);return img
-})
-function sync(){
- const top=journey.getBoundingClientRect().top
- unit=(journey.offsetHeight-stage.offsetHeight)/shots.length
- const q=Math.max(0,Math.min(shots.length,(document.querySelector('header').offsetHeight-top)/unit))
- const compact=top+journey.offsetHeight<0
- if(compact===miniature.hidden){
-  miniature.hidden=!compact;brand.classList.toggle('compact',compact)
-  queue()
- }
- if(requested===q)return
- requested=q
- if(q>.035){stop();drag=null}
- queue()
-}
-// Camera stops use studio metres, yaw, pitch, vertical field of view and source aspect.
+miniature.width=144;miniature.height=144;miniature.hidden=true;brand.prepend(miniature)
+const clamp=n=>Math.max(0,Math.min(n,1)),smooth=n=>{n=clamp(n);return n*n*(3-2*n)}
+const rad=Math.PI/180
 const lenses=[
  [.657,1.356,2.353,-30.31,1.49,61,1.501],
  [1.502,1.42,2.202,41.825,.154,59.38,1.501],
+ [2.038,1.51,-3.681,140.8,-7.56,55,1.501],
+ [.27,1.65,-3.35,270,0,69,1.501],
  [.45,3.124,8.94,137.6,-14.78,57,1.501],
- [-4.52,2.661,11.514,19.42,.86,48,2.061]
+ [2.907,3.034,7.116,41.1,-6.36,69,1.501],
+ [-4.52,2.661,11.514,19.42,.86,48,2.061],
+ [-3.254,2.622,4.401,216.5,-2.92,52,1.501]
 ]
-// Keep the camera between the rails, through the hall and inside the door jambs.
 const paths=[
- [lenses[0],[.63,1.38,2.45,2,0,64,1.501],lenses[1]],
- [lenses[1],[1.05,1.46,2.13,100,1,66,1.5],[.23,1.49,2.38,167,10,69,1.5],
- [.1,1.57,3.15,180,14,69,1.5],[.1,2.34,4.7,180,12,67,1.5],[.12,3,6.27,179,1,66,1.5],
- [.12,3.04,7.52,174,-5,64,1.5],lenses[2]],
- [lenses[2],[.13,3.08,7.96,169,-9,63,1.5],[.12,3.05,7.42,201,-6,69,1.5],
- [-.12,3.05,6.78,245,-4,72,1.5],[-1.49,3.04,6.76,263,-3,72,1.5],
- [-2.31,3.03,6.88,211,-4,71,1.5],[-2.31,2.98,7.88,179,-5,70,1.5],
- [-2.47,2.94,8.98,215,-9,69,1.6],[-2.61,2.9,10.76,275,-9,66,1.8],
- [-3.87,2.74,11.26,335,-6,60,1.98],[...lenses[3].slice(0,3),379.42,...lenses[3].slice(4)]]
+ [lenses[0],[.95,1.39,2.38,5,0,64,1.5],lenses[1]],
+ [lenses[1],[1.52,1.43,.77,38,-4,66,1.5],[1.66,1.48,-1.04,57,-6,67,1.5],[1.72,1.73,-2.2,103,-8,65,1.5],lenses[2]],
+ [lenses[2],[1.21,1.58,-3.38,192,-3,67,1.5],lenses[3]],
+ [lenses[3],[.83,1.71,-2.15,236,-5,70,1.5],[.58,1.46,-.77,193,-3,69,1.5],[.18,1.48,1.91,176,8,68,1.5],[.1,1.57,3.15,180,14,69,1.5],[.1,2.34,4.7,180,12,67,1.5],[.12,3,6.27,179,1,66,1.5],[.12,3.04,7.52,174,-5,64,1.5],lenses[4]],
+ [lenses[4],[1.19,3.05,8.93,101,-8,67,1.5],[2.61,3.05,8.6,46,-5,68,1.5],[2.75,3.05,7.57,9,-3,67,1.5],lenses[5]],
+ [lenses[5],[2.73,3.05,7.92,14,-3,70,1.5],[2.39,3.05,8.7,-58,-5,68,1.5],[.55,3.08,8.64,-22,-3,70,1.5],[.12,3.05,7.52,-5,-6,69,1.5],[-.12,3.05,6.78,-70,-4,72,1.5],[-1.49,3.04,6.76,-104,-3,72,1.5],[-2.31,3.03,6.88,-149,-4,71,1.5],[-2.31,2.98,7.88,-181,-5,70,1.5],[-2.47,2.94,8.98,-145,-9,69,1.6],[-2.61,2.9,10.76,-85,-9,66,1.8],[-3.87,2.74,11.26,-25,-6,60,1.98],lenses[6]],
+ [lenses[6],[-3.52,2.79,11.26,57,-4,65,1.55],[-2.61,2.94,10.83,31,-7,67,1.5],[-2.51,3,9.28,6,-5,69,1.5],[-2.31,3,8.05,-16,0,69,1.5],[-2.36,3,6.79,-85,-5,69,1.5],[-3.32,2.98,6.74,-82,-14,64,1.5],[-3.49,2.91,5.53,-112,-13,64,1.5],[...lenses[7].slice(0,3),-143.5,-2.92,52,1.501]]
 ]
 function track(keys,u){
  const n=keys.length-1,x=u*n,j=Math.min(n-1,Math.floor(x)),t=x-j
  const a=keys[Math.max(0,j-1)],b=keys[j],c=keys[j+1],d=keys[Math.min(n,j+2)]
  return b.map((v,i)=>v+(c[i]-v)*t*t*(3-2*t)+.5*t*(1-t)*((1-t)*(c[i]-a[i])-t*(d[i]-v)))
 }
-const rad=Math.PI/180
-let requested=0
-function fly(){
- const i=Math.min(3,Math.floor(progress)),t=progress-i
- const [,route,,,,name,note]=shots[i]
+const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7],end=stops.at(-1)+.94
+let progress=0,requested=0,current=-1,last=0,start=performance.now(),manual=false,paused=reduced,unit=1
+const panel=el('visit'),jump=el('walkNow'),back=el('resume'),page=el('page'),hold=el('revealModel')
+const images=shots.map(([id,route,name],i)=>{
+ const img=new Image();img.alt=name+' photographed by Rami Daud in October 2022';img.decoding='async';img.onload=queue;el('prints').append(img)
+ const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name);button.title=name
+ button.onclick=()=>seek(stops[i]+.75);el('chapters').append(button);return img
+})
+function load(i){
+ if(images[i]&&!images[i].src)images[i].src=new URL('../assets/'+shots[i][0]+'.jpg',root)
+}
+load(0)
+function seek(q){
+ const top=scrollY+journey.getBoundingClientRect().top-header.offsetHeight+q*unit
+ scrollTo({top,behavior:reduced?'instant':'smooth'})
+}
+function sync(){
+ const top=journey.getBoundingClientRect().top
+ unit=(journey.offsetHeight-stage.offsetHeight)/end
+ const q=clamp((header.offsetHeight-top)/(unit*end))*end
+ const compact=top+journey.offsetHeight<=header.offsetHeight
+ miniature.hidden=!compact;brand.classList.toggle('compact',compact)
+ if(Math.abs(q-requested)>.0001){manual=false;drag=null}
+ requested=q;queue()
+}
+let restoreY=0,savedFocus,walkPose=null
+function walk(route){
+ if(panel.open)return
+ savedFocus=document.activeElement;restoreY=scrollY
+ window.scrollTo({top:restoreY,behavior:'instant'})
+ document.documentElement.classList.add('exploring')
+ panel.showModal();back.focus({preventScroll:true})
+ const frame=document.createElement('iframe')
+ frame.title='Walk through CedarBlock'
+ frame.allow='fullscreen'
+ const dest=new URL('../studio/?from=story#'+route,root)
+ if(walkPose&&shots[current][1]===route)dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
+ frame.src=dest
+ frame.onload=()=>{
+  frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')panel.close()})
+  frame.focus({preventScroll:true})
+ }
+ panel.append(frame)
+}
+panel.onclose=()=>{
+ panel.querySelector('iframe')?.remove()
+ document.documentElement.classList.remove('exploring')
+ scrollTo({top:restoreY,behavior:'instant'});savedFocus?.focus({preventScroll:true});sync()
+}
+back.onclick=()=>panel.close()
+document.addEventListener('click',e=>{
+ const a=e.target.closest('#walkNow,#go,#pins a,#lead .enter')
+ if(!a||e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return
+ e.preventDefault();walk(a.hash?.slice(1)||shots[Math.max(current,0)][1])
+},true)
+let peeking=false
+function peek(value){peeking=value;hold.setAttribute('aria-pressed',value);hold.textContent=value?'Show photo':'Show model';queue()}
+hold.onclick=()=>peek(!peeking)
+el('startStory').onclick=()=>seek(stops[0]+.12)
+el('restart').onclick=()=>seek(0)
+const pause=el('stopMotion')
+function halt(value){paused=value;fans.pause(value);pause.textContent=value?'▷':'Ⅱ';pause.setAttribute('aria-label',value?'Play motion':'Pause motion');queue()}
+pause.onclick=()=>halt(!paused);halt(paused)
+const center=new T.Vector3(),endPos=new T.Vector3(),dir=new T.Vector3()
+function draw(){
+ raf=0
+ if(panel.open||document.hidden)return
+ const now=performance.now(),dt=Math.min(90,now-last),f=reduced?1:1-Math.exp(-.011*dt);last=now
+ const diff=requested-progress
+ if(reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
+ else {progress+=f*diff;queue()}
+ const q=miniature.hidden?progress:0,entry=smooth((q-1.08)/.97)
+ const on=q>1.16
+ el('walkNow').classList.toggle('visible',q<end||stage.getBoundingClientRect().bottom>header.offsetHeight+75);if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
+ stage.style.setProperty('--travel',smooth((q-.78)/.44))
+ stage.style.setProperty('--page',q/end)
+ stage.style.setProperty('--inside',smooth((q-1.46)/.47))
+ let i=0
+ while(i<7&&q>(stops[i]+1.14+stops[i+1])*.5)i++
  if(i!==current){
   if(current>=0)images[current].style.opacity=0
   current=i
-  for(const n of [i,i+1,i-1])if(images[n]&&!images[n].src){
-   images[n].onload=queue
-   images[n].src=new URL('../assets/'+shots[n][0]+'.jpg',root)
-  }
-  el('name').textContent=name;el('step').textContent='0'+(i+1)+' / 04';el('note').textContent=note
-  el('go').href=new URL('../studio/#'+route,root)
+  for(const n of [i,i+1,i-1])load(n)
+  const [id,route,name,headline,note,guest]=shots[i]
+  el('name').textContent=essay?headline:name
+  el('note').textContent=essay?note:guest
+  el('step').textContent='0'+(i+1)+' / 08   ·   '+(essay?name:'CedarBlock')
+  el('frameNo').textContent='Oct 2022   /   '+String(id).padStart(5,'0')
+  el('go').href=jump.href=new URL('../studio/#'+route,root)
   ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
  }
- const image=images[i]
- const dissolve=image.complete&&image.naturalWidth?smooth((t-.49)/.18)*(i===3?1:1-smooth((t-.78)/.15)):0
- image.style.opacity=dissolve
- canvas.style.opacity=1-smooth((dissolve-.84)/.16)
- const entry=smooth((progress-.025)/.47)
- cam.near=.5;cam.fov=32
- if(!entry){cam.updateProjectionMatrix();return}
- // Glide away from each fixed photograph only after the corresponding model view is visible.
  let pose=lenses[i]
- if(progress>.925&&progress<3.51){
-  const leg=Math.min(2,Math.floor(progress-.925))
-  pose=track(paths[leg],smooth((progress-.925-leg)/.58))
+ for(let j=0;j<7;j++){
+  const a=stops[j]+1.13,b=stops[j+1]
+  if(q>a&&q<b)pose=reduced?lenses[i]:track(paths[j],smooth((q-a)/(b-a)))
  }
+ walkPose=pose!==lenses[i]?pose:null
+ const t=q-stops[i],image=images[i]
+ const dissolve=image.complete&&image.naturalWidth?smooth((t-.21)/.32)*(i===7?1:1-smooth((t-.91)/.22)):0
+ if(dissolve===0&&peeking)peek(false)
+ const reveal=peeking?0:dissolve
+ image.style.opacity=reveal
+ hold.hidden=dissolve<.95
+ el('frameNo').hidden=reveal<.85
+ el('restart').hidden=q<end-.32
+ el('introCopy').style.opacity=smooth((t+.21)/.29)*(i===7?1:1-smooth((t-1.02)/.25))
+ canvas.style.opacity=1-smooth((reveal-.94)/.06)
+ const ar=cam.aspect,wide=matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
- const end=new T.Vector3(x,y,z)
- const dir=new T.Vector3(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
- const rise=smooth(entry*3)*(1-smooth((entry-.78)/.22))
- parts[3].position.y+=rise*36;parts[4].position.y+=rise*38;parts[5].position.y+=rise*38
- cam.near=.04
- // Match the CSS cover crop for the original lens on all viewport shapes.
- const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.min(1,aspect/cam.aspect))/rad
- if(entry<1){
-  const center=new T.Vector3(-.36,1.6+6.55*k,4)
-  const dist=cam.position.distanceTo(center)
-  const delta=Math.atan2(Math.sin(-yaw*rad-angle),Math.cos(-yaw*rad-angle))
-  const pitchIn=elev*(1-entry)+.55*Math.sin(Math.PI*entry)-entry*pitch*rad
-  const r=3.25*Math.pow(dist/3.25,1-entry)
-  center.lerp(end.clone().addScaledVector(dir,3.25),smooth(entry*1.36))
-  cam.position.setFromSphericalCoords(r,Math.PI/2-pitchIn,angle+smooth(entry)*delta).add(center)
-  cam.lookAt(center);cam.fov=32+smooth(entry)*(vfov-32)
-  cam.near=Math.max(.04,r-(dist+1)*(1-smooth(entry*1.5))-3.6)
- }else{
-  cam.position.copy(end);cam.lookAt(end.add(dir));cam.fov=vfov
+ const fit=Math.max(ar/aspect,aspect/ar)
+ image.style.transform='scale('+(1+(fit-1)*(1-smooth((t-.43)/.36)*(i===7?1:1-smooth((t-.83)/.16))))+')'
+ const settle=paused||manual?1:smooth((now-start-150)/980)
+ if(settle<1)queue()
+ if(!manual){
+  k=1-smooth((q-.025)/.87);target=k
+  az=-.97+.46*smooth(q/1.08);tilt=.51-.14*smooth(q/1.08)
  }
- cam.updateProjectionMatrix()
-}
-let last=0
-function draw(){
- raf=0
- const now=performance.now(),f=reduced?1:1-Math.exp(-.0048*Math.min(70,now-last));last=now
- const diff=requested-progress
- progress+=diff*(1-Math.pow(1-f,2.35))
- if(Math.abs(diff)<.0006||Math.abs(diff)>1.6)progress=requested
- else queue()
- const on=progress>.035
- if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
- k+=(target-k)*f;angle+=(az-angle)*f;elev+=(tilt-elev)*f
- if(document.activeElement!==slider||Math.abs(slider.value-target*100)>1)slider.value=Math.round(k*100)
+ const u=reduced?1:1-Math.exp(-dt*.008)
+ k+=(target-k)*u;angle+=(az-angle)*u;elev+=(tilt-elev)*u
+ if(Math.abs(target-k)+Math.abs(az-angle)+Math.abs(tilt-elev)>.002)queue()
+ if(!manual||document.activeElement!==slider)slider.value=Math.round(k*100)
+ // The first crest retains the original 7.46 m separation. Rest at 5.72 m.
+ const crest=smooth((now-start)/340)
+ const roof=k*(5.72+1.74*(paused||manual?0:crest*(1-smooth((now-start-340)/760))))
  parts[0].position.y=-2.32*k
  parts[2].position.set(0,3.19*k,-2.56*k)
  parts[3].position.y=11.33*k
- parts[4].position.set(0,10.65*k,-2.56*k)
- parts[5].position.y=18.79*k
- const center=new T.Vector3(-.36,1.6+6.55*k,4)
- const radius=Math.max(31+11*k,36/cam.aspect)*1.78/zoom
- cam.position.setFromSphericalCoords(radius,Math.PI/2-elev,angle).add(center)
- cam.lookAt(center)
- if(!miniature.hidden){
-  cam.fov=32;cam.near=.5;cam.updateProjectionMatrix()
- }else{
-  const separation=1-smooth(progress/.32)
-  parts.forEach(g=>g.position.multiplyScalar(separation))
-  fly()
- }
- fans(now);if(!miniature.hidden||canvas.style.opacity!=="0")renderer.render(scene,cam)
+ parts[4].position.set(0,3.19*k+roof,-2.56*k)
+ parts[5].position.y=11.33*k+roof
+ const startSpan=Math.max(35+(wide?11.6:10)*k,(wide?43:37)/ar)
+ const radius=startSpan*1.76/zoom
+ center.set(-.36,1.6+6.55*k,4)
+ cam.clearViewOffset();cam.near=.04;cam.fov=32
+ const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.min(1,aspect/ar))/rad
+ endPos.set(x,y,z);dir.set(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
+ if(entry<1&&!reduced||entry===0){
+  const lift=smooth(entry*3)*(1-smooth((entry-.78)/.22))
+  parts[3].position.y+=lift*36;parts[4].position.y+=lift*38;parts[5].position.y+=lift*38
+  const delta=Math.atan2(Math.sin(-yaw*rad-angle),Math.cos(-yaw*rad-angle))
+  const pitchIn=elev*(1-entry)+.52*Math.sin(Math.PI*entry)-entry*pitch*rad
+  const r=3.25*Math.pow(radius/3.25,1-entry)
+  center.lerp(endPos.clone().addScaledVector(dir,3.25),smooth(entry*1.36))
+  cam.position.setFromSphericalCoords(r,Math.PI/2-pitchIn,angle+smooth(entry)*delta).add(center)
+  cam.lookAt(center);cam.fov=32+smooth(entry)*(vfov-32)
+  const shift=(1-smooth(entry*1.6))
+  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(wide?42:-46)*shift,ar*1000,1000)
+ }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
+ cam.updateProjectionMatrix()
+ fans(now);if(!miniature.hidden||reveal<1)renderer.render(scene,cam)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
-  ctx.clearRect(0,0,144,144)
-  ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)
+  ctx.clearRect(0,0,144,144);ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)
  }
  if(!on)pins.forEach(({a,x,y,z,j})=>{
- const v=new T.Vector3(x,y,z).add(parts[j].position).project(cam)
- a.style.left=(v.x+1)*w/2+'px';a.style.top=(1-v.y)*h/2+'px'
- a.hidden=k<.78||!!drag||Math.abs(v.x)>.67||Math.abs(v.y)>.92
+  const v=new T.Vector3(x,y,z).add(parts[j].position).project(cam)
+  a.style.left=(v.x+1)*w/2+'px';a.style.top=(1-v.y)*h/2+'px'
+  a.hidden=k<.78||!!drag||Math.abs(v.x)>.8||Math.abs(v.y)>.92
  })
- if(Math.abs(target-k)+Math.abs(az-angle)+Math.abs(tilt-elev)>.001)queue()
 }
 function queue(){if(!raf)raf=requestAnimationFrame(draw)}
 function resize(){
@@ -202,14 +250,10 @@ function resize(){
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 box.classList.add('ready');el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
-let timer
-setInterval(()=>{if(!document.hidden&&!reduced&&progress<.035&&box.getBoundingClientRect().top<innerHeight&&box.getBoundingClientRect().bottom>0)queue()},55)
-function stop(){clearTimeout(timer)}
-function play(){
- target=0;az=-.23
- timer=setTimeout(()=>{target=1;az=-.84;queue()},1420);queue()
-}
-if(!reduced&&!location.hash&&scrollY<20)timer=setTimeout(play,650)
+
+function stop(){manual=true}
+setInterval(()=>{if(!paused&&!document.hidden&&!panel.open&&progress<1.12&&stage.getBoundingClientRect().bottom>0)queue()},55)
+addEventListener('visibilitychange',sync)
 slider.oninput=()=>{stop();target=Number(slider.value)/100;k=target;queue()}
 el('openHouse').onclick=()=>{stop();target=1;queue()}
 el('closeHouse').onclick=()=>{stop();target=0;queue()}
@@ -220,7 +264,7 @@ canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.cl
 canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.01;tilt=Math.max(.13,Math.min(1.29,drag[3]+(e.clientY-drag[1])*.006));queue()}
 canvas.onlostpointercapture=()=>{drag=null;queue()}
 new ResizeObserver(resize).observe(box)
-if(!reduced){
+{
  const section=location.hash ? document.getElementById(location.hash.slice(1)) : null
  const top=section?.getBoundingClientRect().top
  journey.classList.add('active')
