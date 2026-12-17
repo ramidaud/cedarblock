@@ -209,6 +209,21 @@ if(location.protocol==='file:'){
 <small>Room sizes, bedroom positions and the hall bathroom location are approximate. The hall bathroom interior is not shown. The split levels and hillside follow the photographs. Step heights and slopes are estimates. The garden is based on October photographs. Other seasons are artistic previews. See the photographs for finishes and the listing for current amenities and accessibility details.</small>
 <a href="https://www.airbnb.com/rooms/674459827459814387" target=_blank rel=noopener>View on Airbnb ↗</a><small>Photography by Rami Daud · October 2022</small><small>Earlier wildlife models and the adapted butterfly are credited below. <a href="https://poly.pizza/m/64Yw0UoayhC">Squirrel</a> and <a href="https://poly.pizza/m/eZBvUobx7mb">Butterfly</a> by Poly by Google, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="https://poly.pizza/m/gYYC0gYMnw">Bird</a> by Quaternius, CC0.</small></div></dialog>
 <dialog id=planDialog style="max-width:min(94vw,830px);padding:12px"><div class=row><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" alt="Approximate upstairs plan with daybed and hall bath on the hillside, twin and main bedrooms on the street side" style="width:100%;height:auto;display:block" src='upstairs.png'></dialog><dialog id=gallery><div class=row><h2></h2><button onclick="this.closest('dialog').close()">Close ✕</button></div><img loading="lazy" id=big alt=""><div class=row><button id=back>← Previous</button><span id=num></span><button id=fwd>Next →</button></div></dialog>
+<link rel="stylesheet" href="day.css?v=1">
+<div id="dayCut"></div>
+<section id="almanac" aria-label="24 hours at CedarBlock" hidden>
+ <div class="line">
+  <div><small>Akron · Local time</small><output id="sunTime" for="hours"></output></div>
+  <input id="dateDay" type="date" aria-label="Akron date" min="2000-01-01" max="2099-12-31">
+  <button id="liveDay" aria-pressed="false">Live</button>
+  <button id="closeDay" aria-label="Close daylight controls">×</button>
+ </div>
+ <input id="hours" type="range" min="0" aria-label="Time of day in Akron">
+ <div class="line events"><button id="dawn"></button><button id="shoot">Photo date</button><button id="duskDay"></button></div>
+ <div class="line"><button id="runDay">▶ Play 24h</button><label><input id="tourDay" type="checkbox" checked> Tour rooms</label><button id="resetDay">Day</button><button id="evening">Dusk</button></div>
+ <small class="note">Simulated daylight · Approximate shadows and tree cover</small>
+</section>
+<script src="solar.js?v=1"></script>
 <script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=2"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.886, 8.186, 1.891, 11.275], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.51, 7.008, -2.45, 6.156]];
@@ -2027,7 +2042,7 @@ B(0,3.218,-1,12.487,.069,8.478,slate)
 }
 
 let sky=new T.HemisphereLight(0xfff4e2,0xc8ac91,1.68),sun=new T.DirectionalLight(0xffedcc,1.67);sun.position.set(-7,10,-7);S.add(sky,sun)
-function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new T.FogExp2(S.background,night?.033:.024);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?1.31:1.56;sun.intensity=night?.27:2.04;setGardenTime();seasonLight();$('#time').textContent=night?'☀ Day':'☾ Dusk'}
+function lighting(){S.background=new T.Color(night?0x526484:0xdce6ed);S.fog=new T.FogExp2(S.background,night?.033:.024);sky.color.set(night?0x879bc8:0xfff4e2);sky.intensity=night?1.31:1.56;sun.intensity=night?.27:2.04;setGardenTime();seasonLight();$('#time').textContent='◷ 24h';atmosphere.material.uniforms.solar.value=0}
 render.shadowMap.enabled=true;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
 render.shadowMap.type=T.PCFSoftShadowMap
 sun.castShadow=true
@@ -2036,9 +2051,9 @@ Object.assign(sun.shadow.camera,{left:-16,right:16,bottom:-17,top:17,near:.2,far
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00039;sun.shadow.normalBias=.028;sun.shadow.radius=2
 sun.position.set(-16,23,-17)
 const atmosphere=new T.Mesh(new T.SphereGeometry(49,32,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,fog:false,uniforms:{season,twilight:{value:0}},
+ side:T.BackSide,depthWrite:false,fog:false,uniforms:{season,twilight:{value:0},solar:{value:0},dark:{value:0},axis:{value:new T.Vector3(0,1,0)}},
  vertexShader:'varying vec3 direction; void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 direction;uniform float season;uniform float twilight;
+ fragmentShader:`varying vec3 direction;uniform float season;uniform float twilight,solar,dark;uniform vec3 axis;
  void main(){
  vec3 d=normalize(direction);float f=pow(clamp(d.y+.025,0.,1.),.54);
  vec3 bright=mix(vec3(1.,.897,.717),vec3(.181,.415,.67),f);
@@ -2047,7 +2062,15 @@ const atmosphere=new T.Mesh(new T.SphereGeometry(49,32,20),new T.ShaderMaterial(
  else if(season>2.5)bright=mix(vec3(.94,.97,1.),vec3(.35,.5,.69),f);
  vec3 blue=mix(vec3(.72,.39,.211),vec3(.025,.075,.196),smoothstep(-.05,.4,d.y));
  float glow=pow(max(0.,dot(d,normalize(vec3(-.65,.5,-.65)))),11.);
- gl_FragColor=vec4(mix(bright,blue,twilight)+glow*vec4(1.,.69,.333,1.).xyz*.416,1.);
+ vec3 hue=mix(bright,blue,twilight)+glow*vec3(1.,.69,.333)*.416;
+ if(solar>.5){
+  float a=max(0.,dot(d,axis));
+  vec3 horizon=mix(vec3(.21,.26,.4),vec3(1.,.39,.13),pow(a,3.));
+  vec3 dusk=mix(horizon,vec3(.023,.059,.16),smoothstep(-.06,.44,d.y));
+  hue=mix(mix(bright,dusk,twilight),mix(vec3(.037,.06,.12),vec3(.004,.008,.027),f),dark);
+  hue+=vec3(1.,.66,.32)*(pow(a,18.)*.48+pow(a,510.)*.73+smoothstep(.99994,.99999,a)*2.)*(1.-dark);
+ }
+ gl_FragColor=vec4(hue,1.);
  #include <colorspace_fragment>
  }`}))
 atmosphere.renderOrder=-100;S.add(atmosphere)
@@ -2107,7 +2130,7 @@ function setGardenTime(){
 }
 
 let chosenTime=viewQuery.get('time')
-$('#time').onclick=()=>{night=!night;chosenTime=night?'dusk':'day';if(storyChild)parent.cedarTime?.(chosenTime);daylight.value=night?0:1;lighting()};lighting();flush();const turnFans=cedarMotion(T,S)
+lighting();flush();const turnFans=cedarMotion(T,S)
 const atlas=TX.bake.map,daylight={value:1}
 atlas.flipY=false;atlas.colorSpace=T.NoColorSpace;atlas.minFilter=T.LinearFilter;atlas.anisotropy=1;atlas.generateMipmaps=false;atlas.needsUpdate=true
 const high=TX.upperlight.map
@@ -3089,7 +3112,7 @@ arrange()
 if(new URLSearchParams(location.search).has('case')){
  assemble();paperFans=cedarMotion(T,model,levels)
  caseFrame=mountStudy()
-}else if((!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)||location.hash==='#intro')beginIntro()
+}else if((!location.hash&&chosenTime!=='solar'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)||location.hash==='#intro')beginIntro()
 
 // Adapted from Poly by Google and Quaternius. The Explore panel links to the authors and licenses.
 function woodland(){
@@ -3595,7 +3618,143 @@ function mountStudy(){
  }
 }
 
-function tick(t){if(!web)return;environment(t);turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
+function installDay(){
+ const panel=$('#almanac'),button=$('#time'),slider=$('#hours'),date=$('#dateDay'),run=$('#runDay'),live=$('#liveDay'),tour=$('#tourDay')
+ const u=atmosphere.material.uniforms
+ const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})
+ let day,minute,following=false,playing=false,last=0,shot=-1,dirty=false,shadowAt=-Infinity
+ const text=n=>fmt.format(day.start+n*60000)
+ const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+ const seasonOf=d=>Math.floor((Number(d.slice(5,7))+9)%12/3)
+ const earth=new T.Color(0xc8ac91)
+ const normal=[0xfff8ea,0xf7fffe,0xfff4e2,0xdceaff].map(c=>new T.Color(c))
+ const late=new T.Color(0xffa05e),fogDay=new T.Color(0xe2e8ef)
+ tour.checked=!motion.matches
+ function apply(){
+  const {x:X,y:Y,z:Z,alt}=day.at(minute),s=season.value
+  const light=smooth(-7,10,alt),direct=smooth(-.83,12,alt),dark=1-smooth(-13,-3,alt)
+  night=alt<-.83
+  daylight.value=light
+  u.solar.value=1;u.axis.value.set(X,Y,Z);u.twilight.value=1-light;u.dark.value=dark
+  sky.color.set(0x819ad4).lerp(normal[s],light)
+  sky.groundColor.set(0x777491).lerp(earth,light)
+  sky.intensity=.58+.66*(1-dark)+light*[.56,.41,.34,.62][s]
+  sun.position.set(X,Y,Z).multiplyScalar(34)
+  sun.color.copy(late).lerp(normal[s],smooth(2,32,alt))
+  sun.intensity=direct*[2.09,2.48,2.04,1.31][s]
+  S.fog.color.set(0x263656).lerp(fogDay,light*.82+(1-dark)*.18)
+  S.fog.density=s===3?.033:.024+.008*(1-light)
+  windowHaze.color.set(0x668dd9).lerp(fogDay,light);windowHaze.opacity=.23+.29*(1-light)
+  warmWindows.opacity=.012+.17*(1-light);bloom.opacity=.45+.47*(1-light)
+  for(const [l,i] of stageLights)l.intensity=i*(1+(1-light)*(l.position.z< -4.8||l.position.x< -6?1.32:.363))
+  if(direct>0&&(Math.abs(shadowAt-minute)>=4||!playing)){render.shadowMap.needsUpdate=true;shadowAt=minute}
+  mirrorLast=''
+  const m=Math.floor(minute),label=text(m)
+  slider.value=m
+  if($('#sunTime').textContent!==label){
+   $('#sunTime').textContent=label
+   slider.setAttribute('aria-valuetext',label)
+  }
+  button.textContent=following?'◷ Live':'◷ '+label
+  dirty=false
+ }
+ function select(d,n){
+  if(day?.date!==d){
+   day=cedarSun.day(d);date.value=d
+   slider.max=day.length-1
+   $('#dawn').textContent='↑ '+text(day.rise)
+   $('#duskDay').textContent='↓ '+text(day.set)
+   $('#dawn').ariaLabel='Sunrise '+text(day.rise)
+   $('#duskDay').ariaLabel='Sunset '+text(day.set)
+   const a=day.rise/day.length*100,b=day.set/day.length*100
+   slider.style.setProperty('--band','linear-gradient(90deg,#516388 '+(a-5)+'%,#ffad63 '+a+'%,#ffe6a5 '+(a+7)+'%,#ffe6a5 '+(b-7)+'%,#f59768 '+b+'%,#516388 '+(b+5)+'%)')
+   shadowAt=-Infinity
+  }
+  if(season.value!==seasonOf(d))chooseSeason(seasonOf(d),false)
+  minute=Math.min(day.length-1,Math.max(0,n));dirty=true
+ }
+ function now(){
+  const ms=Date.now(),d=cedarSun.local(ms).date
+  select(d,Math.floor((ms-cedarSun.day(d).start)/60000))
+ }
+ let pausedDay=false
+ function stop(){
+  panel.classList.remove('playing')
+  pausedDay=false
+  playing=following=false;shot=-1;last=0
+  $('#dayCut').style.opacity=0
+  live.setAttribute('aria-pressed','false');run.textContent='▶ Play 24h'
+ }
+ function scrub(n){stop();minute=n;dirty=true}
+ function close(){if(playing)stop();panel.hidden=true;document.body.classList.remove('solarOpen');reveal()}
+ function open(){
+  closeTray();freeMouse();clear();help.hidden=true
+  panel.hidden=false;document.body.classList.add('solarOpen')
+  if(!day){
+   const today=cedarSun.local().date
+   const d=chosenTime==='solar'||seasonOf(today)===season.value?today:today.slice(0,4)+['-04-15','-07-15','-10-24','-01-15'][season.value]
+   select(d,night?cedarSun.day(d).set:810)
+  }
+  slider.focus({preventScroll:true})
+ }
+ button.onclick=()=>panel.hidden?open():close()
+ button.title='24 hours at CedarBlock'
+ $('#closeDay').onclick=close
+ panel.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')close()}
+ slider.oninput=()=>scrub(+slider.value)
+ date.onchange=()=>{if(date.value&&date.validity.valid){stop();select(date.value,minute)}else date.value=day.date}
+ $('#dawn').onclick=()=>scrub(day.rise)
+ $('#duskDay').onclick=()=>scrub(day.set)
+ $('#shoot').onclick=()=>{stop();select('2022-10-24',1112)}
+ live.onclick=()=>{const was=following;stop();if(!was){following=true;live.setAttribute('aria-pressed','true');now()}}
+ function reset(value){
+  stop();close();day=null;dirty=false;u.solar.value=0;u.dark.value=0
+  sun.position.set(-16,23,-17);sky.groundColor.set(0xc8ac91)
+  chosenTime=value;night=value==='dusk';daylight.value=night?0:1
+  lighting();render.shadowMap.needsUpdate=true
+  if(storyChild)parent.cedarTime?.(value)
+ }
+ $('#resetDay').onclick=()=>reset('day')
+ $('#evening').onclick=()=>reset('dusk')
+ document.querySelectorAll('#seasons button').forEach(b=>b.addEventListener('click',()=>{if(day)reset('day')}))
+ run.onclick=()=>{
+  if(playing){stop();pausedDay=true;run.textContent='▶ Resume';return}
+  const resume=pausedDay
+  stop();playing=true;panel.classList.add('playing');run.textContent='Ⅱ Pause'
+  if(!resume)minute=0
+ }
+ function cancel(){if(playing&&tour.checked)stop()}
+ cv.addEventListener('pointerdown',cancel)
+ for(const id of ['explore','rooms','mode'])$('#'+id).addEventListener('click',()=>{if(!panel.hidden)close()},true)
+ window.addEventListener('keydown',e=>{if(!panel.contains(e.target))cancel()})
+ document.addEventListener('visibilitychange',()=>last=0)
+ tour.onchange=()=>{shot=-1;$('#dayCut').style.opacity=0}
+ // Fade through the room cuts. Times are relative to local sunrise and sunset.
+ function sequence(){
+  const cuts=[[0,29],[day.rise-45,22],[day.rise+85,17],[day.rise+245,8],[day.set-265,0],[day.set-100,5],[day.set-12,25],[day.set+100,3]]
+  const i=cuts.findLastIndex(([start])=>minute>=start)
+  if(shot!==i){preset(cuts[i][1]);shot=i}
+  const edge=Math.min(i?minute-cuts[i][0]:100,(cuts[i+1]?.[0]??day.length+100)-minute)
+  $('#dayCut').style.opacity=motion.matches?0:1-smooth(0,14,edge)
+ }
+ if(chosenTime==='solar'){open();chosenTime=null}
+ return t=>{
+  if(!day)return
+  if(following&&Math.floor((Date.now()-day.start)/60000)!==minute)now()
+  if(playing){
+   // Move quickly through the dark hours and linger near the horizon.
+   const speed=minute<day.rise-55||minute>day.set+85?65:Math.abs(minute-day.rise)<45||Math.abs(minute-day.set)<45?10:17
+   minute+=last?Math.min(250,t-last)*speed/1000:0;last=t
+   if(minute>=day.length){minute=day.length-1;stop()}
+   else if(tour.checked)sequence()
+   dirty=true
+  }
+  if(dirty||u.solar.value===0)apply()
+ }
+}
+const updateSun=installDay()
+
+function tick(t){if(!web)return;updateSun(t);environment(t);turnFans(t);if(paperFans)paperFans(t);if(caseFrame?.(t)){requestAnimationFrame(tick);return}clearTimeout(watch);let dt=Math.min(.075,(t-then)/1000);then=t;if(intro&&introFrame(t)){requestAnimationFrame(tick);return}if(menu.open||gal.open||$('#planDialog').open){clear();requestAnimationFrame(tick);return}
 if(focusMode){entry.hidden=true;updateFocus(dt);requestAnimationFrame(tick);return}if(walkIn)approach(dt);else {yaw+=((keys.arrowright||0)-(keys.arrowleft||0))*dt*1.65
 let f=forward+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=side+(keys.d||0)-(keys.a||0),v=dt*(keys.shift?3.85:2.3)/Math.max(1,Math.hypot(f,s))
 if(f||s){eye+=(1.44-eye)*dt*7;move(x+(f*Math.sin(yaw)+s*Math.cos(yaw))*v,z);move(x,z+(s*Math.sin(yaw)-f*Math.cos(yaw))*v)}}

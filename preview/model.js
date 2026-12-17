@@ -145,8 +145,13 @@ enter.hidden=true;stage.append(enter)
 enter.onclick=()=>seek(stops[0]+.12)
 const clock=document.createElement('select')
 clock.id='lightMode';clock.setAttribute('aria-label','Time of day');clock.title='Time of day'
-for(const [label,value] of [['◷ Auto','auto'],['☀ Day','day'],['☾ Dusk','dusk']])clock.add(new Option(label,value))
-clock.onchange=queue
+for(const [label,value] of [['◷ Auto','auto'],['☀ Day','day'],['☾ Dusk','dusk'],...front?[['◷ 24 hours','solar']]:[]])clock.add(new Option(label,value))
+clock.onchange=()=>{
+ if(clock.value==='solar'){
+  clock.value='auto'
+  walk(jump.hash.slice(1)||'drive',true)
+ }else queue()
+}
 el('storyHead').prepend(clock)
 window.cedarTime=value=>{if(panel.open)clock.value=value}
 window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
@@ -292,7 +297,7 @@ function sync(){
  requested=q;queue()
 }
 let restoreY=0,savedFocus,walkPose=null
-function walk(route){
+function walk(route,solar=false){
  if(panel.open)return
  savedFocus=document.activeElement;restoreY=scrollY
  window.scrollTo({top:restoreY,behavior:'instant'})
@@ -303,7 +308,8 @@ function walk(route){
  frame.allow='fullscreen'
  const dest=new URL('../studio/?from=story#'+route,root)
  if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
- if(clock.value!=='auto')dest.searchParams.set('time',clock.value)
+ if(solar)dest.searchParams.set('time','solar')
+ else if(clock.value!=='auto')dest.searchParams.set('time',clock.value)
  frame.src=dest
  frame.onload=()=>{
   frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')panel.close()})

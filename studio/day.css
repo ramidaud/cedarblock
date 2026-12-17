@@ -1,0 +1,28 @@
+#almanac{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;width:min(480px,94vw);border:1px solid #fff4;border-radius:20px;background:#10281ff2;box-shadow:0 12px 40px #0003;padding:14px 18px;color:#fff9ee;font:14px/1.3 system-ui;max-height:78svh;overflow:auto}
+#almanac .line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#almanac button,#almanac input[type=date]{border:1px solid #fff3;color:inherit;background:#ffffff0c;min-height:38px;border-radius:22px;font:500 13px system-ui;padding:0 12px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#almanac input[type=date]{min-width:0;color-scheme:dark;max-width:150px}
+#almanac button:is(:hover,[aria-pressed=true]),#almanac #runDay{background:#fff8ec;color:#173628}
+#almanac #closeDay{font-size:20px;padding:0;width:38px}
+#almanac output{display:block;font:28px Georgia,serif;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#almanac small{display:block;color:#d1dece;font:12px system-ui}
+#almanac #hours{width:100%;margin:0;display:block;appearance:none;height:38px;background:transparent;cursor:ew-resize;touch-action:none}
+#hours::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--band)}
+#hours::-moz-range-track{height:6px;border-radius:6px;background:var(--band)}
+#hours::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#ffedaf;box-shadow:0 0 0 3px #ffcc5750,0 1px 6px #0006;margin-top:-6px}
+#hours::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#ffedaf}
+#almanac .events{margin:-3px 0 12px}
+#almanac .events button{font-size:12px;padding:0;border:0;border-radius:3px;min-height:26px;background:none;color:#ffe0ac}
+#almanac .events button:hover{text-decoration:underline}
+#almanac .note{text-align:center;margin-top:10px;font-size:11px}
+body.solarOpen :is(#help,#match,#look,#room,#pad,#entry,#seasons,#time){display:none!important}
+#dayCut{position:fixed;inset:0;background:#102019;opacity:0;pointer-events:none;z-index:2}
+@media(max-width:480px){#almanac{padding:12px}#almanac button,#almanac input[type=date]{padding:0 8px;font-size:12px}#almanac output{font-size:24px}#almanac #dateDay{max-width:126px}#almanac .line{gap:3px}}
+@media(max-height:520px){#almanac{padding:9px 14px;bottom:6px}#almanac .events{margin-bottom:2px}#almanac .note{margin-top:3px}}
+.storyWalk body.solarOpen>#entry:not([hidden]){display:none!important}
+#almanac.playing{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:10px 16px}
+#almanac.playing :is(.events,.note,#dateDay,label,#resetDay,#evening){display:none}
+#almanac.playing .line:first-child{justify-content:flex-start;gap:12px}
+#almanac.playing #hours{grid-row:2;grid-column:1/-1;height:26px}
+#almanac.playing output{font-size:22px}
+@media(max-width:370px){#almanac .line:last-of-type{font-size:11px}#almanac #dateDay{max-width:108px}#almanac #closeDay{width:32px}#almanac input[type=checkbox]{margin:0}#almanac.playing .line:first-child{gap:5px}}
