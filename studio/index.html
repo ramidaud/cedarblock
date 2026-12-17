@@ -1186,7 +1186,7 @@ for(let k of [-1,1])b(-1.51+k*.044,1.32,7.201,.012,.19,.034,metal)
 b(-1.113,1.53,5.742,.033,.389,.295,TX.floral)
 for(let x of [-2.62,-.12])disc(x,U+2.63,6.84,.164,.021,glow)
 fx(-.93,2.29,6.71,2.65,4.2)
-// Frames 393 and 397 show a wider light beside the stair window.
+// Stairwell wall behind the paired clerestory windows.
 b(.50,2.154,3.025,3.36,1.012,.17,white)
 // Return the high stair wall along the recessed bathroom. The low roof
 // runs beneath the bathroom window and caps the entry flight.
@@ -2349,7 +2349,8 @@ let chosenTime=viewQuery.get('time')
 lighting()
 // The static preview has its own pre-cut shell. Use these dimensions for
 // both layers and both faces of the walkthrough and its assembled model.
-const walkOpenings={...cedarOpenings,rear:[...cedarOpenings.rear.slice(0,2),[-.375,3.806,.91,.488],[.985,3.806,1.51,.596]]}
+const stairWindows=[-.225,1.135].map(center=>[center,3.806,1.21,.542])
+const walkOpenings={...cedarOpenings,rear:[...cedarOpenings.rear.slice(0,2),...stairWindows]}
 for(const [material,items] of batches.get(boxGeo)){
  batches.get(boxGeo).set(material,items.flatMap(item=>{
   const pieces=cedarCut(item[0].elements,walkOpenings)

@@ -495,7 +495,7 @@ function walk(route,solar=false){
  const frame=document.createElement('iframe')
  frame.title='Walk through CedarBlock'
  frame.allow='fullscreen'
- const dest=new URL('../studio/?from=story&v=32#'+route,root)
+ const dest=new URL('../studio/?from=story&v=33#'+route,root)
  if(flight)dest.searchParams.set('eye',lenses[flight.i].join(','))
  else if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
  if(climate.season)dest.searchParams.set('season',climate.season)
