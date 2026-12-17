@@ -1,7 +1,8 @@
 (async()=>{
 const root=new URL('.',document.currentScript.src),T=window.THREE,el=id=>document.getElementById(id),box=el('space'),slider=el('layers')
 try{
-const file=await fetch(new URL('house.bin?v=rooms10',root))
+async function decode(asset,count){
+const file=await fetch(new URL(asset,root))
 if(!file.ok)throw Error('House download failed')
 const buffer=await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const length=new DataView(buffer).getUint32(0,true)
@@ -20,21 +21,25 @@ function unpack([offset,count],j){
  }
  return new T.BufferAttribute(result,width)
 }
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
-const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
 const imgs=await Promise.all(data.imgs.map(async url=>{const img=new Image();img.src=url;await img.decode();return img}))
 const tex=data.tex.map(([i,x,y,s,t,ox,oy,r,cs])=>{const v=new T.Texture(imgs[i]);v.wrapS=s;v.wrapT=t;v.repeat.set(x,y);v.offset.set(ox,oy);v.rotation=r;v.colorSpace=cs;v.needsUpdate=true;return v})
 const mats=data.m.map(([color,i,transparent,opacity,side,alphaTest,depthWrite,vertexColors,basic,emissive])=>new (basic?T.MeshBasicMaterial:T.MeshLambertMaterial)({color,map:tex[i]||null,transparent,opacity,side,alphaTest,depthWrite,vertexColors,...(basic?{}:{emissive})}))
 const geo=data.g.map(a=>{const g=new T.BufferGeometry()
  ;['position','normal','uv','color'].forEach((key,j)=>{if(a[j])g.setAttribute(key,unpack(a[j],j))})
  if(a[4])g.setIndex(unpack(a[4],4));return g})
-const parts=Array.from({length:6},()=>new T.Group())
+if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10]))
+const parts=Array.from({length:count},()=>new T.Group())
 for(const [j,g,m,matrix,instances,colors] of data.objects){
  const o=instances?new T.InstancedMesh(geo[g],mats[m],instances.length/16):new T.Mesh(geo[g],mats[m])
  if(instances)o.instanceMatrix.array.set(instances)
  if(colors)o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(colors),3)
  o.matrix.fromArray(matrix);o.matrixAutoUpdate=false;parts[j].add(o)
 }
+return parts
+}
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+const canvas=renderer.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260)
+const parts=await decode('house.bin?v=rooms10',6)
 cedarDining(T,parts[2],{value:1})
 const sun=new T.DirectionalLight(0xffe2ae,2.06),fill=new T.DirectionalLight(0xe0efff,.65)
 sun.position.set(-5,10,4);fill.position.set(4,4,-6)
@@ -85,7 +90,7 @@ const paths=[
  [lenses[4],[1.19,3.05,8.93,101,-8,67,1.5],[2.61,3.05,8.6,46,-5,68,1.5],[2.75,3.05,7.57,9,-3,67,1.5],lenses[5]],
  [lenses[5],[2.73,3.05,7.92,14,-3,70,1.5],[2.39,3.05,8.7,-58,-5,68,1.5],[.55,3.08,8.64,-22,-3,70,1.5],[.12,3.05,7.52,-5,-6,69,1.5],[-.12,3.05,6.78,-70,-4,72,1.5],[-1.49,3.04,6.76,-104,-3,72,1.5],[-2.31,3.03,6.88,-149,-4,71,1.5],[-2.31,2.98,7.88,-181,-5,70,1.5],[-2.47,2.94,8.98,-145,-9,69,1.6],[-2.61,2.9,10.76,-85,-9,66,1.8],[-3.87,2.74,11.26,-25,-6,60,1.98],lenses[6]],
  [lenses[6],[-3.52,2.79,11.26,57,-4,65,1.55],[-2.61,2.94,10.83,31,-7,67,1.5],[-2.51,3,9.28,6,-5,69,1.5],[-2.31,3,8.05,-16,0,69,1.5],[-2.36,3,6.79,-85,-5,69,1.5],[-3.32,2.98,6.74,-82,-14,64,1.5],[-3.49,2.91,5.53,-112,-13,64,1.5],[...lenses[7].slice(0,3),-143.5,-2.92,52,1.501]],
- [lenses[7],[-3,4.3,3.6,208,-14,60,1.5],[-2,9,-1,195,-38,58,1.5],[-.6,8.2,-9.5,184,-22,62,1.5],[-.2,5.7,-14.6,180,-12,72,1.5],lenses[8]]
+ [lenses[7],[-3.21,5.85,4.19,208,-26,60,1.5],[-2,9,-1,195,-38,58,1.5],[-.6,8.2,-9.5,184,-22,62,1.5],[-.2,5.7,-14.6,180,-12,72,1.5],lenses[8]]
 ]
 function track(keys,u){
  const n=keys.length-1,x=u*n,j=Math.min(n-1,Math.floor(x)),t=x-j
@@ -102,15 +107,102 @@ const images=shots.map(([id,route,name],i)=>{
  const button=document.createElement('button');button.textContent='0'+(i+1);button.setAttribute('aria-label',name);button.title=name
  button.onclick=()=>seek(stops[i]+.75);el('chapters').append(button);return img
 })
-// The miniature lot ends at z=-10.5. Use a full Studio render from preset
-// 29 at the fixed garden stop, keeping the live camera for the fly-out.
-const garden=new Image()
-garden.alt='Autumn dusk render from the hillside in the 3D walkthrough'
-garden.decoding='async'
-garden.onload=queue
-el('prints').prepend(garden)
+// The hill and the miniature share one camera. Stream the Studio landscape
+// separately and only draw both grounds while the lot changes size.
+let yard,loading=false,readyTime=0,blendTarget
+const duskFog=new T.FogExp2(0x95898b,.029)
+const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 v;void main(){
+ float h=normalize(v).y;
+ gl_FragColor=vec4(mix(vec3(.78,.43,.27),vec3(.044,.108,.245),smoothstep(-.11,.34,h)),1.);
+ #include <colorspace_fragment>
+ }`
+}))
+function yardMaterial(m,kind){
+ if(!kind)return
+ m.customProgramCacheKey=()=> 'grove'+kind
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 patchPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   vec4 p=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    p=instanceMatrix*p;
+   #endif
+   patchPoint=(modelMatrix*p).xyz;
+   #include <project_vertex>`)
+  s.fragmentShader='varying vec3 patchPoint;\n'+s.fragmentShader
+  if(kind===2){
+   s.uniforms.litter={value:litter}
+   s.fragmentShader='uniform sampler2D litter;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    vec2 g=patchPoint.xz;
+    float drift=sin(g.x*1.5+g.y)+cos(2.2*g.y-g.x)+.38*sin(g.x*5.2+g.y*6.2);
+    vec2 skew=mat2(.8,.6,-.6,.8)*g;
+    vec3 bed=mix(texture2D(map,g*vec2(.38,.62)).rgb,texture2D(litter,skew*vec2(.41,.68)).rgb,smoothstep(-1.4,1.1,drift));
+    diffuseColor.rgb*=bed*vec3(1.15,.86,.59);`)
+  }else{
+   // Feather the alpha cutout on leaves close enough to cross the lens.
+   s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`
+    diffuseColor.a*=smoothstep(1.6,4.0,distance(cameraPosition,patchPoint));
+    #include <alphatest_fragment>`).replace('#include <opaque_fragment>',`
+    vec3 wp=patchPoint;
+    float value=dot(outgoingLight,vec3(.33,.55,.12));
+    float crown=.46+.21*sin(wp.x*.84+wp.z*.46)+.23*cos(wp.y*1.17-wp.z*.66)+.1*sin(wp.x*4.2+wp.y*2.3)+.065*sin(wp.z*6.7-wp.y*5.3);
+    vec3 maple=mix(vec3(1.56,.064,.023),vec3(2.6,.46,.041),smoothstep(.09,.51,crown));
+    maple=mix(maple,vec3(2.45,1.29,.085),smoothstep(.51,.92,crown));
+    outgoingLight=clamp(value*1.36,.009,.39)*maple;
+    #include <opaque_fragment>`)
+  }
+ }
+}
+let litter
+async function grow(){
+ loading=true
+ try{
+  const loader=new T.TextureLoader()
+  const [groups,map]=await Promise.all([decode('garden.bin?v=1',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
+  litter=map;litter.wrapS=litter.wrapT=T.RepeatWrapping;litter.colorSpace=T.SRGBColorSpace
+  yard=groups[0];yard.add(sky)
+  for(const x of [-.988,1.27]){
+   const light=new T.PointLight(0xffcb80,3.8,4,2)
+   light.position.set(x,2.05,-5.65);yard.add(light)
+  }
+  const warm=new T.PointLight(0xffcf89,5,6,2)
+  warm.position.set(-3.5,2.18,-3.85);yard.add(warm)
+  scene.add(yard);yard.visible=false
+  readyTime=performance.now();queue()
+ }catch(err){console.warn('Garden unavailable',err)}
+}
+const composite=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
+const overlay=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false})
+composite.add(new T.Mesh(new T.PlaneGeometry(2,2),overlay))
+function renderGarden(mix){
+ if(!yard||!mix){renderer.render(scene,cam);return}
+ const partial=mix<1
+ if(partial){
+  if(!blendTarget){
+   blendTarget=new T.WebGLRenderTarget(canvas.width,canvas.height)
+   overlay.map=blendTarget.texture
+  }
+  blendTarget.setSize(canvas.width,canvas.height)
+  renderer.setRenderTarget(blendTarget)
+ }
+ parts[0].visible=false;yard.visible=true;sky.position.copy(cam.position)
+ scene.fog=duskFog
+ const light=sun.intensity,ambient=skyFill.intensity
+ sun.intensity=.72;skyFill.intensity=1.15
+ skyFill.color.set(0xaebfef);skyFill.groundColor.set(0x937876)
+ renderer.render(scene,cam)
+ sun.intensity=light;skyFill.intensity=ambient
+ skyFill.color.set(0xfff9ed);skyFill.groundColor.set(0xc6aea1)
+ scene.fog=null;parts[0].visible=true;yard.visible=false
+ if(partial){
+  renderer.setRenderTarget(null)
+  renderer.render(scene,cam)
+  overlay.opacity=mix;renderer.autoClear=false;renderer.render(composite,screen);renderer.autoClear=true
+ }
+}
 function load(i){
- if(i===lastStop&&!garden.src)garden.src=new URL('garden-dusk.webp',root)
  if(images[i]&&!images[i].src)images[i].src=new URL('../assets/'+shots[i][0]+'.jpg',root)
 }
 load(0)
@@ -226,13 +318,11 @@ function draw(){
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
- const gardenIn=smooth((q-stops[lastStop]+.76)/.52)
- const gardenOut=smooth((q-outroA)/.48)
- const gardenMix=garden.naturalWidth?gardenIn*(1-gardenOut):0
- garden.style.opacity=gardenMix
- if(gardenMix){
-  garden.style.transform='scale('+framing*(1+.12*(1-gardenIn)-.12*gardenOut)+')'
- }
+ if(!loading&&q>14&&q<outroB)grow()
+ const arrival=smooth((q-20.12)/.76)
+ const loaded=yard?smooth((now-readyTime)/350):0
+ if(yard&&loaded<1)queue()
+ const gardenMix=loaded*arrival*(1-smooth((out-.36)/.27))
  const kitchen=smooth((q-3.38)/.45)*(1-smooth((q-7.04)/.68))
  sun.color.set(0xffe2ae).lerp(dayBlue,kitchen)
  skyFill.groundColor.set(0xc6aea1).lerp(groundBlue,kitchen)
@@ -242,7 +332,7 @@ function draw(){
  const settle=paused||manual?1:smooth((now-start-150)/980)
  if(settle<1)queue()
  if(!manual){
-  k=Math.max(1-smooth((q-.025)/.87),smooth((q-outroA-.55)/1.1));target=k
+  k=Math.max(1-smooth((q-.025)/.87),smooth((q-outroA-1.02)/.78));target=k
   az=-.97+.46*smooth(q/1.08)-.9*smooth((q-outroA)/(end-outroA));tilt=.51-.14*smooth(q/1.08)+.1*smooth((q-outroA)/1.8)
  }
  const u=reduced?1:1-Math.exp(-dt*.008)
@@ -256,14 +346,31 @@ function draw(){
  parts[2].position.set(0,3.19*k,-2.56*k)
  parts[3].position.y=11.33*k
  parts[4].position.set(0,3.19*k+roof,-2.56*k)
- parts[5].position.y=11.33*k+roof
+ parts[5].position.y=11.33*k+roof+14*smooth((q-19.82)/.4)*(1-smooth((q-20.8)/.38))
  const startSpan=Math.max(35+(wide?11.6:10)*k,(wide?43:37)/ar)
  const radius=startSpan*1.76/zoom
  center.set(-.36,1.6+6.55*k,4)
  cam.clearViewOffset();cam.near=.04;cam.fov=32
  const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.max(1,aspect/ar)/framing)/rad
  endPos.set(x,y,z);dir.set(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
- if(entry<1&&!reduced||entry===0){
+ if(q>=outroA&&out<1&&!reduced){
+  // Start at the exact photo lens. Lift above the trees before orbiting
+  // around the eaves, keeping the house assembled until the camera clears.
+  const turn=smooth((out-.34)/.66)
+  const focus=endPos.clone().addScaledVector(dir,16)
+  const offset=endPos.clone().sub(focus)
+  const bearing=Math.atan2(offset.x,offset.z)
+  focus.lerp(center,turn)
+  const climb=smooth(out/.36)
+  const r=16-7.8*smooth(out/.16)+2.8*smooth((out-.16)/.22)+(radius-11)*Math.pow(turn,1.33)
+  const elevation=-pitch*rad+(.94+pitch*rad)*climb+(elev-.94)*turn
+  cam.position.setFromSphericalCoords(r,Math.PI/2-elevation,bearing+turn*(angle-bearing)).add(focus)
+  cam.lookAt(focus);cam.fov=vfov+(32-vfov)*turn
+  // Clear near branches as the camera rises above the rear eave.
+  cam.near=Math.max(.04,(r-30)*.5,3.8*smooth((out-.17)/.12)*(1-smooth((out-.52)/.18)))
+  const shift=smooth((out-.24)/.42)
+  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
+ }else if(entry<1&&!reduced||entry===0){
   const lift=smooth(entry*3)*(1-smooth((entry-.78)/.22))
   parts[3].position.y+=lift*36;parts[4].position.y+=lift*38;parts[5].position.y+=lift*38
   const delta=Math.atan2(Math.sin(-yaw*rad-angle),Math.cos(-yaw*rad-angle))
@@ -278,7 +385,7 @@ function draw(){
   cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
  cam.updateProjectionMatrix()
- fans(now);if(!miniature.hidden||(reveal<1&&gardenMix<1))renderer.render(scene,cam)
+ fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
   ctx.clearRect(0,0,144,144);ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)
