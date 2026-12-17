@@ -108,7 +108,42 @@ function cedarDetails(T,main,upper){
 
 // Subtle seams and a low-contrast window reflection. These are evaluated in
 // house coordinates so the grain stays attached during the exploded move.
+// Broad pools projected from the garden and side windows, in house coordinates.
+const cedarSpill=`
+ if(interiorDay<.99&&P.y<1.65&&P.x<5.6&&P.z<2.){
+  float rear=max(0.,-5.08-P.z),side=max(0.,-6.08-P.x);
+  if((rear>0.&&rear<4.)||(side>0.&&side<4.)){
+   float dining=1.-smoothstep(1.65,2.65,abs(P.x+3.75));
+   float desk=1.-smoothstep(.88,1.74,abs(P.x-3.83));
+   float lounge=1.-smoothstep(2.55,3.66,abs(P.z+1.85));
+   float pool=(dining+.44*desk)*smoothstep(0.,.16,rear)*exp(-1.12*rear)
+             +lounge*smoothstep(0.,.16,side)*exp(-1.18*side);
+   outgoingLight+=vec3(1.,.52,.18)*(.09+.61*diffuseColor.rgb)*pool*(1.-interiorDay)*(1.-smoothstep(.58,1.65,P.y));
+  }
+ }
+`
 const cedarFloorFinish=`
+ // Soft window bounce and a grazing reflection on the satin wood.
+ if(P.x> -6.05&&P.x<5.33&&P.z> -5.02&&P.z<3.&&P.y>-.02&&P.y<3.05){
+  float edge=min(abs(P.x+6.),abs(P.z+5.));
+  float dusk=(1.-interiorDay)*(1.-deepNight);
+  float bounce=exp(-.58*max(edge,0.))*dusk;
+  outgoingLight+=vec3(.076,.142,.28)*bounce*(.12+diffuseColor.rgb);
+  if(P.y>2.32&&N.y<-.65){
+   float sheen=1.-abs(dot(N,normalize(cameraPosition-P)));
+   outgoingLight+=vec3(.116,.077,.042)*sheen*sheen*(.48+.52*bounce);
+  }
+  if(N.y>.92&&P.y<.32){
+   float shade=1.-smoothstep(0.,.46,edge);
+   outgoingLight*=1.-.26*shade;
+   vec3 ray=reflect(normalize(P-cameraPosition),N);
+   if(ray.z<-.1){
+    vec3 hit=P+ray*(-5.-P.z)/ray.z;
+    float aperture=(1.-smoothstep(1.53,2.47,abs(hit.x+3.75)))*(1.-smoothstep(.73,1.47,abs(hit.y-1.43)));
+    outgoingLight+=vec3(.072,.143,.265)*dusk*aperture;
+   }
+  }
+ }
  if(N.y>.94){
   bool tile=abs(P.y)<.004&&P.x<2.4&&P.x> -5.96&&P.z> -1.1&&P.z<3.;
   bool oak=abs(P.y-1.62)<.003&&P.z>3.&&P.z<11.96&&P.x> -6.&&P.x<4.52;

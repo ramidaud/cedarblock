@@ -224,7 +224,7 @@ if(location.protocol==='file:'){
  <small class="note">Simulated daylight · Approximate shadows and tree cover</small>
 </section>
 <script src="solar.js?v=2"></script>
-<script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=3"></script><script>
+<script src="../atmosphere.js?v=1"></script><script src="../three.js"></script><script src="../motion.js?v=5"></script><script src="../dining.js?v=3"></script><script src="../interiors.js?v=4"></script><script>
 const patterns={"pillow": "../assets/pillow.jpg", "carpet": "../assets/carpet.jpg", "forest": "../assets/forest.jpg", "hallart": "../assets/hallart.jpg", "stone": "../assets/stone.jpg", "faces": "../assets/faces.jpg", "mountain": "../assets/mountain.jpg", "grain": "../assets/grain.jpg", "floor": "floor.jpg", "linen": "../assets/linen.jpg", "art": "../assets/art.jpg", "glass": "../assets/glass.jpg", "units": "../assets/units.jpg", "cedar": "../assets/cedar.jpg", "bar": "../assets/bar.jpg", "gardenrug": "../assets/gardenrug.jpg", "runner": "../assets/runner.jpg", "cushion": "../assets/cushion.jpg"},depths={"257": "../assets/257.png", "387": "../assets/387.png", "388": "../assets/388.png", "260": "../assets/260.png", "134": "../assets/134.png", "393": "../assets/393.png", "15": "../assets/15.png", "144": "../assets/144.png", "147": "../assets/147.png", "153": "../assets/153.png", "156": "../assets/156.png", "157": "../assets/157.png", "287": "../assets/287.png", "290": "../assets/290.png", "165": "../assets/165.png", "293": "../assets/293.png", "296": "../assets/296.png", "171": "../assets/171.png", "176": "../assets/176.png", "183": "../assets/183.png", "187": "../assets/187.png", "320": "../assets/320.png", "193": "../assets/193.png", "194": "../assets/194.png", "326": "../assets/326.png", "200": "../assets/200.png", "329": "../assets/329.png", "203": "../assets/203.png", "332": "../assets/332.png", "209": "../assets/209.png", "343": "../assets/343.png", "218": "../assets/218.png", "348": "../assets/348.png", "221": "../assets/221.png", "245": "../assets/245.png", "248": "../assets/248.png", "251": "../assets/251.png", "254": "../assets/254.png"},pics={"257": "../assets/257.jpg", "387": "../assets/387.jpg", "388": "../assets/388.jpg", "260": "../assets/260.jpg", "134": "../assets/134.jpg", "393": "../assets/393.jpg", "15": "../assets/15.jpg", "144": "../assets/144.jpg", "147": "../assets/147.jpg", "153": "../assets/153.jpg", "156": "../assets/156.jpg", "157": "../assets/157.jpg", "287": "../assets/287.jpg", "290": "../assets/290.jpg", "165": "../assets/165.jpg", "293": "../assets/293.jpg", "296": "../assets/296.jpg", "171": "../assets/171.jpg", "176": "../assets/176.jpg", "183": "../assets/183.jpg", "187": "../assets/187.jpg", "320": "../assets/320.jpg", "193": "../assets/193.jpg", "194": "../assets/194.jpg", "326": "../assets/326.jpg", "200": "../assets/200.jpg", "329": "../assets/329.jpg", "203": "../assets/203.jpg", "332": "../assets/332.jpg", "209": "../assets/209.jpg", "343": "../assets/343.jpg", "218": "../assets/218.jpg", "348": "../assets/348.jpg", "221": "../assets/221.jpg", "245": "../assets/245.jpg", "248": "../assets/248.jpg", "251": "../assets/251.jpg", "254": "../assets/254.jpg"},$=s=>document.querySelector(s),T=window.THREE,menu=$('#menu'),gal=$('#gallery'),keys={},help=$('#help')
 const stops=[["Living room", "Two steps down, a built-in sofa faces the stone fireplace.", [209, 156, 157, 194, 348], 0.35, 1.68, -3.9, -0.16], ["Dining room", "Gather at the long table between the garden windows and the open shelves.", [176, 193, 183, 187, 165], -0.26, -2.85, -4.4, -3.28], ["Kitchen", "Two steps up from the lounge, the kitchen opens onto a four-seat breakfast bar.", [200, 203, 171, 343, 332], 1.044, 1.671, 4.868, -0.43], ["Patio", "Two stone steps connect the lower terrace to the seating beneath the string lights.", [388, 153, 147], -7.137, 1.874, -6.468, -4.652], ["Entry", "The bench is on the left as you come in. Take the open stairs up to the living room.", [221, 218], 2.541, 11.335, 2.26, 6.153], ["Upstairs", "At the top of the stairs, the main bedroom is straight ahead. Turn right for the other bedrooms.", [218, 290], 0.095, 4.57, 0.126, 8.41], ["Main bedroom", "A queen bed beneath high windows, a writing desk and an en suite bathroom.", [248, 245, 251, 254], 3.47, 8.48, 2.14, 10.84], ["Mountain Room", "Twin beds, blue quilts and a built-in desk beside the mountain mural.", [296, 293], -4.244, 10.698, -3.63, 7.662], ["Daybed room", "A white daybed, a reading chair and high corner windows.", [287, 260], -3.56, 4.677, -5.232, 6.733], ["En suite", "The sink and wood counter face the striped shower curtain.", [257, 251], 2.515, 7.064, 3.99, 5.451], ["Garden", "Look back from the wooded slope to see how the house sits below the hill.", [393, 144, 134], 0.59, -13.974, -0.147, -5.16], ["Front drive", "Walk toward the green door under the white canopy.", [15, 387], -1.686, 20.798, 0.115, 12.163], ["Work nook", "A desk by the garden window sits across from the breakfast bar.", [320, 326, 329], 1.57, -3.051, 5.427, -3.475], ["Hall bathroom", "A second bathroom serves the upstairs hall. The tour stops outside its door. The door position is approximate.", [290], -2.27, 7.82, -2.48, 6.156]];
 let focusMode=false,showFocus=()=>{},current=-1,slide=0,night=false,lit=false,x,z,yaw,pitch,level,web=false
@@ -998,8 +998,33 @@ B(2.04,.316,-4.675,.802,.021,.548,TX.mat)
 
 for(let X of [-5.4,-3.5,-1.6,.3,2.2,4.1]){shadow(X,-4.896,2.91,.48,.304)}
 light(-4.61,2.23,.854,2.15,5.48);light(-.88,2.5,.486,2.48,5.5)
-for(let i=0;i<14;i++){let f=new T.Mesh(ballGeo,new T.MeshBasicMaterial({color:i%2?0xffab29:0xff5712}));f.position.set(-4.76+random()*1.03,.63,2.276+random()*.104);f.scale.set(.18,.4,.15);fire.add(f)}S.add(fire);fire.visible=false;let ember=light(-4.2,.88,1.89,0,4)
-$('#fire').onclick=()=>{lit=!lit;if(lit){level=0;x=-2.52;z=.67;yaw=Math.atan2(-1.73,-1.67);pitch=-.27}fire.visible=lit;$('#fire').textContent=lit?'Put out fire':'Light fire'}
+// One translucent flame bed. Two scales of rising noise break up the tips.
+const flameTime={value:0}
+const flames=new T.Mesh(new T.PlaneGeometry(1.14,.62),new T.ShaderMaterial({
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{clock:flameTime},
+ vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 v;uniform float clock;
+ float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+ }
+ void main(){
+  vec2 p=v*vec2(12.,3.);
+  p.y-=clock*3.1;
+  p.x+=v.y*(noise(p*.57)-.5)*3.;
+  float heat=.68*noise(p)+.32*noise(p*2.61)-v.y*.93-.23*abs(2.*v.x-1.);
+  float a=smoothstep(.015,.32,heat)*smoothstep(0.,.08,v.y)*smoothstep(0.,.09,min(v.x,1.-v.x));
+  gl_FragColor=vec4(mix(vec3(1.,.19,.014),vec3(1.,.91,.49),smoothstep(.18,.62,heat)),a);
+ }`
+}))
+flames.rotation.y=Math.PI
+// Preserve the downstream seeded placement after retiring fourteen pairs of flame coordinates.
+for(let i=0;i<28;i++)random()
+flames.position.set(-4.22,.694,2.302);fire.add(flames);S.add(fire);fire.visible=false;let ember=light(-4.2,.88,1.89,0,4)
+const firePulse={value:0}
+ember.color.set(0xff9d49)
+$('#fire').onclick=()=>{lit=!lit;if(lit){level=0;x=-2.52;z=.67;yaw=Math.atan2(-1.73,-1.67);pitch=-.27}fire.visible=lit;if(!lit){ember.intensity=0;firePulse.value=0}$('#fire').textContent=lit?'Put out fire':'Light fire'}
 ;
 ;deck=2
 rod(V(.84,.85,3),V(.84,2.47,6.15),.059,cream)
@@ -1751,7 +1776,19 @@ B(4.47,-.154,9.053,.027,2.57,5.516,glazing)
 ;deck=1
 B(-6.029,1.381,-1.88,.026,2.14,6.22,glazing)
 B(-3.746,1.41,-5.027,4.364,2.104,.021,glazing)
-const nookGlass=glazing.clone();nookGlass.opacity=.055;nookGlass.color.set('#ccdcf4')
+// A faint sky return at glancing angles. Keep the 3D view through the glass clear.
+function windowReturn(s){
+ s.uniforms.glassDark=atmosphere.material.uniforms.dark
+ s.vertexShader='varying vec3 glassView; varying vec3 glassNormal;\n'+s.vertexShader.replace('#include <project_vertex>',`
+ #include <project_vertex>
+ glassView=-mvPosition.xyz;glassNormal=normalMatrix*normal;`)
+ s.fragmentShader='varying vec3 glassView; varying vec3 glassNormal; uniform float glassDark;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ float edge=1.-abs(dot(normalize(glassView),normalize(glassNormal)));
+ diffuseColor.a+=.23*edge*edge*(1.-.8*glassDark);
+ #include <opaque_fragment>`)
+}
+glazing.onBeforeCompile=windowReturn
+const nookGlass=glazing.clone();nookGlass.onBeforeCompile=windowReturn;nookGlass.opacity=.055;nookGlass.color.set('#ccdcf4')
 B(3.834,1.865,-5.027,2.688,.946,.021,nookGlass)
 ;deck=-1;
 for(let j=0;j<8;j++)bush(6.31+random(),5.996+j*.76,1.367,1.193,evergreen)
@@ -2057,7 +2094,7 @@ const atmosphere=new T.Mesh(new T.SphereGeometry(49,32,20),new T.ShaderMaterial(
  if(season<.5)bright=mix(vec3(1.,.94,.88),vec3(.22,.54,.92),f);
  else if(season<1.5)bright=mix(vec3(.8,.93,1.),vec3(.055,.29,.74),f);
  else if(season>2.5)bright=mix(vec3(.94,.97,1.),vec3(.35,.5,.69),f);
- vec3 blue=mix(vec3(.72,.39,.211),vec3(.025,.075,.196),smoothstep(-.05,.4,d.y));
+ vec3 blue=mix(vec3(.52,.57,.675),vec3(.036,.087,.205),smoothstep(-.05,.4,d.y));
  float glow=pow(max(0.,dot(d,normalize(vec3(-.65,.5,-.65)))),11.);
  vec3 hue=mix(bright,blue,twilight)+glow*vec3(1.,.69,.333)*.416;
  if(solar>.5){
@@ -2119,9 +2156,9 @@ for(const [x,z,w,a] of [[-5.983,.054,2.32,Math.PI/2],[-3.76,-4.928,4.30,0]]){
 const stageLights=S.children.filter(o=>o.isPointLight&&o!==ember).map(l=>[l,l.intensity])
 function setGardenTime(){
  windowHaze.color.set(night?0x7ba9ec:0xddecfe);windowHaze.opacity=.018
- warmWindows.opacity=night?.035:.008;atmosphere.material.uniforms.twilight.value=night?1:0;bloom.opacity=night?.922:.453
+ warmWindows.opacity=night?.082:.008;atmosphere.material.uniforms.twilight.value=night?1:0;bloom.opacity=night?.922:.453
  for(let [l,i] of stageLights)l.intensity=i*(night?(l.position.z< -4.8||l.position.x< -6?2.32:1.363):1)
- S.fog.color.set(night?0x777786:0xeae5cc)
+ S.fog.color.set(night?0x8391ac:0xeae5cc)
 }
 
 let chosenTime=viewQuery.get('time')
@@ -2165,7 +2202,11 @@ function seasonLight(){
  sun.color.set([0xffeedb,0xfff3df,0xffdeb2,0xffeadb][i])
  sun.intensity=[2.09,2.48,2.04,1.31][i]
  S.fog.color.set([0xffefdf,0xd7eff5,0xf6e6c6,0xe1edfb][i])
- }else sun.color.set(0xffedcc)
+ }else{
+ sky.color.set([0x98afdb,0xa3b9df,0x93ace0,0xb5ceef][i])
+ sun.color.set([0xffdaba,0xffd09c,0xffbe82,0xe4ebff][i])
+ sun.intensity=[.23,.29,.21,.17][i]
+ }
  S.fog.density=i===3?.033:night?.033:.024
 }
 function chooseSeason(i,update=true){
@@ -2269,7 +2310,7 @@ S.traverse(o=>{
     normal=normalize(normal-clamp(grain*.008,vec3(-.21),vec3(.21)));
   `)
  }
- q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight
+ q.uniforms.upperTex={value:high};q.uniforms.atlasTex={value:atlas};q.uniforms.dayL=daylight;q.uniforms.deepNight=atmosphere.material.uniforms.dark;q.uniforms.firePulse=firePulse
  q.vertexShader='uniform float windClock; varying vec3 wp;\n'+q.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
  #ifdef USE_INSTANCING
@@ -2285,7 +2326,7 @@ S.traverse(o=>{
  `)
  q.fragmentShader=`
  uniform sampler2D upperTex;uniform sampler2D atlasTex;
- uniform float dayL;
+ uniform float dayL,deepNight,firePulse;
  varying vec3 wp;
  vec3 readTile(sampler2D src,vec2 uv,float i){
  return texture2D(src,(uv+vec2(mod(i,8.)*192.,floor(i/8.)*64.))/vec2(1536.,1024.)).rgb;
@@ -2450,7 +2491,7 @@ S.traverse(o=>{
     float pool=exp(-.55*pow(abs(hit.z),2.)-.33*abs(hit.y-1.));
     float streak=exp(-10.*abs(hit.z+.116)-1.84*abs(hit.y-1.416));
     float reflectance=gloss*tileEdge*(.82+.34*grain)*(wp.x< -4.65?.35:1.);
-    outgoingLight+=reflectance*(skyFill*(w*(1.-mullion)*mix(1.38,.144,dayL)+.29*pool)+streak*vec3(1.24,.85,.44));
+    outgoingLight+=reflectance*(skyFill*(w*(1.-mullion)*mix(1.38-.99*deepNight,.144,dayL)+.29*pool)+streak*vec3(1.24,.85,.44));
    }
    if(ray.z<-.05){
     vec3 hit=wp+ray*(-4.82-wp.z)/ray.z;
@@ -2529,7 +2570,13 @@ S.traverse(o=>{
  {
   vec3 P=wp,N=inverseTransformDirection(normal,viewMatrix);
   float interiorDay=dayL;
+  ${plant?'':cedarSpill}
   ${outdoorOnly?'':cedarFloorFinish}
+  if(firePulse>0.&&N.y>.92&&P.y<.04&&P.x< -2.&&P.z<2.3&&P.z>-.96){
+   vec3 r=reflect(normalize(P-cameraPosition),N);
+   vec2 d=(P+r*(2.27-P.z)/max(.1,r.z)).xy-vec2(-4.22,.69);
+   outgoingLight+=vec3(.33,.081,.013)*firePulse*exp(-3.*dot(d,d))*smoothstep(.1,.3,r.z);
+  }
  }
  #include <opaque_fragment>
  `)
@@ -3709,7 +3756,7 @@ function installDay(){
   S.fog.color.set(0x263656).lerp(fogDay,light*.82+(1-dark)*.18)
   S.fog.density=s===3?.033:.024+.008*(1-light)
   windowHaze.color.set(0x668dd9).lerp(fogDay,light);windowHaze.opacity=.018
-  warmWindows.opacity=.008+.027*(1-light);bloom.opacity=.45+.47*(1-light)
+  warmWindows.opacity=.008+.074*(1-light);bloom.opacity=.45+.47*(1-light)
   for(const [l,i] of stageLights)l.intensity=i*(1+(1-light)*(l.position.z< -4.8||l.position.x< -6?1.32:.363))
   if(direct>0&&(Math.abs(shadowAt-minute)>=4||!playing)){render.shadowMap.needsUpdate=true;shadowAt=minute}
   mirrorLast=''
@@ -3849,7 +3896,13 @@ if(f||s){eye+=(1.44-eye)*dt*7;stride((f*Math.sin(yaw)+s*Math.cos(yaw))*v,(s*Math
 if(level===U&&x< -1.87&&z>6.17&&z<8.14&&((current===13)!==(locate()===13)))info(locate())
 patioDoor.rotation.y+=((Math.abs(x+6)<1.32&&Math.abs(z-1.69)<.62?1.56:0)-patioDoor.rotation.y)*(1-Math.exp(-dt*10))
 backDoor.position.x+=((Math.abs(x-2.06)<.91&&Math.abs(z+5.08)<2.32?1.204:2.098)-backDoor.position.x)*(1-Math.exp(-dt*9));greenDoor.rotation.y+=((walkIn||level< -1.4&&Math.hypot(x-1.87,z-12)<2.8?1.565:0)-greenDoor.rotation.y)*(1-Math.exp(-dt*7));cam.position.set(x,level+eye,z);cam.rotation.set(pitch,-yaw,0,'YXZ')
-if(lit){ember.intensity=4+Math.sin(t*.017)*.66;fire.children.forEach((o,i)=>o.scale.y=.49+.23*Math.sin(t*.009+i*5))}
+if(lit){
+ const seconds=motion.matches?1:t*.001
+ const pulse=motion.matches?1:1+.113*Math.sin(t*.013)+.076*Math.sin(t*.0217)+.084*Math.sin(t*.0047)
+ ember.position.x=-4.22+.098*Math.sin(seconds*6.7)
+ ember.position.y=.83+.23*(pulse-1)
+ ember.intensity=3.18*pulse;firePulse.value=pulse;
+ flameTime.value=seconds}
 life(t);flurry(t);marker();updateGlass(t);render.render(S,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 }

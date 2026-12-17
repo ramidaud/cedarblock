@@ -87,7 +87,7 @@ function finishFloor(group,upper){
   m.onBeforeCompile=s=>{
    s.uniforms.roomOffset={value:group.position}
    s.uniforms.illumination={value:volume}
-   s.uniforms.interiorDay=interiorDay
+   s.uniforms.interiorDay=interiorDay;s.uniforms.deepNight=darkness
    s.vertexShader='uniform vec3 roomOffset;varying vec3 roomPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
     #include <project_vertex>
     vec4 roomPoint=vec4(transformed,1.);
@@ -96,7 +96,7 @@ function finishFloor(group,upper){
     #endif
     roomPos=(modelMatrix*roomPoint).xyz-roomOffset;
    `)
-   s.fragmentShader='uniform highp sampler3D illumination;varying vec3 roomPos;uniform float interiorDay;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='uniform highp sampler3D illumination;varying vec3 roomPos;uniform float interiorDay,deepNight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 N=inverseTransformDirection(normal,viewMatrix);
     vec3 P=roomPos;
     vec3 uvw=(P+.104*N+vec3(6.,${upper?'-1.12,-3.':'0.5,5.'}))/vec3(12.,4.,${upper?'9.':'8.'});
@@ -277,13 +277,13 @@ const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(
 // separately and only draw both grounds while the lot changes size.
 let yard,loading=false,readyTime=0,blendTarget
 const darkness={value:0},nightFog=new T.Color(0x263656)
-const duskFog=new T.FogExp2(0x95898b,.029)
+const duskFog=new T.FogExp2(0x8993a7,.029)
 const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{twilight,morning,darkness},
  vertexShader:`varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform float twilight,morning,darkness; varying vec3 v;void main(){
  float h=normalize(v).y;
- gl_FragColor=vec4(mix(mix(vec3(1.,.68,.28),vec3(.86,.35,.24),twilight),mix(vec3(.23,.43,.72),vec3(.036,.073,.19),twilight),smoothstep(-.11,.34,h)),1.);
+ gl_FragColor=vec4(mix(mix(vec3(1.,.68,.28),vec3(.52,.57,.675),twilight),mix(vec3(.23,.43,.72),vec3(.036,.073,.19),twilight),smoothstep(-.11,.34,h)),1.);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.86,.89,.88),vec3(.23,.48,.78),smoothstep(-.1,.52,h)),morning);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.006,.012,.036),darkness);
  #include <colorspace_fragment>
@@ -309,6 +309,12 @@ function yardMaterial(m,kind){
    gl_Position=projectionMatrix*mvPosition;`:'#include <project_vertex>'}`)
   s.fragmentShader='uniform float breeze,foliage,darkness; varying vec3 patchPoint;\n'+s.fragmentShader
   if(kind===2){
+   s.uniforms.twilight=twilight
+   s.fragmentShader='uniform float twilight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 P=patchPoint;
+    float interiorDay=1.-twilight;
+    ${cedarSpill}
+    #include <opaque_fragment>`)
    s.uniforms.litter={value:litter}
    s.fragmentShader='uniform sampler2D litter;\n'+s.fragmentShader.replace('#include <map_fragment>',`
     vec2 g=patchPoint.xz;
@@ -376,7 +382,7 @@ function renderGarden(mix,frontView,outside){
  scene.fog=duskFog
  const light=sun.intensity,ambient=skyFill.intensity
  const dusk=twilight.value
- if(!climate.day&&outside>.5){sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk}
+ if(!climate.day&&outside>.5){sun.intensity=1.94-1.58*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk}
  // Reuse the three warm lights on the visible side of the house.
  porch.forEach((lamp,i)=>{
   if(frontView){
@@ -389,9 +395,9 @@ function renderGarden(mix,frontView,outside){
    lamp.intensity=(i===2?6:4.2)*(.16+.84*dusk)
   }
  })
- duskFog.color.set(0x95898b).lerp(nightFog,darkness.value)
+ duskFog.color.set(0x8993a7).lerp(nightFog,darkness.value)
  duskFog.density=.019+.01*dusk
- skyFill.color.set(0xffe4bb).lerp(cool,dusk).lerp(dayBlue,morning.value);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
+ skyFill.color.set([0xffefe3,0xfff5de,0xffe4bb,0xe1eeff][foliage.value]??0xffe4bb).lerp(cool,dusk).lerp(dayBlue,morning.value);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
  renderer.render(scene,cam)
  sun.intensity=light;skyFill.intensity=ambient
  skyFill.color.set(0xfff9ed);skyFill.groundColor.set(0xc6aea1)
