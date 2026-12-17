@@ -44,7 +44,7 @@ const fans=cedarMotion(T,scene,parts.slice(1));const pins=[['Upstairs',3,.6,3,8,
  const a=document.createElement('a');a.href=new URL('../studio/#'+route,root);a.textContent=title;el('pins').append(a);return {a,j,x,y,z}
 })
 let w,h,angle=-.97,elev=.51,k=1,target=1,az=-.97,tilt=.51,raf=0,drag=null,zoom=1
-const embedded=document.documentElement.classList.contains('embedded')
+const embedded=document.documentElement.classList.contains('embedded'),lead=embedded&&document.documentElement.classList.contains('lead')
 const host='https://ramidaud.com'
 const report=(event,detail={})=>{if(embedded)parent.postMessage({cedar:event,...detail},host)}
 let inView=true
@@ -202,7 +202,7 @@ function draw(){
  el('restart').hidden=q<end-.32
  el('introCopy').style.opacity=smooth((t+.21)/.29)*(i===7?1:1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
- const ar=cam.aspect,wide=!embedded&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
+ const ar=cam.aspect,wide=(!embedded||lead)&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
  const fit=Math.max(ar/aspect,aspect/ar)
  // Keep the lens and the print registered while the frame opens to the full photograph.
@@ -250,7 +250,7 @@ function draw(){
   cam.position.setFromSphericalCoords(r,Math.PI/2-pitchIn,angle+smooth(entry)*delta).add(center)
   cam.lookAt(center);cam.fov=32+smooth(entry)*(vfov-32)
   const shift=(1-smooth(entry*1.6))
-  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded?90:wide?42:-46)*shift,ar*1000,1000)
+  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
  cam.updateProjectionMatrix()
  fans(now);if(!miniature.hidden||reveal<1)renderer.render(scene,cam)
@@ -283,7 +283,7 @@ if(embedded)window.addEventListener('message',e=>{
 box.prepend(canvas);resize();cancelAnimationFrame(raf);draw()
 // Let the resting frame paint before the roof lifts, even on slow GPUs.
 requestAnimationFrame(()=>{start=performance.now()+250;queue()})
-box.classList.add('ready');report('ready',{paused});el('dock').hidden=el('tools').hidden=false
+box.classList.add('ready');report('ready',{paused,stops,end});el('dock').hidden=el('tools').hidden=false
 canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('ready');el('dock').hidden=el('tools').hidden=true})
 
 function stop(){manual=true}
