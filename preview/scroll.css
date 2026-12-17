@@ -124,7 +124,10 @@ html.exploring{overflow:hidden;scroll-behavior:auto}
 html.embedded,html.embedded body{--head:0px;overflow:hidden;margin:0;padding:0}
 .embedded body header,.embedded #stage :is(#lead,#tools,#pins,#dock,#storyHead,#chapters,#skipStory,#restart,#photoinfo,#go){display:none!important}
 .embedded #journey.active{height:100svh}
-.embedded #journey #stage #space #poster{--cx:50%;--cy:41%;--span:min(calc(100cqh * 46.6 / 45),calc(100cqw * 46.6 / 37))}
+.embedded:not(.lead) #journey #stage #space #poster{--cx:50%;--cy:41%;--span:min(calc(100cqh * 46.6 / 45),calc(100cqw * 46.6 / 37))}
 .embedded #stage #story #introCopy{bottom:6%;left:5%;width:min(90%,550px);text-align:left}
 .embedded #stage #story #introCopy h2{font-size:clamp(26px,5vw,52px)}
 .embedded #stage #story #introCopy p{font-size:clamp(14px,2vw,18px)}
+
+/* layout=lead: the portfolio page draws the title and every room's copy as its own text, so the embed only draws the house. */
+.embedded.lead #stage #story #introCopy{display:none!important}
