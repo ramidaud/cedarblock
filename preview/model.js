@@ -35,7 +35,14 @@ if(count===6)for(const m of mats){
   shader.vertexShader='varying vec3 localWall;\n'+shader.vertexShader.replace('#include <project_vertex>',`
    localWall=(instanceMatrix*vec4(transformed,1.)).xyz;
    #include <project_vertex>`)
-  shader.fragmentShader='varying vec3 localWall;\n'+shader.fragmentShader.replace('#include <map_fragment>',cedarAtmosphere.siding('localWall'))
+  shader.uniforms.porchGlow=porchGlow
+  shader.fragmentShader='uniform float porchGlow; varying vec3 localWall;\n'+shader.fragmentShader.replace('#include <map_fragment>',cedarAtmosphere.siding('localWall')).replace('#include <opaque_fragment>',`
+    if(localWall.z>12.){
+     float fixture=clamp(floor((localWall.x+4.51)/1.3+.5),0.,3.);
+     vec2 offset=localWall.xy-vec2(-4.51+1.3*fixture,1.083);
+     outgoingLight+=vec3(.36,.17,.046)*porchGlow*exp(-5.6*length(offset));
+    }
+    #include <opaque_fragment>`)
  }
 }
 if(count===1)mats.forEach((m,i)=>yardMaterial(m,data.m[i][10]))
@@ -78,6 +85,15 @@ const shots=[
  [287,'daybed','Daybed room','Back to the photographs','The photographs tell me what was in each frame. The model lets me test what might have been between them. Its dimensions remain estimates.','A white daybed, reading chair and high windows make this the quiet end of the upstairs hall.'],
  [393,'dusk','Garden','Looking back at the house','From the wooded slope you can see how the house sits below the hill. Overlapping outdoor photographs were how the slope was estimated.','Look back from the wooded slope to see how the house sits below the hill.']
 ]
+// The compact export flattens the door and hardware into world space.
+const hinge=new T.Group()
+hinge.position.set(1.368,-1.62,12.074)
+for(const mesh of [...parts[1].children]){
+ if(mesh.isInstancedMesh||Math.abs(mesh.matrix.elements[14]-12.074)>.13)continue
+ mesh.matrix.premultiply(new T.Matrix4().makeTranslation(-1.368,1.62,-12.074))
+ hinge.add(mesh)
+}
+parts[1].add(hinge)
 const story=el('story'),journey=el('journey'),stage=el('stage'),header=document.querySelector('header'),brand=header.querySelector('.logo')
 const miniature=document.createElement('canvas')
 miniature.width=144;miniature.height=144;miniature.hidden=true;brand.prepend(miniature)
@@ -113,6 +129,9 @@ const stops=[2.05,3.83,5.92,7.78,10.57,12.56,15.99,18.7,22.3],lastStop=stops.len
 // After the garden the camera pulls back out and the house comes apart again, mirroring the opening.
 const outroA=stops[lastStop]+1.25,outroB=outroA+1.8,end=outroB+5.2
 let progress=0,requested=0,current=-1,last=0,start=Infinity,manual=false,paused=reduced,unit=1
+// The embedded portfolio drives its own timeline. Extend the guest tour
+// before the first room without changing its existing chapter coordinates.
+const front=!embedded&&!essay,approach=front?3.25:0,total=end+approach
 const panel=el('visit'),jump=el('walkNow'),back=el('resume'),page=el('page'),hold=el('revealModel')
 const images=shots.map(([id,route,name],i)=>{
  const img=new Image();img.alt=name+' photographed by Rami Daud in October 2022';img.decoding='async';img.onload=queue;el('prints').append(img)
@@ -120,8 +139,18 @@ const images=shots.map(([id,route,name],i)=>{
  button.onclick=()=>seek(stops[i]+.75);el('chapters').append(button);return img
 })
 const sound=cedarAtmosphere.sound(el('storyHead'))
+const enter=document.createElement('button')
+enter.id='arrivalNext';enter.textContent='Scroll to enter ↓'
+enter.hidden=true;stage.append(enter)
+enter.onclick=()=>seek(stops[0]+.12)
+const clock=document.createElement('select')
+clock.id='lightMode';clock.setAttribute('aria-label','Time of day');clock.title='Time of day'
+for(const [label,value] of [['◷ Auto','auto'],['☀ Day','day'],['☾ Dusk','dusk']])clock.add(new Option(label,value))
+clock.onchange=queue
+el('storyHead').prepend(clock)
+window.cedarTime=value=>{if(panel.open)clock.value=value}
 window.cedarPosition=(outside,dark)=>{if(panel.open)sound.set(outside,dark)}
-const breeze={value:0},twilight={value:0},porch=[]
+const porchGlow={value:0},morning={value:0},breeze={value:0},twilight={value:0},porch=[]
 let drift,animateGarden=false
 const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(0x997c83)
 // The hill and the miniature share one camera. Stream the Studio landscape
@@ -129,11 +158,12 @@ const amber=new T.Color(0xffb267),cool=new T.Color(0xaabcdf),violet=new T.Color(
 let yard,loading=false,readyTime=0,blendTarget
 const duskFog=new T.FogExp2(0x95898b,.029)
 const sky=new T.Mesh(new T.SphereGeometry(110,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{twilight},
+ side:T.BackSide,depthWrite:false,uniforms:{twilight,morning},
  vertexShader:`varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform float twilight; varying vec3 v;void main(){
+ fragmentShader:`uniform float twilight,morning; varying vec3 v;void main(){
  float h=normalize(v).y;
  gl_FragColor=vec4(mix(mix(vec3(1.,.68,.28),vec3(.86,.35,.24),twilight),mix(vec3(.23,.43,.72),vec3(.036,.073,.19),twilight),smoothstep(-.11,.34,h)),1.);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.86,.89,.88),vec3(.23,.48,.78),smoothstep(-.1,.52,h)),morning);
  #include <colorspace_fragment>
  }`
 }))
@@ -185,7 +215,7 @@ async function grow(){
  loading=true
  try{
   const loader=new T.TextureLoader()
-  const [groups,map]=await Promise.all([decode('garden.bin?v=1',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
+  const [groups,map]=await Promise.all([decode('garden.bin?v=2',1),loader.loadAsync(new URL('../studio/hillLitter.webp',root).href)])
   litter=map;litter.wrapS=litter.wrapT=T.RepeatWrapping;litter.colorSpace=T.SRGBColorSpace
   yard=groups[0];yard.add(sky)
   const terrain=yard.children.find(o=>o.geometry.attributes.position.count===145*145).geometry.attributes.position
@@ -203,7 +233,7 @@ async function grow(){
 const composite=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const overlay=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false})
 composite.add(new T.Mesh(new T.PlaneGeometry(2,2),overlay))
-function renderGarden(mix){
+function renderGarden(mix,frontView){
  if(!yard||!mix){renderer.render(scene,cam);return}
  const partial=mix<1
  if(partial){
@@ -218,10 +248,21 @@ function renderGarden(mix){
  scene.fog=duskFog
  const light=sun.intensity,ambient=skyFill.intensity
  const dusk=twilight.value
- sun.intensity=1.94-1.29*dusk;skyFill.intensity=1.62-.47*dusk
- porch.forEach((lamp,i)=>lamp.intensity=(i===2?6:4.2)*(.16+.84*dusk))
+ sun.intensity=1.94-1.29*dusk+.34*morning.value;skyFill.intensity=1.62-.47*dusk
+ // Reuse the three warm lights on the visible side of the house.
+ porch.forEach((lamp,i)=>{
+  if(frontView){
+   if(i===2)lamp.position.set(1.89,.52,12.88)
+   else lamp.position.set(-3.86+2.6*i,1.06,13.52)
+   lamp.intensity=(i===2?4.5:.65)*(.11+.89*dusk)
+  }else{
+   if(i===2)lamp.position.set(-3.5,2.18,-3.85)
+   else lamp.position.set(i===0?-.988:1.27,2.05,-5.65)
+   lamp.intensity=(i===2?6:4.2)*(.16+.84*dusk)
+  }
+ })
  duskFog.density=.019+.01*dusk
- skyFill.color.set(0xffe4bb).lerp(cool,dusk);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
+ skyFill.color.set(0xffe4bb).lerp(cool,dusk).lerp(dayBlue,morning.value);skyFill.groundColor.set(0xc89969).lerp(violet,dusk)
  renderer.render(scene,cam)
  sun.intensity=light;skyFill.intensity=ambient
  skyFill.color.set(0xfff9ed);skyFill.groundColor.set(0xc6aea1)
@@ -237,14 +278,14 @@ function load(i){
 }
 load(0)
 function seek(q){
- const top=scrollY+journey.getBoundingClientRect().top-header.offsetHeight+q*unit
+ const top=scrollY+journey.getBoundingClientRect().top-header.offsetHeight+(q+(q>=stops[0]?approach:0))*unit
  scrollTo({top,behavior:reduced?'instant':'smooth'})
 }
 function sync(){
  if(embedded)return
  const top=journey.getBoundingClientRect().top
- unit=(journey.offsetHeight-stage.offsetHeight)/end
- const q=clamp((header.offsetHeight-top)/(unit*end))*end
+ unit=(journey.offsetHeight-stage.offsetHeight)/total
+ const q=clamp((header.offsetHeight-top)/(unit*total))*total
  const compact=top+journey.offsetHeight<=header.offsetHeight
  miniature.hidden=!compact;brand.classList.toggle('compact',compact)
  if(Math.abs(q-requested)>.0001){manual=false;drag=null}
@@ -261,7 +302,8 @@ function walk(route){
  frame.title='Walk through CedarBlock'
  frame.allow='fullscreen'
  const dest=new URL('../studio/?from=story#'+route,root)
- if(walkPose&&shots[current][1]===route)dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
+ if(walkPose&&(shots[current][1]===route||route==='entry'||route==='drive'))dest.searchParams.set('eye',walkPose.map(v=>v.toFixed(4)).join(','))
+ if(clock.value!=='auto')dest.searchParams.set('time',clock.value)
  frame.src=dest
  frame.onload=()=>{
   frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')panel.close()})
@@ -285,7 +327,7 @@ function peek(value){peeking=value;hold.setAttribute('aria-pressed',value);hold.
 hold.onclick=()=>peek(!peeking)
 // After the pull-out the title is back on screen; its button then returns to the start, standing in for Back to the house.
 let ended=false
-el('startStory').onclick=()=>seek(ended?0:stops[0]+.12)
+el('startStory').onclick=()=>seek(ended?0:front?1.99:stops[0]+.12)
 el('restart').onclick=()=>seek(0)
 const pause=el('stopMotion')
 function halt(value){paused=value;fans.pause(value);pause.textContent=value?'▷':'Ⅱ';pause.setAttribute('aria-label',value?'Play motion':'Pause motion');queue()}
@@ -298,12 +340,14 @@ function draw(){
  const diff=requested-progress
  if(reduced||Math.abs(diff)<.001||Math.abs(diff)>2.2)progress=requested
  else {progress+=f*diff;queue()}
- const q=miniature.hidden?progress:0,out=smooth((q-outroA)/(outroB-outroA)),entry=q<outroA?smooth((q-1.08)/.97):1-out
+ const raw=miniature.hidden?progress:0
+ const arriving=front&&raw<stops[0]+approach
+ const q=arriving?Math.min(raw,1.99):raw-approach,out=smooth((q-outroA)/(outroB-outroA)),entry=arriving?1:q<outroA?smooth((q-1.08)/.97):1-out
  const on=q>1.16&&q<outroA+.9
  if((q>=outroA+.9)!==ended){ended=q>=outroA+.9;el('startStory').innerHTML=ended?'Back to the start &nbsp; ↑':'Scroll to assemble &nbsp; ↓'}
  el('walkNow').classList.toggle('visible',q<end||stage.getBoundingClientRect().bottom>header.offsetHeight+75);if(on===story.hidden){stage.classList.toggle('travel',on);story.hidden=!on}
  stage.style.setProperty('--travel',smooth((q-.78)/.44)*(1-smooth((q-outroA-.3)/.8)))
- stage.style.setProperty('--page',q/end)
+ stage.style.setProperty('--page',raw/total)
  stage.style.setProperty('--inside',smooth((q-1.46)/.47)*(1-smooth((q-outroA)/.6)))
  let i=0
  while(i<lastStop&&q>(stops[i]+1.14+stops[i+1])*.5)i++
@@ -320,16 +364,31 @@ function draw(){
   el('go').href=jump.href=new URL('../studio/#'+route,root)
   ;[...el('chapters').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))
  }
+ enter.hidden=!arriving||raw<1.76||raw>2.68
+ if(!enter.hidden)enter.style.opacity=smooth((raw-1.76)/.12)*(1-smooth((raw-2.53)/.15))
+ const driveway=arriving&&raw<3.31
+ el('chapters').style.opacity=arriving?smooth((raw-4.65)/.6):1
+ el('chapters').inert=arriving&&raw<4.94
+ jump.href=new URL('../studio/#'+(driveway?'drive':arriving?'entry':shots[i][1]),root)
+ el('go').href=jump.href
+ const portrait=cam.aspect<.9
+ const drive=portrait?[-2.65,-.103,23.5,10,6,88,1]:[-2.18,-.103,20.94,9.1,8,59,1.5]
+ const approachPath=[drive,[.35,-.12,16.82,14,2,64,1.5],[1.86,-.13,13.56,1,0,69,1.5],
+  [1.89,-.13,11.6,0,-1,68,1.5],[2.12,-.13,8.92,-4,1,67,1.5],
+  [1.82,-.12,6.28,-6,10,70,1.5],[1.81,.72,4.57,-9,9,69,1.5],[1.68,1.46,2.64,-39,1,66,1.5],lenses[0]]
  let pose=lenses[i]
  for(let j=0;j<lastStop;j++){
   const a=stops[j]+1.13,b=stops[j+1]
   if(q>a&&q<b)pose=reduced?lenses[i]:track(paths[j],smooth((q-a)/(b-a)))
  }
+ if(arriving)pose=raw<=2.53||reduced?drive:track(approachPath,(raw-2.53)/2.77)
+ hinge.rotation.y=arriving?1.56*smooth((raw-2.78)/.38)*(1-smooth((raw-3.69)/.35)):0
  walkPose=pose!==lenses[i]?pose:null
  const t=q-stops[i],image=images[i]
  const dissolve=image.complete&&image.naturalWidth?smooth((t-.21)/.32)*(1-smooth((t-.91)/.22)):0
  if(dissolve===0&&peeking)peek(false)
  const reveal=peeking?0:dissolve
+ clock.hidden=reveal>.5
  image.style.opacity=reveal
  hold.hidden=dissolve<.95
  el('frameNo').hidden=(essay?reveal:dissolve)<.85
@@ -338,7 +397,7 @@ function draw(){
   if(el('frameNo').textContent!==label)el('frameNo').textContent=label
  }
  el('restart').hidden=q<end-.32
- el('introCopy').style.opacity=smooth((t+.21)/.29)*(1-smooth((t-1.02)/.25))
+ el('introCopy').style.opacity=arriving?0:smooth((t+.21)/.29)*(1-smooth((t-1.02)/.25))
  canvas.style.opacity=1-smooth((reveal-.94)/.06)
  const ar=cam.aspect,wide=(!embedded||lead)&&matchMedia('(min-width:881px) and (min-aspect-ratio:119/100), (max-height:580px) and (orientation:landscape)').matches
  const [x,y,z,yaw,pitch,fov,aspect]=pose
@@ -348,11 +407,12 @@ function draw(){
  image.style.transform='scale('+framing+')'
  const inset=50*(1-framing/fit)
  canvas.style.clipPath=inset<.001?'none':ar>aspect?'inset(0 '+inset+'%)':'inset('+inset+'% 0)'
- if(!loading&&q>14&&q<outroB)grow()
+ if(!loading&&((front&&raw>.02&&raw<4)||(q>14&&q<outroB)))grow()
  const arrival=smooth((q-20.12)/.76)
  const loaded=yard?smooth((now-readyTime)/350):0
  if(yard&&loaded<1)queue()
- const gardenMix=loaded*arrival*(1-smooth((out-.36)/.27))
+ const frontMix=arriving?smooth((raw-1.27)/.51)*(1-smooth((raw-3.5)/.45)):0
+ const gardenMix=loaded*Math.max(frontMix,arrival*(1-smooth((out-.36)/.27)))
  const kitchen=smooth((q-3.38)/.45)*(1-smooth((q-7.04)/.68))
  sun.color.set(0xffe2ae).lerp(dayBlue,kitchen)
  skyFill.groundColor.set(0xc6aea1).lerp(groundBlue,kitchen)
@@ -360,13 +420,19 @@ function draw(){
  sun.intensity=2.06-.64*kitchen
  fill.intensity=.65+.21*kitchen
  // Scroll is the clock for daylight. Idle motion uses a separate, pausable clock.
- const sunset=smooth((q-13)/7.5)*(1-smooth((out-.32)/.39))
- twilight.value=smooth((q-20.47)/1.8)
+ const sunset=clock.value==="auto"?smooth((q-13)/7.5)*(1-smooth((out-.32)/.39)):Number(clock.value==='dusk')
+ twilight.value=clock.value==='auto'?smooth((q-20.47)/1.8):Number(clock.value==='dusk')
+ porchGlow.value=frontMix*(.1+.9*twilight.value)
+ morning.value=clock.value==='day'?1:frontMix*(1-twilight.value)
+ if(clock.value==='dusk'){
+  skyFill.intensity=1.16;skyFill.groundColor.set(0xaf7860)
+  fill.intensity=.84;sun.intensity=.84
+ }else skyFill.intensity=1.89
  sun.color.lerp(amber,sunset)
  sun.position.set(-5,10-7.9*sunset,4-10*sunset)
  skyFill.color.lerp(cool,.26*sunset)
  sun.intensity+=.23*sunset
- const outside=1-smooth((q-.86)/1.24)+smooth((q-19.94)/1.28)
+ const outside=arriving?1-smooth((raw-3.27)/.48):1-smooth((q-.86)/1.24)+smooth((q-19.94)/1.28)
  sound.set(outside,twilight.value*(1-out),inView&&miniature.hidden&&q<end-.01)
  animateGarden=gardenMix===1&&reveal<1&&!paused&&!reduced
  if(!paused&&!reduced&&gardenMix)breeze.value+=dt*.001
@@ -393,9 +459,18 @@ function draw(){
  const radius=startSpan*1.76/zoom
  center.set(-.36,1.6+6.55*k,4)
  cam.clearViewOffset();cam.near=.04;cam.fov=32
- const vfov=2*Math.atan(Math.tan(fov*rad/2)*Math.max(1,aspect/ar)/framing)/rad
+ const matchFov=2*Math.atan(Math.tan(fov*rad/2)*Math.max(1,aspect/ar)/framing)/rad
+ const vfov=arriving?fov+(matchFov-fov)*smooth((raw-4.72)/.58):matchFov
  endPos.set(x,y,z);dir.set(Math.sin(yaw*rad)*Math.cos(pitch*rad),Math.sin(pitch*rad),-Math.cos(yaw*rad)*Math.cos(pitch*rad))
- if(q>=outroA&&out<1&&!reduced){
+ if(arriving&&raw<=2.53){
+  const u=reduced?Number(raw>1.24):smooth((raw-.93)/.95)
+  const r=10*Math.pow(radius/10,1-u)
+  center.lerp(endPos.clone().addScaledVector(dir,10),u)
+  cam.position.setFromSphericalCoords(r,Math.PI/2-elev*(1-u)+pitch*rad*u,angle*(1-u)-yaw*rad*u).add(center)
+  cam.lookAt(center);cam.fov=32+(vfov-32)*u
+  cam.near=Math.max(.04,(r-30)*.5)
+  cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*(1-u),(wide?42:-46)*(1-u),ar*1000,1000)
+ }else if(q>=outroA&&out<1&&!reduced){
   // Start at the exact photo lens. Lift above the trees before orbiting
   // around the eaves, keeping the house assembled until the camera clears.
   const turn=smooth((out-.34)/.66)
@@ -427,7 +502,7 @@ function draw(){
   cam.setViewOffset(ar*1000,1000,(wide?-.155:0)*ar*1000*shift,(embedded&&!lead?90:wide?42:-46)*shift,ar*1000,1000)
  }else{cam.position.copy(endPos);cam.lookAt(endPos.clone().add(dir));cam.fov=vfov}
  cam.updateProjectionMatrix()
- fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix)
+ fans(now);if(!miniature.hidden||reveal<1)renderGarden(gardenMix,frontMix>0)
  if(!miniature.hidden){
   const ctx=miniature.getContext('2d'),side=Math.min(canvas.width,canvas.height)
   ctx.clearRect(0,0,144,144);ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,144,144)

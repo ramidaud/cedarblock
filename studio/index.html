@@ -183,6 +183,10 @@ body.arriving header,body.entering header{display:flex!important;z-index:20}
 .compact:not(.arriving):not(.entering) #siteLinks{border-top:1px solid #ffffff38;padding-top:10px}
 @media(max-width:760px){body:not(.compact) #way{gap:4px}body:not(.compact) #way>*{padding:0 9px;font-size:13px}}
 @media(max-height:480px){.arriving #introTitle{left:auto;right:5%;width:auto;top:14px}}
+ .storyWalk body>#time{display:block!important;position:fixed;z-index:8;top:calc(12px + env(safe-area-inset-top));right:calc(4% + 54px);height:44px;min-width:88px;border-radius:24px;padding:0 14px;background:#162c24ee;color:#fff9ed;font:550 14px system-ui}
+ .storyWalk body>#seasons{display:flex;position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7}
+ @media(max-width:810px){.storyWalk body>#seasons{top:calc(66px + env(safe-area-inset-top))}.storyWalk body>#time{right:calc(4% + 50px);padding:0 10px;min-width:74px}}
+ .storyWalk body>#entry:not([hidden]){display:flex!important}
 </style>
 
 <div id=view><img id=poster src="../assets/209-thumb.jpg" alt="CedarBlock living room" style="width:100%;height:100%;object-fit:cover"></div><div class=veil></div>
@@ -2102,7 +2106,8 @@ function setGardenTime(){
  S.fog.color.set(night?0x777786:0xeae5cc)
 }
 
-$('#time').onclick=()=>{night=!night;daylight.value=night?0:1;lighting()};lighting();flush();const turnFans=cedarMotion(T,S)
+let chosenTime=viewQuery.get('time')
+$('#time').onclick=()=>{night=!night;chosenTime=night?'dusk':'day';if(storyChild)parent.cedarTime?.(chosenTime);daylight.value=night?0:1;lighting()};lighting();flush();const turnFans=cedarMotion(T,S)
 const atlas=TX.bake.map,daylight={value:1}
 atlas.flipY=false;atlas.colorSpace=T.NoColorSpace;atlas.minFilter=T.LinearFilter;atlas.anisotropy=1;atlas.generateMipmaps=false;atlas.needsUpdate=true
 const high=TX.upperlight.map
@@ -2603,11 +2608,11 @@ function approach(dt){
 }
 const targetDoor=V(1.89,L+1.13,12.18),screenDoor=V(0,0,0)
 function marker(){
- let show=!intro&&!walkIn&&!focusMode&&level< -1.4&&z>13.86&&z<20.93&&Math.abs(x-1.9)<Math.min(6.4,1.18+1.4*(z-12.68))
+ let show=!intro&&!walkIn&&!focusMode&&level< -1.4&&z>13.86&&z<24.32&&Math.abs(x-1.9)<Math.min(6.4,1.18+1.4*(z-12.68))
  if(show){
   cam.updateMatrixWorld();screenDoor.copy(targetDoor).project(cam)
   let u=(screenDoor.x+1)*innerWidth/2,v=(1-screenDoor.y)*innerHeight/2
-  show=screenDoor.z<1&&screenDoor.z>0&&u>78&&u<innerWidth-78&&v>108&&v<innerHeight-45
+  show=screenDoor.z<1&&screenDoor.z>0&&u>52&&u<innerWidth-52&&v>108&&v<innerHeight-45
   if(show){entry.style.left=u+'px';entry.style.top=v+'px'}
  }
  entry.hidden=!show
@@ -2695,7 +2700,7 @@ window.preset=i=>{
  if(ix===22&&cam.aspect<.89)yaw=.21
  cam.userData.angle=[61,59,58,63,60,60.5,69,56,57,62,64,69,69,48,44,52,51,59.38,58,56,55,60][ix]||69
  cam.fov=cam.aspect<.85?83:cam.userData.angle;cam.updateProjectionMatrix()
- night=[348,388,393].includes(id);lighting();daylight.value=night?0:1
+ night=chosenTime==="dusk"||chosenTime!=="day"&&[348,388,393].includes(id);lighting();daylight.value=night?0:1
  
  $('#hold').textContent=(ix+1)+' / '+poses.length+'  ·  Hold for photo'
 }
@@ -2720,6 +2725,10 @@ if(viewQuery.get('from')==='story'){
   const [X,Y,Z,az,el,fov]=v
   // A camera on a handrail or inside a doorway may not have walking clearance.
   // In that case leave the visitor at the nearest room preset.
+  if(location.hash==='#drive'&&Z>13&&Z<25&&Math.abs(X)<5&&Y>L+.8&&Y<L+2&&fov>30&&fov<100){
+   x=X;z=Z;level=L;eye=Y-L;yaw=az*Math.PI/180;pitch=el*Math.PI/180
+   cam.fov=cam.userData.angle=fov;cam.updateProjectionMatrix()
+  }
   const l=Z<3?insideHeight(X,Z):Z>=6.15||X<-.8?U:U*(Z-3)/3.15
   if(X>-5.77&&X<5.77&&Z>-4.78&&Z<11.78&&Y-l>.79&&Y-l<1.95&&Math.abs(el)<60&&fov>35&&fov<90&&
      !solids.some(([a,b,c,d,h])=>Math.abs(l-h)<.33&&X>a-.17&&X<b+.17&&Z>c-.17&&Z<d+.17)){
@@ -3038,6 +3047,7 @@ function arrange(){
  if(compactView.matches){
   tray.prepend(...movable.slice(0,3));actions.append(...movable.slice(3))
  }else movable.forEach((el,i)=>slots[i].after(el))
+ if(storyChild)document.body.append($('#time'),$('#seasons'))
  reveal()
 }
 function restoreLayout(){

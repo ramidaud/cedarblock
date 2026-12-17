@@ -135,3 +135,10 @@ html.embedded,html.embedded body{--head:0px;overflow:hidden;margin:0;padding:0}
 #visit #soundscape{position:absolute;top:calc(12px + env(safe-area-inset-top));right:4%;z-index:5}
 #storyHead #soundscape[aria-pressed=true],#visit #soundscape[aria-pressed=true]{background:#193027;color:#fff9ee}
 @media(max-width:360px){#stage.travel #storyHead{gap:4px}#stage.travel #walkNow,#stage #story #photoinfo button{padding:0 10px;font-size:12px}}
+#storyHead #lightMode{appearance:none;font:550 14px system-ui;padding:0 13px;cursor:pointer;border:1px solid #20372c26;color:#193027;background:#fff9ee}
+#storyHead #lightMode[hidden]{display:none}
+#visit #resume{top:calc(12px + env(safe-area-inset-top))}
+@media(max-width:540px){#stage #storyHead{gap:6px;justify-content:flex-end}#storyHead #lightMode{padding:0 9px;font-size:13px}#stage #walkNow{padding:0 11px}#visit #resume{left:4%;padding:12px;font-size:13px}}
+@media(max-width:370px){#stage #storyHead #stopMotion{display:none}}
+#stage #arrivalNext{position:absolute;z-index:4;bottom:max(30px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:44px;padding:0 19px;white-space:nowrap;border-radius:24px;background:#fff9ee;color:#193027;font:550 14px system-ui;cursor:pointer}
+#stage #arrivalNext[hidden]{display:none}
